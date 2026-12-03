@@ -1,3 +1,78 @@
+import type { PublicCampaignItem, PublicCampaignResponse } from "../../services/campaignService";
+
+export type CampaignDonationOption = {
+  id: string;
+  label: string;
+  amount: number;
+  kind: "participation" | "dedication" | "sponsorship";
+  requiresCandle?: boolean;
+  description?: string;
+};
+
+export type CampaignDonationConfig = {
+  type: "options";
+  options: CampaignDonationOption[];
+  initialOptionId: string;
+  amountGroups?: Array<{ title: string; optionIds: string[] }>;
+  customAmount?: { min: number };
+  plannedQuantity?: number;
+  locations?: Array<{
+    id: string;
+    label: string;
+    candles: Array<{ id: string; label: string }>;
+  }>;
+} | {
+  type: "units";
+  unitLabel: string;
+  unitPrice: number;
+  plannedQuantity: number;
+  quickQuantities: number[];
+  initialQuantity: number;
+  minQuantity: number;
+  quantityStep: number;
+};
+
+export type CampaignLightingLocation = {
+  id: string;
+  name: string;
+  image?: string;
+  imageAlt?: string;
+  description: string;
+  location: string;
+  schedule: string[];
+};
+
+// Presentation data may omit a donation mode until the campaign defines one.
+export type CampaignActivityItem = Omit<PublicCampaignItem, "donationType"> & {
+  donationType?: PublicCampaignItem["donationType"];
+  donation?: CampaignDonationConfig;
+  placement?: "additional";
+  details?: string[];
+  lightingLocations?: CampaignLightingLocation[];
+  notice?: string;
+  cardSummary?: string;
+  imageAlt?: string;
+  imageCaption?: string;
+  imageFit?: "contain";
+  imagePosition?: string;
+  featured?: boolean;
+  buttonLabel?: string;
+  visual?: "gift" | "parade";
+};
+
+export type ActivitiesCampaignData = Omit<PublicCampaignResponse, "items"> & {
+  campaign: PublicCampaignResponse["campaign"] & {
+    primaryButton?: CampaignPrimaryButton;
+    appearance?: "night";
+    lightItemId?: string;
+    heroTitle?: string;
+    coverImagePosition?: string;
+    coverImageFit?: "contain" | "cover";
+    subtitle?: string;
+  };
+  items: CampaignActivityItem[];
+};
+
 export type CampaignFaqItem = {
   q: string;
   a: string;

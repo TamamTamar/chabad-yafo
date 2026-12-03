@@ -1,0 +1,7 @@
+@use "../../styles/variables" as *;
+
+.message {
+    width: min(100% - 2rem, $max-width);
+    margin-inline: auto;
+    padding-block: 1.5rem;
+}

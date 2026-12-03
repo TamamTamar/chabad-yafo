@@ -37,6 +37,12 @@ process.once('SIGINT',()=>stop().then(()=>process.exit(130)));process.once('SIGT
    JWT_SECRET:crypto.randomBytes(32).toString('hex'),ADMIN_PASSWORD:crypto.randomBytes(24).toString('hex'),
    TWILIO_ACCOUNT_SID:'AC'+'0'.repeat(32),TWILIO_AUTH_TOKEN:'isolated-only',TWILIO_WHATSAPP_FROM:'whatsapp:+10000000000',ADMIN_WHATSAPP_TO:'whatsapp:+10000000001',
    DAYCARE_PII_ENCRYPTION_KEY:crypto.randomBytes(32).toString('base64'),PLAYWRIGHT_MODULE:process.env.PLAYWRIGHT_MODULE};
+  if (mode === 'development' && process.argv.includes('--hanukkah')) {
+   const seed = spawn(process.execPath, ['--require', path.join(__dirname, 'safe-network-preload.cjs'), path.join(__dirname, 'seed-hanukkah.cjs')], { cwd: root, env, stdio: 'inherit' });
+   children.push(seed);
+   const [seedCode] = await once(seed, 'exit');
+   if (seedCode !== 0) throw Error('HANUKKAH_SEED_FAILED');
+  }
   const log=await fs.open(path.join(root,'server.log'),'w');
   const backend=spawn(process.execPath,['--require',path.join(__dirname,'safe-network-preload.cjs'),path.join(serverRoot,'dist/index.js')],{cwd:root,env,stdio:['ignore',log.fd,log.fd]});children.push(backend);
   let health=false;for(let i=0;i<100;i++){if(backend.exitCode!==null)throw Error('SAFE_BACKEND_START_FAILED');try{const r=await fetch(`http://127.0.0.1:${apiPort}/`);if(r.ok){health=true;break;}}catch{}await sleep(100);}if(!health)throw Error('SAFE_BACKEND_UNAVAILABLE');

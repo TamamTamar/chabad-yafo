@@ -1,15 +1,28 @@
 import React from "react";
 import styles from "../DonationCampaignPage.module.scss";
 
-type Props = {
-  title: string;
+type Props = { title: string } & ({
+  description: string;
+} | {
   yearLabel: string;
   shaliachName: string;
   subtitle?: string;
   paragraphs: string[];
-};
+});
 
-const CampaignIntro: React.FC<Props> = ({ title, yearLabel, shaliachName, paragraphs }) => {
+const CampaignIntro: React.FC<Props> = (props) => {
+  if ("description" in props) {
+    return (
+      <div className={styles.introContainer}>
+        <h1 className={styles.mainTitle}>{props.title}</h1>
+        <div className={styles.content}>
+          <p className={styles.lead}>{props.description}</p>
+        </div>
+      </div>
+    );
+  }
+
+  const { title, yearLabel, shaliachName, paragraphs } = props;
   return (
     <div className={styles.introContainer}>
       {/* כותרת ראשית בולטת */}

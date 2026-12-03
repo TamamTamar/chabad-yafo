@@ -1,6 +1,7 @@
 import { BookOpen, BriefcaseBusiness, Coins, FileText, HandHeart, Leaf, Mail, NotebookPen, ListChecks, UserRoundPlus } from 'lucide-react';
 
 export const adminGroups = [
+    {id: 'campaigns', label: 'קמפיינים והקדשות', items: [{id: 'hanukkah', label: 'תרומות חנוכה', title: 'תרומות חנוכה', to: '/admin/campaign-donations', icon: HandHeart}]},
     {
         id: 'website', label: 'פעילות באתר', items: [
             { id: 'shifra', label: 'שפרה ופועה', title: 'שפרה ופועה', to: '/admin/shifra-pua', icon: HandHeart },
@@ -32,7 +33,9 @@ export function resolveAdminLocation(pathname: string, search: string) {
     let groupId = 'internal';
     let itemId = 'projects';
     let legacyTitle: string | undefined;
-    if (pathname === '/admin/shifra-pua') {
+    if (pathname === '/admin/campaign-donations') {
+        groupId = 'campaigns'; itemId = 'hanukkah';
+    } else if (pathname === '/admin/shifra-pua') {
         groupId = 'website'; itemId = 'shifra';
     } else if (pathname === '/admin/maftir-yona' || pathname === '/admin/arbaat-haminim') {
         groupId = 'website'; itemId = pathname.endsWith('maftir-yona') ? 'maftir' : 'arbaat';

@@ -54,3 +54,6 @@ output/
 /server/src/services/whatsappService.ts
 /server/scripts/test-whatsapp-once.mjs
 /server/scripts/test-maftir-yona-webhook-once.mjs
+
+# Generated browser checks and local visual previews
+/artifacts/

@@ -12,6 +12,7 @@ const ArbaatHaminimAdmin = lazy(() => import("../pages/Admin/ArbaatHaminimAdmin/
 const ArbaatHaminim = lazy(() => import("../pages/ArbaatHaminim/ArbaatHaminim"));
 const AboutPage = lazy(() => import("../pages/AboutPage/AboutPage"));
 const AdminDashboard = lazy(() => import("../pages/AdminDashboard/AdminDashboard"));
+const CampaignDonationsAdmin = lazy(() => import("../pages/Admin/CampaignDonations/CampaignDonationsAdmin"));
 const AdminLogin = lazy(() => import("../pages/AdminLogin/AdminLogin"));
 const DaycareAdmin = lazy(() => import("../pages/Admin/DaycareAdmin/DaycareAdmin"));
 const DaycareOnboardingAdmin = lazy(
@@ -23,6 +24,7 @@ const DaycareOnboarding = lazy(
 const DaycareParentInfo = lazy(() => import("../pages/DaycareParentInfo/DaycareParentInfo"));
 const DaycareRegistration = lazy(() => import("../pages/DaycareRegistration/DaycareRegistration"));
 const DaycareDonations = lazy(() => import("../pages/DaycareDonations/DaycareDonations"));
+const CampaignRoute = lazy(() => import("../pages/Campaign/CampaignRoute"));
 const DonatePage = lazy(() => import("../pages/DonatePage/DonatePage"));
 const ErrorPage = lazy(() => import("../pages/ErrorPage/ErrorPage"));
 const Families = lazy(() => import("../pages/Families/Families"));
@@ -30,6 +32,7 @@ const GalleryCategoryPage = lazy(() => import("../pages/Gallery/GalleryCategoryP
 const GalleryPage = lazy(() => import("../pages/Gallery/GalleryPage"));
 const Home = lazy(() => import("../pages/Home/Home"));
 const MachatzitHashekel = lazy(() => import("../pages/MachatzitHashekel/MachatzitHashekel"));
+const Hanukkah = lazy(() => import("../pages/Hanukkah/Hanukkah"));
 const Kaparot = lazy(() => import("../pages/Kaparot/Kaparot"));
 const PurimMatanotLaEvyonim = lazy(
     () => import("../pages/PurimMatanotLaEvyonim/PurimMatanotLaEvyonim")
@@ -55,9 +58,12 @@ export const router = createBrowserRouter([
         errorElement: <RouteErrorPage />,
         children: [
             { index: true, element: <Home /> },
+            { path: "campaigns/:slug", element: <CampaignRoute /> },
+            { path: "hanukkah", element: <Hanukkah /> },
             { path: "shifra-pua", element: <ShifraPua /> },
             { path: "admin/shifra-pua", element: <ProtectedRouteAdmin><ShifraPuaAdmin /></ProtectedRouteAdmin> },
             { path: "maftir-yona", element: <MaftirYonaPage /> },
+            { path: "admin/campaign-donations", element: <ProtectedRouteAdmin><CampaignDonationsAdmin /></ProtectedRouteAdmin> },
             { path: "admin", element: <Navigate to="/admin/dashboard" replace /> },
             { path: "admin/maftir-yona", element: <ProtectedRouteAdmin><MaftirYonaAdmin /></ProtectedRouteAdmin> },
             { path: "arbaat-haminim", element: <ArbaatHaminim /> },

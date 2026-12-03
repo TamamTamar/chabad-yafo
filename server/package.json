@@ -5,6 +5,7 @@
   "main": "dist/index.js",
   "scripts": {
     "dev": "npm run build && node scripts/run-safe-environment.cjs --development",
+    "dev:hanukkah": "npm run dev -- --hanukkah",
     "build": "tsc",
     "test": "npm run build && node scripts/run-unit-tests.cjs",
     "test:db": "npm run build && node scripts/test-local-database.mjs",

@@ -1,0 +1,530 @@
+@use "../../../styles/variables" as *;
+
+.page {
+    padding-block-end: 4rem;
+    color: $brand-text;
+    line-height: $line-body;
+
+    :where(.activities, .dialog, .fundraising) :is(h2, h3, p) {
+        margin: 0;
+    }
+
+    :where(.activities, .dialog) :is(h2, h3) {
+        line-height: $line-title;
+    }
+}
+
+.fundraising {
+    display: grid;
+    gap: 0.75rem;
+}
+
+.progress {
+    width: fit-content;
+    max-width: 100%;
+    padding: 0.75rem 1rem;
+    border: 1px solid $ui-border-cool;
+    border-radius: $radius-sm;
+    background: $ui-surface-cool-muted;
+
+    progress {
+        width: 100%;
+        accent-color: $brand-primary;
+    }
+}
+
+.activities {
+    width: min(100% - 2rem, $max-width);
+    margin: 2rem auto 0;
+
+    h2 {
+        margin-block-end: 1rem;
+        color: $brand-primary-deep;
+        font-size: $type-section-title-sm;
+    }
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 23rem), 1fr));
+    gap: 1rem;
+}
+
+.card {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border: 1px solid $ui-border-cool;
+    border-radius: $radius-md;
+    background: $brand-bg;
+    box-shadow: 0 5px 16px $ui-shadow-blue-soft;
+}
+
+.cardImage {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+}
+
+.cardBody {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.65rem;
+    padding: 1.25rem;
+
+    h3 {
+        color: $brand-primary-deep;
+        font-size: $type-card-title;
+    }
+
+    .button {
+        margin-block-start: auto;
+    }
+}
+
+.donationType {
+    color: $brand-primary;
+    font-weight: 700;
+}
+
+.button {
+    min-height: 2.75rem;
+    padding: 0.55rem 1rem;
+    border: 0;
+    border-radius: $radius-sm;
+    background: $ui-btn-primary-bg;
+    color: $ui-btn-primary-text;
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+
+    &:hover {
+        background: $brand-primary-deep;
+    }
+}
+
+.dialog {
+    position: fixed;
+    inset: 0;
+    width: min(28rem, calc(100% - 2rem));
+    margin: auto;
+    padding: 1.5rem;
+    border: 1px solid $ui-border-cool;
+    border-radius: $radius-md;
+    color: $brand-text;
+
+    p {
+        margin-block: 0.75rem 1rem;
+    }
+
+    &::backdrop {
+        background: $header-backdrop;
+    }
+}
+
+.heroButton {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-block-start: 1.5rem;
+    padding: 0.8rem 1.4rem;
+    border-radius: $radius-sm;
+    background: $brand-primary;
+    color: white;
+    font-weight: 700;
+    text-decoration: none;
+    min-height: 2.75rem;
+
+    &:hover { background: $brand-primary-deep; }
+}
+
+.eyebrow {
+    color: $brand-gold-dark;
+    font-size: 0.85rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+}
+
+.details {
+    margin: 0 0 1rem;
+    padding-inline-start: 1.25rem;
+    display: grid;
+    gap: 0.35rem;
+
+    li::marker { color: $brand-gold-dark; }
+}
+
+.notice {
+    padding: 0.65rem 0.85rem;
+    border-inline-start: 3px solid $brand-secondary;
+    background: $brand-gold-pale;
+    border-radius: 0.4rem;
+}
+
+.eventDetail, .cardBody time {
+    font-weight: 700;
+    color: $brand-primary;
+}
+
+.activities h2 { scroll-margin-top: 6rem; }
+.card { border-block-start: 3px solid $brand-secondary; }
+.cardBody { gap: 0.85rem; padding: 1.5rem; }
+.cardBody .button { width: 100%; margin-block-start: auto; }
+.button:focus-visible, .heroButton:focus-visible {
+    outline: 3px solid $brand-gold-dark;
+    outline-offset: 4px;
+}
+
+@media (max-width: 700px) {
+    .cardBody { padding: 1.25rem; }
+    .heroButton { width: 100%; justify-content: center; }
+}
+
+.page > div:first-child img { object-position: center 35%; }
+
+.cardMedia { margin: 0; overflow: hidden; position: relative; }
+.cardMedia figcaption { padding: 0.3rem 1rem; font-size: 0.8rem; }
+.donationAction { width: 100%; margin-block-start: auto; }
+.eventDetail, .cardBody time { display: flex; align-items: center; gap: 0.5rem; }
+.eventDetail svg, .cardBody time svg { flex-shrink: 0; }
+
+// The compact cinematic presentation is opt-in; standard holidays are untouched.
+.night {
+    --ink: #091929;
+    --deep: #16354b;
+    --gold: #e2be80;
+    --cream: #f7f2e8;
+    padding: 0; color: var(--ink); background: var(--cream); overflow: clip;
+    h1, h2, h3, p, figure { margin: 0; }
+    .nightHero {
+        position: relative; isolation: isolate; min-height: 500px;
+        display: grid; grid-template-columns: 1fr 1fr 1fr; align-items: center;
+        padding: 2rem max(5vw, 1.5rem) 2.5rem; color: var(--cream); background: var(--ink);
+        &::after { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+            background: linear-gradient(90deg, #091929 2%, #091929f2 31%, #09192980 55%, #0919290a 82%), linear-gradient(0deg, #091929, transparent 35%); }
+    }
+    .heroPhoto { position: absolute; right: 0; top: 0; z-index: -2; width: 72%; height: 100%; object-fit: cover; object-position: 65% 48%; }
+    .heroContent { grid-column: 2 / 4; position: relative; z-index: 1; }
+    .heroEyebrow { color: var(--gold); font-size: 1.05rem; letter-spacing: .05em; display: flex; align-items: center; gap: 1rem; margin-block-end: 1rem;
+        &::before { content: ""; width: 42px; height: 1px; background: transparent; } }
+    .heroContent h1 { font-size: clamp(4.2rem, 6.7vw, 7rem); font-weight: 800; line-height: .98; letter-spacing: -.045em; text-wrap: balance; }
+    .heroContent h1 span { display: block; }
+    .heroContent h1 span:last-child { color: var(--gold); margin-block-start: .12em; }
+    .heroDescription { font-size: 1.2rem; max-width: 510px; line-height: 1.7; color: #f1ebe1; margin-block-start: 1.3rem; text-wrap: pretty; }
+    .heroButton, .button {
+        display: inline-flex; align-items: center; justify-content: center; gap: 1rem;
+        color: #10283b; background: linear-gradient(110deg, #d7ac68, #f0d6a6); border: 1px solid #e1bd83;
+        border-radius: 5px; font-weight: 800; min-height: 50px; font-size: 1.05rem; padding: .8rem 1.3rem; text-decoration: none; width: fit-content;
+        transition: box-shadow .25s, background .25s, transform .25s;
+        &:hover { background: #f5dfb9; box-shadow: 0 8px 30px #d2a65e30; transform: translateY(-2px); }
+        &:focus-visible { outline: 3px solid var(--gold); outline-offset: 5px; }
+        svg { flex-shrink: 0; transition: transform .25s; }
+        &:hover svg { transform: translate(-2px, -2px); }
+    }
+    .heroButton { margin-block-start: 1.3rem; }
+    .heroSignature { display: block; color: #d0c3ad; font-size: .8rem; margin-block-start: .8rem; }
+    .heroCityCaption { position: absolute; bottom: 1.5rem; right: 5%; font-size: .8rem; color: #fff8ec; text-shadow: 0 1px 8px #091929; }
+    .citySection { position: relative; background: var(--ink); color: var(--cream); padding: .7rem max(6vw, 1.5rem) 2rem; }
+    .citySection::before { content: ""; position: absolute; top: -.8rem; right: 6%; height: 2rem; width: 1px; background: linear-gradient(transparent, var(--gold), transparent); }
+    .cityIntro { max-width: 800px; }
+    .cityIntro h2 { font-size: clamp(2.6rem, 4vw, 4rem); line-height: 1.1; letter-spacing: -.035em; margin-block: .7rem; scroll-margin-top: 90px; }
+    .cityIntro h2 br { display: none; }
+    .cityIntro h2 em { font-style: normal; color: var(--gold); margin-inline-start: .25em; }
+    .cityIntro > p:last-child { font-size: 1.1rem; line-height: 1.6; color: #c7d2db; }
+    .cityComposition { display: grid; grid-template-columns: 1.5fr 1fr; gap: 1.5rem; align-items: center; margin-block-start: 1rem; direction: ltr; }
+    .cityComposition > * { direction: rtl; }
+    .cityMap { position: relative; height: 245px; min-width: 0; }
+    .mapDrawing { position: absolute; inset: 0; width: 100%; height: 100%; }
+    .mapPoint {
+        position: absolute; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; gap: .2rem;
+        background: none; border: 0; padding: .4rem; color: #e8ddc9; font: inherit; min-width: 90px; min-height: 60px; cursor: pointer;
+        span:last-child { padding: .22rem .6rem; background: #0c2035ec; border: 1px solid #967746; border-radius: 40px; font-size: .85rem; white-space: nowrap; transition: color .2s, background .2s; }
+        &:hover span:last-child, &.activePoint span:last-child { background: var(--gold); color: #091929; }
+        &:focus-visible { outline: 2px solid #f0d6a6; outline-offset: 2px; border-radius: 8px; }
+        &:hover .pointFlame { box-shadow: 0 0 22px 9px #edb55866; }
+    }
+    .pointFlame { width: 10px; height: 19px; border-radius: 80% 15% 70% 30%; transform: rotate(-20deg); background: linear-gradient(20deg, #ffe9b3, #e7a84d); box-shadow: 0 0 16px 5px #edb55855; transition: box-shadow .25s; }
+    .activePoint .pointFlame { box-shadow: 0 0 22px 9px #edb55866; }
+    .mapDisclaimer { position: absolute; bottom: -1rem; left: 0; right: 0; text-align: center; font-size: .75rem; color: #aab8c4; }
+    .locationDetail { min-width: 0; border-inline-start: 1px solid #a98b594a; padding-inline-start: 1.5rem; display: grid; grid-template-columns: 1fr 115px; gap: .5rem 1rem; align-items: start; }
+    .locationDetail h3, .locationDetail p, .locationDetail .button { grid-column: 1; }
+    .locationDetail h3 { font-size: clamp(1.8rem, 2.6vw, 2.5rem); line-height: 1.15; }
+    .locationDetail p { color: #aebdca; line-height: 1.6; }
+    .locationDetail img { grid-column: 2; grid-row: 1 / 5; display: block; width: 100%; height: 100%; min-height: 140px; object-fit: cover; }
+    .locationDetail .button { font-size: .95rem; gap: .5rem; padding-inline: .7rem; margin-block-start: .4rem; }
+    .activities { width: 100%; max-width: none; margin: -1rem 0 0; padding: 2rem max(6vw, 1.5rem) 0; background: var(--cream); position: relative; border-radius: 40px 40px 0 0; }
+    .activities::before { content: ""; position: absolute; top: -1.5rem; right: 6%; height: 3rem; width: 1px; background: linear-gradient(transparent, #c8a16b, transparent); }
+    .sectionIntro { margin-block-end: 1rem; }
+    .sectionIntro h2 { font-size: clamp(2.4rem, 4.3vw, 4rem); line-height: 1.1; letter-spacing: -.045em; color: var(--ink); margin-block: .5rem; scroll-margin-top: 90px; }
+    .sectionIntro > p:last-child { color: #57606a; font-size: 1.1rem; }
+    .donationAction { margin-block-start: .35rem; padding-block-start: .35rem; }
+    .donationAction .button { font-size: 1rem; padding: .5rem .7rem; min-height: 44px; gap: .5rem; }
+    .campaignGraphic { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+    .notice { background: transparent; border: 0; border-block-start: 1px solid #d0c3ac; border-radius: 0; padding: .5rem 0 0; font-size: .95rem !important; }
+    .closingNote { text-align: center; padding: 1.5rem; display: flex; justify-content: center; align-items: center; gap: 1.5rem; flex-wrap: wrap; }
+    .closingNote > span { color: #95703c; font-size: .9rem; }
+    .closingNote p { font-size: 2.5rem; letter-spacing: -.04em; font-weight: 800; line-height: 1.1; }
+    .closingNote p br { display: none; }
+    .closingNote em { font-style: normal; color: #a47e46; margin-inline-start: .15em; }
+    .closingNote a { display: inline-flex; align-items: center; gap: .7rem; color: #17364e; font-size: 1.1rem; font-weight: 700; text-underline-offset: 6px; }
+    .dialog { background: var(--cream); padding: 2rem; border: 1px solid #c7ac7e; border-radius: 4px; }
+    .dialog h2 { font-size: 1.7rem; }
+    .dialog .button { width: auto; margin: 0; }
+    [data-reveal] { transition: opacity .5s, transform .5s; }
+    [data-visible="false"] { opacity: 0; transform: translateY(16px); }
+    [data-visible="true"] { opacity: 1; transform: none; }
+    @supports (animation-timeline: view()) {
+        @media (min-width: 1051px) and (prefers-reduced-motion: no-preference) {
+            .heroPhoto { height: calc(100% + 36px); animation: photoDrift linear both; animation-timeline: view(); animation-range: exit 0% exit 100%; }
+        }
+    }
+    @keyframes photoDrift { from { transform: translateY(-18px); } to { transform: translateY(18px); } }
+    @media (max-width: 1050px) {
+        .nightHero { min-height: 480px; padding-block: 2rem; }
+        .heroContent { grid-column: 1 / -1; max-width: 600px; margin-inline-start: auto; }
+        .heroContent h1 { font-size: 5.5rem; }
+        .heroPhoto { width: 100%; }
+        .heroDescription { max-width: 450px; }
+        .cityComposition { gap: 1.5rem; grid-template-columns: 1.1fr 1fr; }
+        .cityMap { height: 225px; }
+        .locationDetail { display: block; padding-inline-start: 1rem; }
+        .locationDetail h3 { margin-block: .5rem; }
+        .locationDetail img { display: none; }
+        .locationDetail .button { margin-block-start: .8rem; }
+    }
+    @media (max-width: 700px) {
+        .nightHero { min-height: 0; padding: 9.25rem 1.2rem 1rem; display: block; }
+        .nightHero::after { background: linear-gradient(0deg, #091929 0%, #091929f5 37%, #09192933 78%, #09192911); }
+        .heroPhoto { height: 300px; object-position: 65% 48%; }
+        .heroContent { max-width: 100%; }
+        .heroContent h1 { font-size: clamp(3.2rem, 12.5vw, 5rem); }
+        .heroEyebrow { font-size: .9rem; margin-block-end: .7rem; gap: .7rem; text-shadow: 0 1px 5px #091929; }
+        .heroEyebrow::before { width: 22px; }
+        .heroDescription { font-size: 1.05rem; margin-block-start: .75rem; line-height: 1.65; }
+        .heroButton { font-size: 1rem; margin-block-start: 1rem; }
+        .heroSignature { font-size: .8rem; margin-block-start: .5rem; }
+        .heroCityCaption { display: none; }
+        .citySection { padding: .8rem 1.2rem 1.7rem; }
+        .cityIntro h2 { font-size: 2.25rem; margin-block: .45rem; }
+        .cityIntro > p:last-child { font-size: 1rem; }
+        .cityComposition { grid-template-columns: 1fr; gap: .7rem; margin-block-start: .6rem; }
+        .cityMap { height: 210px; }
+        .mapDisclaimer { font-size: .67rem; bottom: -.25rem; }
+        .locationDetail { border-inline-start: 0; border-block-start: 1px solid #a98b594a; padding: .6rem 0 0; display: grid; grid-template-columns: 1fr auto; gap: .35rem 1rem; align-items: center; }
+        .locationDetail h3, .locationDetail p { grid-column: 1; }
+        .locationDetail h3 { margin: 0; font-size: 1.8rem; }
+        .locationDetail p { grid-column: 1 / -1; font-size: .9rem; }
+        .locationDetail .button { grid-column: 2; grid-row: 1 / 3; font-size: .95rem; gap: .4rem; padding-inline: .65rem; margin: 0; }
+        .activities { padding: 1.5rem 1rem 0; border-radius: 25px 25px 0 0; }
+        .sectionIntro { margin-block-end: 1rem; }
+        .sectionIntro h2 { font-size: 2.4rem; }
+        .sectionIntro > p:last-child { font-size: 1rem; line-height: 1.6; }
+        .donationAction { padding-block-start: .35rem; }
+        .donationAction .button { width: 100%; padding-inline: .5rem; font-size: 1rem; gap: .4rem; }
+        .donationAction .button svg { width: 16px; }
+        .closingNote { padding: 1rem 1rem 1.2rem; gap: .7rem; }
+        .closingNote > span { display: none; }
+        .closingNote p { font-size: 2.5rem; }
+        .closingNote a { font-size: 1.1rem; }
+        [data-reveal] { transition-delay: 0s !important; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+        *, *::before, *::after { animation: none !important; transition: none !important; }
+        [data-visible="false"] { opacity: 1; transform: none; }
+        .heroPhoto, .button:hover, .heroButton:hover, .button:hover svg { transform: none; }
+    }
+}
+
+.night {
+    .dialog.selectionDialog { padding: 0; width: min(660px, calc(100% - 2rem)); max-height: calc(100dvh - 2rem); overflow: hidden; }
+    @media (max-width: 700px) { .dialog.selectionDialog { width: calc(100% - 1rem); max-height: calc(100dvh - 1rem); } }
+}
+
+// Catalog presentation: a prominent event plus four consistent activity tiles.
+.night {
+    .productGrid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.25rem; }
+    .productCard { position: relative; min-width: 0; display: flex; flex-direction: column; overflow: hidden; border: 1px solid #ded5c6; border-radius: 16px; background: #fffcf6; box-shadow: 0 6px 24px #09192906; }
+    .productMedia { position: relative; flex: none; aspect-ratio: 4 / 3; overflow: hidden; background: radial-gradient(ellipse at 50% 65%, #294b61, #091929 85%); }
+    .productMedia img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform .6s; }
+    .productMedia .campaignGraphic { position: absolute; inset: 0; width: 100%; height: 100%; }
+    .productCopy { display: flex; flex: 1; flex-direction: column; padding: 1.2rem; gap: .55rem; }
+    .productCopy h3 { font-size: 1.5rem; line-height: 1.2; letter-spacing: -.025em; }
+    .productTrigger { border: 0; padding: 0; background: none; color: inherit; font: inherit; font-weight: 800; text-align: start; cursor: pointer;
+        &::after { content: ""; position: absolute; inset: 0; z-index: 1; border-radius: inherit; }
+        &:focus-visible { outline: none; }
+        &:focus-visible::after { outline: 3px solid #a37c39; outline-offset: -4px; }
+    }
+    .productDescription { color: #58616a; font-size: 1rem; line-height: 1.55; }
+    .productBottom { margin-top: auto; padding-top: .35rem; display: grid; gap: .7rem; }
+    .productBottom .priceHint { color: #806033; font-size: .95rem; font-weight: 500; }
+    .priceHint strong { white-space: nowrap; font-weight: 800; }
+    .productAction { position: relative; z-index: 2; display: flex; justify-content: center; align-items: center; gap: .5rem; width: 100%; min-height: 44px; padding: .5rem .65rem; border: 1px solid #d7b077; border-radius: 6px; background: linear-gradient(115deg, #d7ac68, #efd5a5); color: #091929; font: inherit; font-size: .95rem; font-weight: 800; cursor: pointer; transition: background .25s, box-shadow .25s, transform .25s;
+        svg { flex: none; transition: transform .25s; }
+        &:hover { background: linear-gradient(115deg, #e3bd80, #f4dfbb); box-shadow: 0 3px 12px #a37c3922; transform: translateY(-1px); }
+        &:hover svg { transform: translate(-2px, -2px); }
+        &:focus-visible { outline: 3px solid #a37c39; outline-offset: 3px; }
+    }
+    .activityNumber { position: absolute; top: .6rem; inset-inline-start: .6rem; z-index: 3; padding: .25rem .45rem; border: 1px solid #e2be8033; border-radius: 4px; background: #091929cc; color: #e2be80; font-family: Georgia, "Times New Roman", serif; font-style: italic; font-weight: 400; font-size: 1.1rem; line-height: 1; letter-spacing: .04em; pointer-events: none; }
+    .supportOption .activityNumber { inset-inline-start: auto; inset-inline-end: .5rem; top: .4rem; font-size: .95rem; border: 0; background: transparent; padding: 0; }
+    .productCard:hover .productMedia img { transform: scale(1.035); }
+    .productCard:nth-child(2n) { transition-delay: .07s; }
+    .featuredProduct { grid-column: span 2; grid-row: span 2; background: #171329; color: #fff5ef; border-color: #382944;
+        .productMedia { flex: 1; aspect-ratio: auto; min-height: 0; }
+        .productMedia a { position: absolute; inset: 0; display: block; z-index: 2; }
+        .productMedia img { object-position: center 38%; }
+        .productCopy { flex: none; padding: 1.5rem; background: radial-gradient(ellipse at 100% 0, #55227744, transparent 85%); }
+        h3 { font-size: 2rem; }
+        .productDescription { color: #d9cfe7; }
+        .priceHint { color: #e2be80; }
+        .productAction:focus-visible { outline-color: #f4dfbb; }
+        .productMedia a:focus-visible { outline: 3px solid #e2be80; outline-offset: -5px; }
+    }
+    .posterLink { position: absolute; bottom: .8rem; inset-inline-end: .8rem; display: flex; align-items: center; gap: .4rem; padding: .4rem .65rem; border: 1px solid #ffffff44; border-radius: 30px; background: #091929db; color: #fff5ef; font-size: .8rem; }
+    .supportSection { margin-top: 1.75rem; padding: 1.5rem; border: 1px solid #cda76b33; border-radius: 16px; background: #091929; color: #f7f2e8; }
+    .supportSection > h2 { margin: 0 0 1.1rem; font-size: 1.7rem; color: #e2be80; }
+    .supportGrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+    .supportOption { position: relative; display: flex; align-items: center; gap: 1rem; padding: 1.25rem; border: 1px solid #d7b78044; border-radius: 10px; background: linear-gradient(110deg, #16354b88, #16354b33);
+        h3 { font-size: 1.35rem; line-height: 1.3; }
+        .priceHint { margin-top: .35rem; color: #d1bd9a; font-size: .95rem; }
+        &:hover { border-color: #e2be80; }
+    }
+    .supportIcon { display: grid; place-items: center; width: 54px; height: 54px; flex: none; border-radius: 50%; border: 1px solid #e2be8044; color: #e2be80; background: #e2be800a; }
+    .supportArrow { flex: none; margin-inline-start: auto; color: #e2be80; }
+    @media (min-width: 1101px) {
+        .productGrid {
+            width: 82%; max-width: 1040px; margin-inline: auto; gap: 1rem;
+            grid-template-columns: minmax(0, 1fr) minmax(0, min(40%, 640px)) minmax(0, 1fr);
+            grid-template-rows: repeat(2, minmax(0, 1fr));
+            grid-template-areas: "lightings children kits" "buildings children parade";
+        }
+        .productCard:nth-child(1) { grid-area: children; }
+        .productCard:nth-child(2) { grid-area: lightings; }
+        .productCard:nth-child(3) { grid-area: kits; }
+        .productCard:nth-child(4) { grid-area: buildings; }
+        .productCard:nth-child(5) { grid-area: parade; }
+        .productCard:not(.featuredProduct) .productMedia { aspect-ratio: auto; height: min(12vw, 170px); }
+        .featuredProduct .productMedia { aspect-ratio: 1122 / 1402; flex: 1 0 auto; }
+        .featuredProduct .productMedia img { object-fit: contain; object-position: center; }
+        .productCopy { padding: .95rem; gap: .45rem; }
+        .productCopy h3 { font-size: 1.375rem; }
+        .productBottom { gap: .55rem; }
+        .featuredProduct .productCopy { padding: 1.2rem; }
+        .featuredProduct h3 { font-size: 1.875rem; }
+    }
+    @media (min-width: 701px) and (max-width: 1100px) {
+        .productGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .featuredProduct { grid-column: 1 / -1; grid-row: auto; display: grid; grid-template-columns: .85fr 1.15fr; }
+        .featuredProduct .productMedia { aspect-ratio: 4 / 5; }
+        .featuredProduct .productCopy { justify-content: center; }
+        .featuredProduct .productBottom { margin-top: 1rem; }
+        .supportOption { gap: .65rem; padding: 1rem; }
+        .supportIcon { width: 42px; height: 42px; }
+    }
+    @media (max-width: 700px) {
+        .productGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; }
+        .productCard { border-radius: 12px; }
+        .productMedia { aspect-ratio: 4 / 3; }
+        .productCopy { padding: .85rem .75rem; gap: .4rem; }
+        .productCopy h3 { font-size: 1.2rem; line-height: 1.25; }
+        .productDescription { font-size: .95rem; line-height: 1.5; }
+        .productBottom { gap: .55rem; padding-top: .35rem; }
+        .productBottom .priceHint { font-size: .9rem; }
+        .productAction { font-size: .9rem; padding: .45rem .35rem; gap: .35rem; }
+        .featuredProduct { grid-column: 1 / -1; grid-row: auto; }
+        .featuredProduct .productMedia { flex: none; aspect-ratio: 3 / 2; }
+        .featuredProduct .productCopy { padding: 1.2rem; }
+        .featuredProduct h3 { font-size: 1.65rem; }
+        .featuredProduct .productDescription { font-size: 1rem; }
+        .featuredProduct .productBottom { grid-template-columns: 1fr auto; align-items: center; margin-top: .4rem; }
+        .featuredProduct .productAction { padding: .5rem .65rem; gap: .5rem; }
+        .supportSection { padding: 1.1rem; margin-top: 1.25rem; }
+        .supportSection > h2 { font-size: 1.5rem; margin-bottom: .85rem; }
+        .supportGrid { grid-template-columns: 1fr; gap: .65rem; }
+        .supportOption { padding: .9rem; gap: .75rem; }
+        .supportOption h3 { font-size: 1.2rem; }
+        .supportIcon { width: 42px; height: 42px; }
+        .supportIcon svg { width: 25px; height: 25px; }
+        .supportOption .priceHint { font-size: .9rem; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+        .productMedia img { transition: none; }
+        .productCard:hover .productMedia img { transform: none; }
+        .productAction, .productAction svg { transition: none; }
+        .productAction:hover, .productAction:hover svg { transform: none; }
+    }
+}
+
+/* Fixed footprint for the selected location transition. */
+.page .locationDetail {
+    position: relative; display: block; height: 170px; padding: 0 1.5rem 0 0;
+    .button { position: absolute; bottom: 0; right: 1.5rem; margin: 0; background: var(--gold); color: var(--ink); padding: .7rem 1.15rem; }
+    h3 { margin: 0; font-size: clamp(2rem, 3vw, 3rem); line-height: 1.15; }
+    p { margin: 0; font-size: .95rem; line-height: 1.5; }
+}
+.page .locationPanel { position: absolute; inset: 0 1.5rem 58px 0; }
+.page .locationCopy { display: flex; flex-direction: column; gap: .6rem; min-width: 0; }
+.page .locationFacts { display: flex; gap: .4rem; align-items: baseline; svg { flex-shrink: 0; } }
+.page .locationAnnouncement { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.page .activePoint .pointFlame { box-shadow: 0 0 12px 5px #ffd98abf, 0 0 32px 14px #edb55888; }
+@media (max-width: 700px) {
+    .page .cityMap { height: 145px; }
+    .page .mapPoint { min-height: 40px; padding: .15rem; gap: .1rem; }
+    .page .pointFlame { height: 13px; }
+    .page .locationDetail { height: 135px; padding: .75rem 0 0; }
+    .page .locationPanel { inset: .75rem 0 52px; }
+    .page .locationDetail .button { right: 0; bottom: 0; padding: .6rem 1rem; }
+    .page .locationDetail h3 { font-size: 2rem; }
+    .page .locationCopy { gap: .4rem; }
+    .page .locationDetail p { font-size: .85rem; }
+}
+@media (min-width: 701px) {
+    .page .cityComposition { grid-template-columns: 1.3fr 1fr; gap: 1.25rem; margin-block-start: .7rem; }
+    .page .cityMap { height: 210px; }
+}
+
+// Illustrated composition uses source coordinates for relative geographic placement.
+.page .geographicMap {
+    overflow: hidden;
+    border-radius: 0;
+    background: transparent;
+    .mapPoint {
+        width: max-content; min-width: 0; min-inline-size: 0; height: 52px; min-height: 0; padding: 0;
+        transform: none; display: flex; flex-direction: column; align-items: center;
+        justify-content: flex-start; gap: 4px; z-index: 1;
+        .pointFlame { position: static; flex: 0 0 19px; width: 10px; height: 19px; pointer-events: none; }
+        span:last-child {
+            position: static; flex: 0 0 29px; transform: none;
+            height: 29px; box-sizing: border-box;
+            padding: 2px 10px; font-size: 15px; font-weight: 600; line-height: 23px;
+            color: #f8e9cf; background: #0b2034f5; border-color: #ac8b56;
+            box-shadow: 0 2px 8px #03101d66; pointer-events: auto;
+            transition: color .22s, background .22s, border-color .22s, box-shadow .22s;
+        }
+    }
+    .activePoint {
+        z-index: 3;
+        .pointFlame { box-shadow: 0 0 9px 4px #ffe1a9b0, 0 0 24px 10px #e8b75a55; }
+        span:last-child { background: #ead0a0; color: #102337; border-color: #ffe3ad; box-shadow: 0 0 16px #e8b75a40; }
+    }
+    @media (max-width: 700px) {
+        .mapPoint { height: 40px; gap: 4px;
+            .pointFlame { height: 14px; flex-basis: 14px; }
+            span:last-child { height: 22px; flex-basis: 22px; font-size: 14px; line-height: 18px; padding: 1px 8px; }
+        }
+    }
+    .mapAttribution {
+        position: absolute; bottom: 0; left: 0; right: 0; margin: 0;
+        padding: 3px 6px; background: transparent; color: #b6c7d2;
+        font-size: .6rem; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 8px;
+        a { color: inherit; text-underline-offset: 2px; }
+    }
+}
+
+// Keep the section footprint while bringing the dedication action nearer the title.
+.page .cityComposition .locationDetail .button { top: 78px; bottom: auto; }
+@media (max-width: 700px) {
+    .page .cityComposition .locationDetail .button { top: 60px; }
+}

@@ -7,6 +7,8 @@ type UseNedarimIframeArgs = {
   enabled: boolean;
   iframeRef: RefObject<HTMLIFrameElement | null>;
   onSuccess?: () => void;
+  onResponse?: (response: { Status?: string; TransactionId?: string }) => void;
+  onUnknown?: () => void;
   successDelay?: number; // הוספנו אפשרות לשלוט בזמן הסגירה
 };
 
@@ -18,7 +20,9 @@ const NEDARIM_ORIGINS = new Set([
 export const useNedarimIframe = ({ 
   enabled, 
   iframeRef, 
-  onSuccess, 
+  onSuccess,
+  onResponse,
+  onUnknown,
   successDelay = 4000 // ברירת מחדל של 4 שניות במקום 1.2
 }: UseNedarimIframeArgs) => {
   const [isReady, setIsReady] = useState(false);
@@ -67,6 +71,11 @@ export const useNedarimIframe = ({
 
           setIsPaying(false);
 
+          if (onResponse) {
+            onResponse({ Status: data.Value?.Status, TransactionId: data.Value?.TransactionId });
+            return;
+          }
+
           const status: TransactionStatus = data.Value?.Status;
           setStatusText(status ? `סטטוס: ${status}` : "סטטוס התקבל");
 
@@ -103,7 +112,7 @@ export const useNedarimIframe = ({
       if (timeoutRef.current) window.clearTimeout(timeoutRef.current);
       timeoutRef.current = null;
     };
-  }, [enabled, iframeRef, onSuccess, postToIframe, successDelay]);
+  }, [enabled, iframeRef, onSuccess, onResponse, postToIframe, successDelay]);
 
   const startPayment = useCallback(
     (payload: object) => {
@@ -131,10 +140,11 @@ export const useNedarimIframe = ({
       if (timeoutRef.current) window.clearTimeout(timeoutRef.current);
       timeoutRef.current = window.setTimeout(() => {
         setIsPaying(false);
-        setErrorText("לא התקבלה תשובה מהשרת. נסי שוב או פני לתמיכה.");
+        if (onUnknown) onUnknown();
+        else setErrorText("לא התקבלה תשובה מהשרת. נסי שוב או פני לתמיכה.");
       }, 25000); // הגדלתי מעט ל-25 שניות לביטחון
     },
-    [iframeRef]
+    [iframeRef, onUnknown]
   );
 
   const resetPaymentUi = useCallback(() => {

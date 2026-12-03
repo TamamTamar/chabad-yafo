@@ -1,3 +1,5 @@
+import { campaignDonationAdminRoutes } from './routes/admin/campaignDonationAdminRoutes';
+import { campaignDonationRoutes } from "./routes/campaignDonationRoutes";
 import { shifraPuaPublicRoutes, shifraPuaAdminRoutes } from './routes/shifraPuaRoutes';
 import { maftirYonaPublicRoutes, maftirYonaAdminRoutes } from "./routes/maftirYonaRoutes";
 import { arbaatHaminimAdminRoutes, arbaatHaminimPublicRoutes } from "./routes/arbaatHaminimRoutes";
@@ -32,6 +34,8 @@ import { daycareDonationRoutes } from "./routes/daycareDonationRoutes";
 import { daycareDonationAdminRoutes } from "./routes/admin/daycareDonationAdminRoutes";
 import { daycarePaymentAdminRoutes, daycarePaymentPublicRoutes } from "./routes/daycarePaymentRoutes";
 import { chatAssistantRoutes } from "./routes/chatAssistantRoutes";
+
+import { campaignRoutes } from "./routes/campaignRoutes";
 
 loadRuntimeEnvironment();
 
@@ -69,6 +73,8 @@ app.use("/api/admin/arbaat-haminim", arbaatHaminimAdminRoutes);
 app.use("/api/shifra-pua", shifraPuaPublicRoutes);
 app.use("/api/admin/shifra-pua", shifraPuaAdminRoutes);
 app.use("/api/health", healthRoutes);
+app.use("/api/campaigns/hanukkah/donations", campaignDonationRoutes);
+app.use("/api/campaigns", campaignRoutes);
 app.use("/api/shabbat", shabbatRoutes);
 app.use("/api/families", familyRoutes);
 app.use(
@@ -83,6 +89,7 @@ app.use("/api/daycare-donations", daycareDonationRoutes);
 app.use("/api/daycare-payments", daycarePaymentPublicRoutes);
 app.use("/api/admin/daycare/payments", daycarePaymentAdminRoutes);
 app.use("/api/admin/daycare/donations", daycareDonationAdminRoutes);
+app.use("/api/admin/campaign-donations", campaignDonationAdminRoutes);
 app.use("/api/admin/daycare/parent-documents", daycareParentDocumentAdminRoutes);
 app.use("/api/admin/daycare/annual-plans", daycareAnnualPlanAdminRoutes);
 app.use("/api/admin/daycare/health-declarations", daycareHealthDeclarationAdminRoutes);
