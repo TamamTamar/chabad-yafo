@@ -11,6 +11,7 @@ import mainDesktop from "../../assets/hero-desktop.webp";
 import mainMobile from "../../assets/hero-mobile.webp";
 import familiesDesktop from "../../assets/families-hero.webp";
 import familiesMobile from "../../assets/families-hero-mobile.webp";
+import hanukkahImage from "../../assets/gallery/optimized/full/holidays/h4.webp";
 import Container from "../Container/Container";
 import styles from "./Hero.module.scss";
 
@@ -43,6 +44,21 @@ const slides: HeroSlide[] = [
                 label: "תרומה לפעילות",
                 to: "/donate#donate-form",
                 variant: "secondary",
+            },
+        ],
+    },
+    {
+        id: "hanukkah",
+        title: "השנה, אתם מדליקים את יפו.",
+        contentPosition: "right",
+        desktopImage: hanukkahImage,
+        mobileImage: hanukkahImage,
+        imagePosition: "65% 48%",
+        actions: [
+            {
+                label: "לפעילויות והקדשות לחנוכה",
+                to: "/hanukkah",
+                variant: "primary",
             },
         ],
     },
