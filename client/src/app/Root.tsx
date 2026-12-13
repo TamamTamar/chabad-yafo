@@ -10,6 +10,7 @@ const Root = () => {
     const location = useLocation();
     const { pathname, hash, search } = location;
     const isAdminPath = pathname === "/admin" || pathname.startsWith("/admin/");
+    const isDaycareRegistrationPath = pathname.replace(/\/+$/, "") === "/daycare-registration";
     const previousPagePath = useRef(`${pathname}${search}`);
 
     useEffect(() => {
@@ -51,9 +52,10 @@ const Root = () => {
                     <Outlet />
                 </Suspense>
             </div>
+            {isDaycareRegistrationPath && <ChatAssistant inline />}
             {isAdminPath ? null : <Footer />}
-            {isAdminPath ? null : <FloatingSocials />}
-            {isAdminPath ? null : <ChatAssistant />}
+            {isAdminPath || isDaycareRegistrationPath ? null : <FloatingSocials />}
+            {isAdminPath || isDaycareRegistrationPath ? null : <ChatAssistant />}
         </div>
     );
 };

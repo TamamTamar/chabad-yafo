@@ -31,7 +31,7 @@ function createMessage(prefix: string, content: string, suggestedActions?: Sugge
     return { id: `${prefix}-${timestamp}`, role: prefix === 'user' ? 'user' : 'assistant', content, timestamp, ...(suggestedActions ? { suggestedActions } : {}) };
 }
 
-const ChatAssistant: React.FC = () => {
+const ChatAssistant: React.FC<{ inline?: boolean }> = ({ inline = false } = {}) => {
     const { pathname } = useLocation();
     const [isOpen, setIsOpen] = useState(false);
     const [messages, setMessages] = useState<ChatMessage[]>([INITIAL_GREETING]);
@@ -215,6 +215,7 @@ const ChatAssistant: React.FC = () => {
 
     const wrapperClasses = [
         styles.wrapper,
+        inline ? styles.inline : "",
         hasBottomCta ? styles.aboveBottomCta : "",
     ].filter(Boolean).join(" ");
 

@@ -1,3 +1,6 @@
+import { DAYCARE_OPENING } from "../../../../config/daycareOpening";
+import { daycareAgeLabel } from "../../../../utils/daycareRegistration";
+import type { DaycareRegistrationFormValues } from "../../../../types/daycareRegistration";
 import { AdminButton } from "../../../../components/AdminUI";
 import axios from "axios";
 import { useCallback, useEffect, useMemo, useState } from "react";
@@ -49,6 +52,7 @@ type UnifiedRegistration = {
     childName?: string;
     childAge?: string;
     birthDate?: string;
+    openingCycle?: string;
     requiredHours?: string;
     status: DaycareInterestStatus;
     callNotes?: string;
@@ -87,12 +91,7 @@ const registrationWorkflow = [
     { title: "תיק הצטרפות", text: "עוקבים אחר הטופס, ההסכם, המקדמה והאישור." },
 ];
 
-const getSuggestedSchoolYear = () => {
-    const now = new Date();
-    const year = now.getFullYear();
-    const startYear = now.getMonth() >= 6 ? year : year - 1;
-    return `${startYear}-${startYear + 1}`;
-};
+const getSuggestedSchoolYear = () => DAYCARE_OPENING.schoolYear;
 
 const formatDate = (date?: string) =>
     date ? new Date(date).toLocaleDateString("he-IL") : "-";
@@ -175,8 +174,9 @@ const toUnifiedRegistrations = (
             phone: registration.phone,
             email: registration.email,
             childName: registration.childName,
-            childAge: registration.childAge,
+            childAge: registration.birthDate ? daycareAgeLabel(registration.birthDate) : registration.childAge,
             birthDate: registration.birthDate,
+            openingCycle: registration.openingCycle,
             requiredHours:
                 registration.requiredHours === "אחר" &&
                     registration.requiredHoursOther
@@ -248,7 +248,9 @@ export const useDaycareRegistrations = ({ onChanged }: DaycareRegistrationsProps
         mode: "onBlur",
     });
 
-    const rows = useMemo(() => toUnifiedRegistrations(data), [data]);
+    const [cycleFilter, setCycleFilter] = useState<"current" | "previous">("current");
+    const allRows = useMemo(() => toUnifiedRegistrations(data), [data]);
+    const rows = useMemo(() => allRows.filter(row => cycleFilter === "current" ? row.openingCycle === DAYCARE_OPENING.id : row.openingCycle !== DAYCARE_OPENING.id), [allRows, cycleFilter]);
     const filteredRows = useMemo(() => {
         const query = searchQuery.trim().toLocaleLowerCase("he");
         return rows.filter((row) => {
@@ -293,7 +295,7 @@ export const useDaycareRegistrations = ({ onChanged }: DaycareRegistrationsProps
 
     const updateRow = (
         sourceId: string,
-        updates: Partial<Pick<UnifiedRegistration, "status" | "callNotes">>
+        updates: Partial<Pick<UnifiedRegistration, "status" | "callNotes" | "parentName" | "phone" | "childName" | "birthDate">>
     ) => {
         setData((current) => ({
             registrations: current.registrations.map(
@@ -303,6 +305,16 @@ export const useDaycareRegistrations = ({ onChanged }: DaycareRegistrationsProps
                         : registration
             ),
         }));
+    };
+
+    const handleDetailsSave = async (row: UnifiedRegistration, values: DaycareRegistrationFormValues) => {
+        try {
+            const saved = await updateDaycarePublicRegistration(row.sourceId, values);
+            updateRow(row.sourceId, { parentName: saved.parentName, phone: saved.phone, childName: saved.childName, birthDate: saved.birthDate });
+            setMutationNotice("פרטי הפנייה נשמרו");
+            void onChanged();
+            return true;
+        } catch { return false; }
     };
 
     const handleStatusChange = async (
@@ -486,7 +498,7 @@ export const useDaycareRegistrations = ({ onChanged }: DaycareRegistrationsProps
     };
 
     return {
-        rows, filteredRows, activeCasesCount, loading, error, mutationNotice, updatingKey,
+        rows, filteredRows, activeCasesCount, cycleFilter, setCycleFilter, handleDetailsSave, loading, error, mutationNotice, updatingKey,
         savingNoteKey, expandedTreatmentKeys, expandedDetailKeys, workflowDrafts,
         draft, createError, searchQuery, statusFilter, families, familiesLoading, familiesError, register,
         handleSubmit, createFormErrors, creating, setDraft, setSearchQuery,

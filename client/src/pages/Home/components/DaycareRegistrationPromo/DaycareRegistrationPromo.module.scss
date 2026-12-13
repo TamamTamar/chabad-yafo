@@ -6,10 +6,10 @@
     display: flex;
     align-items: center;
     max-width: $max-width;
-    min-height: 470px;
+    min-height: 320px;
     margin: 40px auto;
     border-radius: $radius-card-xl;
-    background-image: url("../../../../assets/families-hero.webp");
+    background: #f4efe3;
     background-position: center;
     background-size: cover;
     box-shadow: 0 20px 60px rgba($color-black, 0.12);
@@ -86,10 +86,10 @@
 @media (max-width: 768px) {
     .section {
         justify-content: center;
-        min-height: 450px;
+        min-height: 320px;
         margin: 24px 16px;
         padding: 16px;
-        background-image: url("../../../../assets/families-hero-mobile.webp");
+        background: #f4efe3;
         background-position: center;
     }
 
@@ -108,8 +108,8 @@
         padding: 22px 18px;
         border: 1px solid rgba($color-white, 0.16);
         border-radius: $radius-card;
-        background: rgba($ui-promo-blue, 0.28);
-        color: $color-white;
+        background: rgba($color-white, 0.92);
+        color: $brand-primary;
         backdrop-filter: blur(4px);
     }
 

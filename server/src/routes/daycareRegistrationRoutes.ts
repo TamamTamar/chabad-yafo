@@ -2,42 +2,34 @@ import { Router } from "express";
 import { DaycareRegistration } from "../models/DaycareRegistration";
 import { sendDaycareRegistrationWhatsApp } from "../services/whatsapp";
 import { logger } from "../utils/logger";
+import { DAYCARE_OPENING } from "../config/daycareOpening";
+import { requireSecureAdminMutation } from "../middleware/adminMutationSecurity";
+import { createRequestRateLimit } from "../middleware/requestRateLimit";
+import { parseInitialRegistration, registrationId } from "../services/daycareRegistrationValidation";
 
 const router = Router();
-
-router.post("/", async (req, res) => {
+router.use((_req, res, next) => { res.setHeader("Cache-Control", "no-store"); next(); });
+router.post("/", requireSecureAdminMutation, createRequestRateLimit(20), async (req, res) => {
+    let payload;
+    try { payload = parseInitialRegistration(req.body); }
+    catch { return res.status(400).json({ success: false, message: "בדקו את השם, הטלפון ותאריך הלידה ונסו שוב." }); }
     try {
-        const payload = {
-            ...req.body,
-            phone:
-                typeof req.body.phone === "string"
-                    ? req.body.phone.replace(/\D/g, "")
-                    : req.body.phone,
-        };
-        const registration = await DaycareRegistration.create(payload);
-
-        sendDaycareRegistrationWhatsApp(payload).catch((error) => {
-            logger.error("❌ Failed to send daycare registration WhatsApp");
-            logger.error(error);
+        await DaycareRegistration.create({
+            _id: registrationId(payload, DAYCARE_OPENING.id),
+            ...payload,
+            openingCycle: DAYCARE_OPENING.id,
+            status: "מתעניין",
         });
-
-        return res.status(201).json({
-            success: true,
-            data: registration,
+        void Promise.resolve().then(() => sendDaycareRegistrationWhatsApp(payload)).catch(() => {
+            logger.error("Daycare registration notification failed");
         });
+        return res.status(201).json({ success: true });
     } catch (error) {
-        logger.error("❌ Failed to create daycare registration");
-
-        if (error instanceof Error) {
-            logger.error("Error name:", error.name);
-            logger.error("Error message:", error.message);
+        if (typeof error === "object" && error !== null && "code" in error && error.code === 11000) {
+            return res.status(201).json({ success: true });
         }
-
-        return res.status(400).json({
-            success: false,
-            message: "אירעה שגיאה בשמירת הפרטים. בדקו את השדות ונסו שוב.",
-        });
+        logger.error("Daycare registration storage failed");
+        return res.status(503).json({ success: false, message: "אירעה שגיאה בשמירת הפרטים. נסו שוב בעוד מספר דקות." });
     }
 });
-
 export { router as daycareRegistrationRoutes };

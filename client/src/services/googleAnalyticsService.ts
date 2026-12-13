@@ -9,7 +9,7 @@ declare global {
 }
 
 export const trackEvent = (eventName: string, eventData?: GoogleAnalyticsEventData) => {
-    if (typeof window === "undefined" || !window.gtag) {
+    if (typeof window === "undefined" || !window.gtag || window.location.pathname.startsWith("/admin") || window.location.pathname.startsWith("/daycare/onboarding/")) {
         return;
     }
 

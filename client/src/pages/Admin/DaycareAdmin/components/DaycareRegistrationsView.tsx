@@ -1,5 +1,7 @@
 import { AdminButton } from "../../../../components/AdminUI";
-import { useEffect, useRef } from "react";
+import RegistrationDetailsEditor from "./RegistrationDetailsEditor";
+import { DAYCARE_OPENING } from "../../../../config/daycareOpening";
+import { useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { ChevronDown, NotebookPen, UsersRound, Search } from "lucide-react";
 import type { DaycareInterestStatus } from "../../../../types/daycareRegistration";
@@ -19,7 +21,9 @@ const statusTone = (status: DaycareInterestStatus) => {
 };
 
 const DaycareRegistrationsView = ({ model, openingSummary }: DaycareRegistrationsViewProps) => {
+    const [editing, setEditing] = useState<DaycareRegistrationsViewProps["model"]["rows"][number] | null>(null);
     const {
+        cycleFilter, setCycleFilter, handleDetailsSave,
         rows, filteredRows, activeCasesCount, loading, error, mutationNotice, updatingKey,
         expandedTreatmentKeys, expandedDetailKeys, workflowDrafts, draft,
         createError, searchQuery, statusFilter, families, familiesLoading, familiesError, loadFamilies, register, handleSubmit,
@@ -63,6 +67,13 @@ const DaycareRegistrationsView = ({ model, openingSummary }: DaycareRegistration
         <section className={styles.registrationDesign} aria-labelledby="admin-page-title">
             <div className={styles.registrationToolbar}>
                 <label className={styles.compactField}>
+                    <span className={styles.fieldLabel}>מחזור הרשמה</span>
+                    <select aria-label="מחזור הרשמה" value={cycleFilter} onChange={event => setCycleFilter(event.target.value as "current" | "previous")}>
+                        <option value="current">פתיחת {DAYCARE_OPENING.label}</option>
+                        <option value="previous">פניות קודמות</option>
+                    </select>
+                </label>
+                <label className={styles.compactField}>
                     <span className={styles.fieldLabel}>חיפוש משפחה</span>
                     <span className={styles.searchControl}>
                         <Search data-input-icon aria-hidden="true" size={18} strokeWidth={1.6} />
@@ -86,7 +97,7 @@ const DaycareRegistrationsView = ({ model, openingSummary }: DaycareRegistration
             </div>
 
             <div className={styles.registrationMeta}>
-                <p className={styles.registrationCounts}>{loading ? "טוען פניות…" : `${rows.length} פניות · ${activeCasesCount} תיקי הצטרפות פתוחים · ${rows.filter(row => row.status === "נרשם").length} רשומים`}</p>
+                <p className={styles.registrationCounts}>{loading ? "טוען פניות…" : `${rows.length} פניות · ${rows.filter(row => row.status !== "נרשם" && row.status !== "לא רלוונטי").length} מתעניינים פעילים · ${activeCasesCount} תיקי הצטרפות פתוחים · ${rows.filter(row => row.status === "נרשם").length} רשומים`}</p>
                 {openingSummary}
             </div>
 
@@ -152,9 +163,10 @@ const DaycareRegistrationsView = ({ model, openingSummary }: DaycareRegistration
                                             <div className={styles.familyIdentity}><span className={styles.familyIcon} aria-hidden="true"><UsersRound size={16} /></span><span className={styles.familyName} title={row.parentName}>{row.parentName}</span></div>
                                         </td>
                                         <td className={styles.tableCell}>
-                                            <span className={styles.registrationDesktopPhone}>
-                                                {row.phone}
-                                            </span>
+                                            <div className={styles.phoneLinks}>
+                                                <a href={`tel:${row.phone}`} dir="ltr">{row.phone}</a>
+                                                <a href={`https://wa.me/972${row.phone.slice(1)}`} target="_blank" rel="noopener noreferrer">וואטסאפ</a>
+                                            </div>
                                         </td>
                                         <td className={styles.tableCell}>
                                             <div className={styles.registrationDesktopChild}>
@@ -163,6 +175,7 @@ const DaycareRegistrationsView = ({ model, openingSummary }: DaycareRegistration
                                                 </span>
                                                 <span className={styles.registrationDesktopChildAge}>
                                                     {row.childAge || "גיל טרם נמסר"}
+                                                    {row.birthDate && <span className={styles.birthDate}>תאריך לידה: {formatDate(row.birthDate)}</span>}
                                                 </span>
                                             </div>
                                         </td>
@@ -209,6 +222,7 @@ const DaycareRegistrationsView = ({ model, openingSummary }: DaycareRegistration
                                             </div>
                                         </td>
                                         <td className={styles.tableCell}>
+                                            <AdminButton type="button" onClick={() => setEditing(row)}>עריכת פרטים</AdminButton>
                                             {summary ? (
                                                 <div className={styles.onboardingSummary}>
                                                     <span className={styles.onboardingStatusLine} title={onboardingOverallStatusLabels[summary.overallStatus]}>
@@ -291,8 +305,13 @@ const DaycareRegistrationsView = ({ model, openingSummary }: DaycareRegistration
                                             </span>
                                             <span className={styles.registrationChildAge}>
                                                 {row.childAge || "גיל טרם נמסר"}
+                                                    {row.birthDate && <span className={styles.birthDate}>תאריך לידה: {formatDate(row.birthDate)}</span>}
                                             </span>
-                                            <span className={styles.registrationPhone} dir="ltr">{row.phone}</span>
+                                            <div className={styles.phoneLinks}>
+                                                <a href={`tel:${row.phone}`} dir="ltr">{row.phone}</a>
+                                                <a href={`https://wa.me/972${row.phone.slice(1)}`} target="_blank" rel="noopener noreferrer">וואטסאפ</a>
+                                            </div>
+                                            <span>התקבלה: {formatDate(row.createdAt)}</span>
                                         </div>
                                     </div>
 
@@ -303,7 +322,9 @@ const DaycareRegistrationsView = ({ model, openingSummary }: DaycareRegistration
                                     </div>
                                 </div>
 
+                                {workflowDraft.note && !isTreatmentExpanded && <p className={styles.callSummaryPreview}>{workflowDraft.note}</p>}
                                 <div className={styles.registrationQuickActions} aria-label={`פעולות עבור ${row.parentName}`}>
+                                    <AdminButton type="button" onClick={() => setEditing(row)}>עריכת פרטים</AdminButton>
                                     {summary ? <AdminButton className={styles.secondaryButton} type="button" onClick={() => navigate(`/admin/daycare-onboarding/${summary.id}`)}>פתיחת התיק</AdminButton>
                                         : canCreate ? <AdminButton variant="primary" className={styles.primaryButton} type="button" onClick={() => openCreateDialog(row)}>פתיחת תיק</AdminButton>
                                         : nextStatusByStatus[row.status] ? <AdminButton className={styles.secondaryButton} type="button" disabled={updatingKey === row.key} aria-busy={updatingKey === row.key} onClick={() => void handleStatusChange(row, nextStatusByStatus[row.status]!)}>הבא: {nextStatusByStatus[row.status]}</AdminButton> : null}
@@ -485,6 +506,7 @@ const DaycareRegistrationsView = ({ model, openingSummary }: DaycareRegistration
                 </>
             )}
 
+            {editing && <RegistrationDetailsEditor initial={editing} onClose={() => setEditing(null)} onSave={values => handleDetailsSave(editing, values)} />}
             {draft ? (
                 <dialog ref={createDialog} className={styles.modalBackdrop} aria-labelledby="create-onboarding-title" onCancel={() => setDraft(null)}>
                     <section

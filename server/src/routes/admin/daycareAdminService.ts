@@ -1,3 +1,4 @@
+import { DAYCARE_OPENING } from "../../config/daycareOpening";
 import { DaycareFinanceSettings } from "../../models/DaycareFinanceSettings";
 import { DaycareTask } from "../../models/DaycareTask";
 import type { IDaycareFinanceSettings } from "../../types/daycareAdmin";
@@ -9,28 +10,24 @@ import {
 // Read-only: missing settings are represented by an in-memory default, never saved.
 export const getFinanceSettings = async () => {
     const existingSettings = await DaycareFinanceSettings.findOne();
-    return existingSettings ? existingSettings.toObject() : structuredClone(defaultFinanceSettings);
+    return existingSettings
+        ? { ...existingSettings.toObject(), openingTargetChildren: existingSettings.openingTargetChildren ?? openingTargetChildren }
+        : structuredClone(defaultFinanceSettings);
 };
 
-export const getUpcomingSeptemberLabel = () => {
-    const now = new Date();
-    const currentYear = now.getFullYear();
-    const september = new Date(currentYear, 8, 1);
-    const openingYear = now <= september ? currentYear : currentYear + 1;
-
-    return `ספטמבר ${openingYear}`;
-};
+export const getOpeningCycleLabel = () => DAYCARE_OPENING.label;
 
 export const getGeneralStatus = (
     actualRegistrations: number,
     openTasks: number,
-    urgentOpenTasks: number
+    urgentOpenTasks: number,
+    target = openingTargetChildren
 ) => {
-    if (actualRegistrations >= openingTargetChildren && openTasks === 0) {
+    if (actualRegistrations >= target && openTasks === 0) {
         return "מוכן לפתיחה";
     }
 
-    if (urgentOpenTasks > 0 || actualRegistrations < openingTargetChildren) {
+    if (urgentOpenTasks > 0 || actualRegistrations < target) {
         return "דורש טיפול";
     }
 
@@ -93,6 +90,7 @@ const getMonthlyCashflowPayload = (
     }));
 
 export const getFinanceUpdatePayload = (body: Partial<IDaycareFinanceSettings>) => ({
+    ...(body.openingTargetChildren === undefined ? {} : { openingTargetChildren: body.openingTargetChildren }),
     pricePerChild: body.pricePerChild ?? 0,
     currentChildren: body.currentChildren ?? 0,
     targetChildren: body.targetChildren ?? 0,

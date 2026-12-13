@@ -1,161 +1,19 @@
 @use "../../../../styles/variables" as *;
-
-.principlesSection {
-    max-width: $max-width;
-    margin: 0 auto;
-    padding: 86px 24px 38px;
-}
-
-.principlesHeader {
-    display: grid;
-    gap: 12px;
-    max-width: 760px;
-    margin: 0 auto 34px;
-    text-align: center;
-}
-
-.sectionEyebrow {
-    color: $brand-gold-muted;
-    font-size: $type-eyebrow;
-    font-weight: 900;
-}
-
-.principlesTitle {
-    margin: 0;
-    color: $brand-primary;
-    font-size: $type-section-title;
-    font-weight: 900;
-    line-height: $line-title;
-}
-
-.principlesIntro {
-    margin: 0;
-    color: $ui-text-muted;
-    font-size: $type-body-lg;
-    line-height: $line-body;
-}
-
-.principlesGrid {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 18px;
-}
-
-.principleCard {
-    position: relative;
-    overflow: hidden;
-    min-height: 232px;
-    padding: 26px 24px;
-    border: 1px solid rgba($brand-gold-rich, 0.38);
-    border-radius: $radius-lg;
-    background:
-        linear-gradient(180deg, rgba($color-white, 0.98), rgba($brand-surface-cool, 0.92)),
-        $brand-bg;
-    box-shadow:
-        0 22px 52px rgba($brand-primary, 0.1),
-        inset 0 1px 0 rgba($color-white, 0.78);
-}
-
-.principleCard::before {
-    content: "";
-    position: absolute;
-    inset-inline-start: 0;
-    top: 0;
-    width: 4px;
-    height: 100%;
-    background: linear-gradient(180deg, $brand-gold-rich, rgba($brand-gold-rich, 0));
-}
-
-.principleCard::after {
-    content: "";
-    position: absolute;
-    inset-inline: 22px;
-    top: 0;
-    height: 1px;
-    background: linear-gradient(90deg, transparent, rgba($brand-gold-rich, 0.82), transparent);
-}
-
-.principleIcon {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 48px;
-    height: 48px;
-    margin-bottom: 18px;
-    border-radius: 50%;
-    background: linear-gradient(135deg, rgba($brand-gold-pale, 0.95), rgba($brand-gold-rich, 0.28));
-    color: $brand-primary;
-    box-shadow: 0 12px 28px rgba($brand-gold-rich, 0.18);
-}
-
-.principleTitle {
-    margin: 0 0 10px;
-    color: $brand-primary;
-    font-size: $type-card-title;
-    font-weight: 900;
-    line-height: 1.35;
-}
-
-.principleText {
-    margin: 0;
-    color: $ui-text-muted;
-    font-size: $type-body-sm;
-    font-weight: 650;
-    line-height: 1.78;
-}
-
-.trustText {
-    max-width: 900px;
-    margin: 32px auto 0;
-    padding: 22px 26px;
-    border: 1px solid rgba($brand-gold-rich, 0.34);
-    border-radius: $radius-lg;
-    background:
-        linear-gradient(135deg, rgba($brand-primary, 0.08), rgba($brand-secondary, 0.16)),
-        rgba($color-white, 0.82);
-    box-shadow:
-        0 18px 46px $ui-shadow-blue-soft,
-        inset 0 1px 0 rgba($color-white, 0.78);
-    color: $brand-primary;
-    font-size: $type-body;
-    font-weight: 850;
-    line-height: 1.75;
-    text-align: center;
-}
-
-@media (max-width: 920px) {
-    .principlesGrid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-}
-
+.principlesSection { max-width: 1120px; margin: 0 auto; padding: 16px 24px 40px; }
+.principlesHeader { margin-bottom: 18px; text-align: center; }
+.principlesTitle { margin: 0; font-size: 25px; line-height: 1.3; font-weight: 700; color: $brand-primary; }
+.principlesGrid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+.principleCard { padding: 18px; border-radius: 14px; background: #f2f1e9; }
+.principleIcon { display: inline-flex; color: #718678; margin-bottom: 10px; }
+.principleTitle { margin: 0 0 7px; color: $brand-primary; font-size: 18px; font-weight: 700; line-height: 1.35; }
+.principleText { margin: 0; font-size: 16px; line-height: 1.55; color: #59636a; }
 @media (max-width: 768px) {
-    .principlesSection {
-        padding: 48px 16px 22px;
-    }
-
-    .principlesHeader {
-        margin-bottom: 22px;
-    }
-
-    .principlesIntro {
-        font-size: $type-body-sm;
-    }
-
-    .principlesGrid {
-        grid-template-columns: 1fr;
-        gap: 12px;
-    }
-
-    .principleCard {
-        min-height: 0;
-        padding: 20px 18px;
-        border-radius: $radius-md;
-    }
-
-    .trustText {
-        padding: 18px 16px;
-        border-radius: $radius-md;
-        font-size: $type-body-sm;
-    }
+    .principlesSection { padding: 8px 16px 28px; }
+    .principlesTitle { font-size: 23px; }
+    .principlesGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .principleCard { padding: 14px 12px; border-radius: 12px; }
+    .principleIcon { margin-bottom: 7px; }
+    .principleTitle { font-size: 16px; }
+    .principleText { font-size: 15px; line-height: 1.5; }
 }
+@media (max-width: 340px) { .principlesGrid { grid-template-columns: 1fr; } }

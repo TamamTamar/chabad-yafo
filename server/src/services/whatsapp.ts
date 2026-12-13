@@ -1,4 +1,5 @@
 import twilio from "twilio";
+import { daycareAgeLabel, type InitialDaycareRegistration } from "./daycareRegistrationValidation";
 import { env } from "../config/env";
 
 const client = twilio(env.TWILIO_ACCOUNT_SID, env.TWILIO_AUTH_TOKEN);
@@ -67,43 +68,22 @@ export const sendRebbeLetterWhatsApp = async (args: {
     });
 };
 
-export const sendDaycareRegistrationWhatsApp = async (args: {
-    parentName: string;
-    phone: string;
-    email?: string;
-    childName?: string;
-    birthDate?: string;
-    childAge?: string;
-    requiredHours: string;
-    requiredHoursOther?: string;
-    fridayCare?: string;
-    costApproval?: boolean;
-    notes?: string;
-}) => {
-    const {
-        parentName,
-        phone,
-        childAge,
-        requiredHours,
-        requiredHoursOther,
-        notes,
-    } = args;
-    const requiredHoursText =
-        requiredHours === "אחר" && requiredHoursOther
-            ? `${requiredHours} - ${requiredHoursOther}`
-            : requiredHours;
+export const daycareRegistrationNotificationText = (args: InitialDaycareRegistration, now = new Date()) => [
+    "התקבלה הרשמה ראשונית חדשה למעון חב״ד יפו.",
+    "",
+    `שם ההורה: ${args.parentName}`,
+    `טלפון: ${args.phone}`,
+    `שם התינוק/ת: ${args.childName}`,
+    `תאריך לידה: ${args.birthDate.split("-").reverse().join("/")}`,
+    `גיל נוכחי: ${daycareAgeLabel(args.birthDate, now)}`,
+    "",
+    "https://chabadyafo.org/admin/daycare",
+].join("\n");
 
-    const text =
-        `🏫 רישום מוקדם חדש למעון בצפון יפו\n\n` +
-        `👤 הורה: ${parentName}\n` +
-        `📞 טלפון: ${phone}\n` +
-        `👶 גיל הילד/ה: ${childAge || "-"}\n` +
-        `שעות מועדפות: ${requiredHoursText}\n\n` +
-        `הערות: ${notes || "-"}`;
-
+export const sendDaycareRegistrationWhatsApp = async (args: InitialDaycareRegistration) => {
     await client.messages.create({
         from: env.TWILIO_WHATSAPP_FROM,
         to: env.ADMIN_WHATSAPP_TO,
-        body: text,
+        body: daycareRegistrationNotificationText(args),
     });
 };

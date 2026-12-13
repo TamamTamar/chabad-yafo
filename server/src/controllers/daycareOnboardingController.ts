@@ -1,3 +1,4 @@
+import { daycareAgeLabel } from "../services/daycareRegistrationValidation";
 import type { Request, Response } from "express";
 import {
     parseAdminAccessPatch,
@@ -217,7 +218,7 @@ export const createDaycareOnboardingFromRegistration = async (
             ...creation,
             temporaryParentName: registration.parentName,
             temporaryParentPhone: registration.phone,
-            temporaryChildAge: registration.childAge,
+            temporaryChildAge: registration.birthDate ? daycareAgeLabel(registration.birthDate) : registration.childAge,
             origin: {
                 type: "daycareRegistration",
                 recordId: registration._id,

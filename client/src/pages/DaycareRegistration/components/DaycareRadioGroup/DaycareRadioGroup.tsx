@@ -1,15 +1,15 @@
 import type { FieldErrors, UseFormRegister } from "react-hook-form";
-import type { DaycareRegistrationFormValues } from "../../../../types/daycareRegistration";
+import type { LegacyDaycareRegistrationFormValues } from "../../../../types/daycareRegistration";
 import styles from "./DaycareRadioGroup.module.scss";
 
 type RadioFieldName =
     | "requiredHours";
 
 type Props = {
-    error: FieldErrors<DaycareRegistrationFormValues>[RadioFieldName];
+    error: FieldErrors<LegacyDaycareRegistrationFormValues>[RadioFieldName];
     fieldName: RadioFieldName;
     options: readonly string[];
-    register: UseFormRegister<DaycareRegistrationFormValues>;
+    register: UseFormRegister<LegacyDaycareRegistrationFormValues>;
     title: string;
     validationMessage: string;
 };

@@ -69,6 +69,7 @@ export const initMetaPixel = (pixelId: string) => {
 };
 
 export const trackPageView = () => {
+    if (window.location.pathname.startsWith("/admin") || window.location.pathname.startsWith("/daycare/onboarding/")) return;
     window.fbq?.("track", "PageView");
 };
 

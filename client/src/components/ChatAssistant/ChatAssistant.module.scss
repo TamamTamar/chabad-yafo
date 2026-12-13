@@ -511,3 +511,18 @@
 }
 // Keep controls visible while the message area scrolls on short screens.
 .header, .inputContainer, .suggestionsContainer { flex-shrink: 0; }
+
+// Registration pages keep assistance in the document flow, away from form fields.
+.wrapper.inline {
+    position: relative;
+    inset: auto;
+    z-index: auto;
+    width: min(100%, 640px);
+    margin: 0 auto;
+    padding: 0 16px 28px;
+    text-align: center;
+    .fab { width: auto; height: 44px; padding: 8px 16px; box-shadow: none; background: transparent; border: 1px solid #cfd8d1; color: $brand-primary; }
+    .fabBadge { display: none; }
+    .fabText { display: inline; }
+    .chatWindow { position: relative; inset: auto; width: 100%; height: min(560px, 80dvh); max-height: none; box-shadow: none; text-align: right; }
+}

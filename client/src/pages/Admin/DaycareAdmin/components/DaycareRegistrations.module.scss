@@ -136,3 +136,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) { .registrationDetailsIcon { transition: none; } }
+
+.phoneLinks { display: flex; flex-wrap: wrap; gap: 4px 12px; a { color: var(--admin-primary); text-decoration: underline; } }
+.birthDate { display: block; font-size: var(--admin-caption-size); white-space: normal; }

@@ -12,23 +12,28 @@ const DaycareContactFields = ({ errors, register }: Props) => (
         <div className={styles.row}>
             <div className={styles.fieldGroup}>
                 <label className={styles.fieldLabel} htmlFor="parentName">
-                    שם מלא של ההורה
+                    שם ההורה
                     <span className={styles.required}>(חובה)</span>
                 </label>
                 <input
                     id="parentName"
                     className={styles.fieldInput}
                     type="text"
+                    maxLength={120}
+                    aria-invalid={Boolean(errors.parentName)}
+                    aria-describedby="parentName-error"
                     autoComplete="name"
                     {...register("parentName", {
-                        required: "יש למלא שם מלא של ההורה",
+                        required: "יש למלא שם ההורה",
+                        validate: value => value.trim().length >= 2 || "השם קצר מדי",
+                        maxLength: { value: 120, message: "אפשר לכתוב עד 120 תווים" },
                         minLength: {
                             value: 2,
                             message: "השם קצר מדי",
                         },
                     })}
                 />
-                <span className={styles.errorText}>
+                <span id="parentName-error" className={styles.errorText}>
                     {errors.parentName?.message || ""}
                 </span>
             </div>
@@ -42,6 +47,9 @@ const DaycareContactFields = ({ errors, register }: Props) => (
                     id="phone"
                     className={styles.fieldInput}
                     type="tel"
+                    maxLength={30}
+                    aria-invalid={Boolean(errors.phone)}
+                    aria-describedby="phone-error"
                     dir="ltr"
                     inputMode="numeric"
                     autoComplete="tel"
@@ -49,11 +57,11 @@ const DaycareContactFields = ({ errors, register }: Props) => (
                     {...register("phone", {
                         required: "יש למלא טלפון נייד",
                         validate: (value) =>
-                            /^05\d{8}$/.test(value.replace(/\D/g, "")) ||
+                            (/^[\d\s()+-]+$/.test(value) && /^05\d{8}$/.test(value.replace(/\D/g, ""))) ||
                             "מספר נייד ישראלי צריך להתחיל ב-05 ולהכיל 10 ספרות",
                     })}
                 />
-                <span className={styles.errorText}>
+                <span id="phone-error" className={styles.errorText}>
                     {errors.phone?.message || ""}
                 </span>
             </div>

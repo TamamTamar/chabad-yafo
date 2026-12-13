@@ -1,10 +1,10 @@
 import type { FieldErrors, UseFormRegister } from "react-hook-form";
-import type { DaycareRegistrationFormValues } from "../../../../types/daycareRegistration";
+import type { LegacyDaycareRegistrationFormValues } from "../../../../types/daycareRegistration";
 import styles from "./DaycareNotesField.module.scss";
 
 type Props = {
-    errors: FieldErrors<DaycareRegistrationFormValues>;
-    register: UseFormRegister<DaycareRegistrationFormValues>;
+    errors: FieldErrors<LegacyDaycareRegistrationFormValues>;
+    register: UseFormRegister<LegacyDaycareRegistrationFormValues>;
 };
 
 const DaycareNotesField = ({ errors, register }: Props) => (

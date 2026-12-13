@@ -1,32 +1,31 @@
 @use '../../../../styles/admin-patterns' as patterns;
-.summary { display: flex; align-items: center; flex-wrap: wrap; gap: var(--admin-space-2) var(--admin-space-4); font-size: var(--admin-caption-size); color: var(--admin-muted); strong { font-weight: 500; color: var(--admin-text); } }
-.status { @include patterns.status; }
-.dashboard { padding: 0; font-family: 'Assistant Admin', 'Assistant', sans-serif; h2 { @include patterns.visuallyHidden; } }
+.dashboard { font-family: 'Assistant Admin', 'Assistant', sans-serif; min-width: 0; }
+.heading { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-bottom: 14px; h2 { margin: 0 0 4px; color: var(--admin-text); font-size: 20px; } p { margin: 0; color: var(--admin-muted); font-size: 14px; } }
 .metrics {
     @include patterns.metrics;
     gap: var(--admin-space-2);
+    margin: 0;
     > div {
         @include patterns.tone;
         position: relative;
-        padding: var(--admin-space-2) var(--admin-space-3);
-        padding-inline-end: 52px;
+        padding: 14px;
+        padding-inline-end: 50px;
         border: 1px solid var(--admin-divider);
         background: var(--admin-surface);
         border-radius: var(--admin-radius);
-        min-height: var(--admin-stat-min-height);
+        min-height: 86px;
         display: flex;
         flex-direction: column-reverse;
         justify-content: center;
     }
-    dt { font-size: var(--admin-caption-size); }
-    dd { font-size: var(--admin-metric-size); margin: 0 0 var(--admin-space-1); font-variant-numeric: tabular-nums; }
-    > div:last-child dd:not(.unavailable) { font-size: 20px; }
-    .unavailable { color: var(--admin-muted); font-size: var(--admin-small-size); font-weight: 400; }
+    dt { font-size: var(--admin-caption-size); line-height: 1.4; }
+    dd { font-size: var(--admin-metric-size); margin: 0 0 4px; font-variant-numeric: tabular-nums; }
+    .unavailable { color: var(--admin-muted); font-size: 13px; font-weight: 400; }
 }
-.metricIcon { position: absolute; inset-inline-end: var(--admin-space-3); top: 50%; transform: translateY(-50%); width: 32px; height: 32px; display: grid; place-items: center; background: var(--admin-status-bg); color: var(--admin-status-text); border-radius: var(--admin-radius); }
+.metricIcon { position: absolute; inset-inline-end: 12px; top: 50%; transform: translateY(-50%); width: 30px; height: 30px; display: grid; place-items: center; background: var(--admin-status-bg); color: var(--admin-status-text); border-radius: var(--admin-radius); }
+.progress { margin-top: 10px; padding: 14px 16px; border: 1px solid var(--admin-divider); border-radius: var(--admin-radius); background: var(--admin-surface); > div { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; font-size: 14px; } span, p { color: var(--admin-muted); } p { font-size: 13px; margin: 6px 0 0; } progress { display: block; width: 100%; height: 10px; margin-top: 10px; appearance: none; border: 0; border-radius: 8px; overflow: hidden; background: #e6ebef; color: #4c8772; } progress::-webkit-progress-bar { background: #e6ebef; border-radius: 8px; } progress::-webkit-progress-value { background: #4c8772; border-radius: 8px; } progress::-moz-progress-bar { background: #4c8772; border-radius: 8px; } }
+.feedback { margin: 8px 0 0; font-size: 14px; color: var(--admin-muted); }
+.targetForm { display: grid; gap: 16px; label { display: grid; gap: 8px; } p { margin: 0; font-size: 14px; line-height: 1.5; } [role=alert] { color: #b42318; } }
+.targetActions { display: flex; gap: 10px; justify-content: flex-end; }
 @media (max-width: 900px) { .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (max-width: 600px) { .metrics > div:last-child dd:not(.unavailable) { font-size: 18px; } }
-@media (max-width: 360px) {
-    .metrics { gap: var(--admin-space-2); > div { padding: var(--admin-space-2); min-height: 80px; } dt { font-size: 12px; } dd { padding-inline-end: 28px; } > div:last-child dd:not(.unavailable) { font-size: 18px; } }
-    .metricIcon { top: 12px; transform: none; width: 28px; height: 28px; svg { width: 18px; height: 18px; } }
-}
+@media (max-width: 600px) { .heading h2 { font-size: 18px; } .metrics > div { padding: 12px; padding-inline-end: 40px; min-height: 96px; } .metricIcon { inset-inline-end: 8px; width: 25px; height: 25px; } .metrics dd { font-size: 23px; } }

@@ -204,6 +204,13 @@ export const daycareDocumentSchema = new Schema(
 
 export const daycareFinanceSettingsSchema = new Schema(
     {
+        // Optional for existing settings; the read service supplies the current
+        // default without writing or changing financial children/target values.
+        openingTargetChildren: {
+            type: Number,
+            min: 1,
+            validate: { validator: Number.isSafeInteger, message: "יעד ההרשמות צריך להיות מספר שלם וחיובי" },
+        },
         taskDefaultsInitialized: {
             type: Boolean,
             default: false,

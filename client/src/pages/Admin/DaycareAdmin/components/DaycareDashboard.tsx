@@ -1,113 +1,75 @@
-import { UsersRound, Clock3, CircleCheck, CalendarDays } from "lucide-react";
-import referenceStyles from "./DaycareDashboard.module.scss";
-import styles from "../DaycareAdmin.module.scss";
+import { useState, type FormEvent } from "react";
+import { UsersRound, PhoneCall, HeartHandshake, CircleCheck } from "lucide-react";
+import { DAYCARE_OPENING } from "../../../../config/daycareOpening";
+import { AdminButton, AdminDialog, AdminInput } from "../../../../components/AdminUI";
+import { updateDaycareOpeningTarget } from "../daycareAdminService";
+import styles from "./DaycareDashboard.module.scss";
 import type { DaycareOverview } from "../types";
 
-type DaycareDashboardProps = {
-    overview: DaycareOverview | null;
-    compact?: boolean;
-    secondary?: boolean;
-    reference?: boolean;
-};
+type Props = { overview: DaycareOverview | null; onChanged?: () => void | Promise<void> };
 
-const getStatusClassName = (status: DaycareOverview["generalStatus"]) => {
-    if (status === "מוכן לפתיחה") {
-        return styles.statusReady;
-    }
-
-    if (status === "דורש טיפול") {
-        return styles.statusAttention;
-    }
-
-    return styles.statusProgress;
-};
-
-const DaycareDashboard = ({ overview, compact, secondary, reference }: DaycareDashboardProps) => {
-    const cards = [
-        {
-            label: "יעד פתיחה",
-            value: overview ? `${overview.openingTargetChildren} ילדים` : "-",
-        },
-        {
-            label: "נרשמים בפועל",
-            value: overview?.actualRegistrations ?? "-",
-        },
-        {
-            label: "מתעניינים",
-            value: overview?.interestedCount ?? "-",
-        },
-        {
-            label: "משימות פתוחות",
-            value: overview?.openTasks ?? "-",
-        },
-        {
-            label: "משימות שהושלמו",
-            value: overview?.completedTasks ?? "-",
-        },
-        {
-            label: "תאריך יעד לפתיחה",
-            value: overview?.targetOpeningDate ?? "ספטמבר הקרוב",
-        },
+const DaycareDashboard = ({ overview, onChanged }: Props) => {
+    const [editing, setEditing] = useState(false);
+    const [draftTarget, setDraftTarget] = useState("");
+    const [saving, setSaving] = useState(false);
+    const [saveError, setSaveError] = useState("");
+    const [feedback, setFeedback] = useState("");
+    const target = overview?.openingTargetChildren;
+    const actual = overview?.actualRegistrations;
+    const hasProgress = target != null && target > 0 && actual != null;
+    const unavailable = "המידע אינו זמין";
+    const metrics = [
+        { label: "מתעניינים פעילים", value: overview?.interestedCount, icon: UsersRound, tone: "info" },
+        { label: "פניות חדשות הממתינות לשיחה", value: overview?.newInquiriesCount, icon: PhoneCall, tone: "warning" },
+        { label: "משפחות שרוצות להירשם", value: overview?.readyToRegisterFamiliesCount, icon: HeartHandshake, tone: "info" },
+        { label: "הרשמות סופיות מול יעד הפתיחה", value: hasProgress ? <bdi>{actual} / {target}</bdi> : undefined, icon: CircleCheck, tone: "success" },
     ];
-
-    if (reference) {
-        const unavailable = "המידע אינו זמין";
-        if (compact) return <div className={referenceStyles.summary} aria-label="סיכום פתיחת המעון">
-            <span>יעד פתיחה: <strong>{overview?.openingTargetChildren == null ? unavailable : `${overview.openingTargetChildren} ילדים`}</strong></span>
-            <span>נרשמים: <strong>{overview?.actualRegistrations ?? unavailable}</strong></span>
-            {overview && <span className={referenceStyles.status}>{overview.generalStatus}</span>}
-        </div>;
-        const metrics = [
-            { label: "מתעניינים", value: overview?.interestedCount, icon: UsersRound, tone: "info" },
-            { label: "משימות פתוחות", value: overview?.openTasks, icon: Clock3, tone: "warning" },
-            { label: "משימות שהושלמו", value: overview?.completedTasks, icon: CircleCheck, tone: "success" },
-            { label: "תאריך יעד לפתיחה", value: overview?.targetOpeningDate || undefined, icon: CalendarDays, tone: "warning" },
-        ];
-        return <section className={referenceStyles.dashboard} aria-labelledby="daycare-dashboard">
-            <h2 id="daycare-dashboard">תמונת מצב לקראת פתיחה</h2>
-            <dl className={referenceStyles.metrics}>{metrics.map(metric => <div key={metric.label} data-tone={metric.tone}><dt><span className={referenceStyles.metricIcon} aria-hidden="true"><metric.icon size={22} strokeWidth={1.6} /></span>{metric.label}</dt><dd className={metric.value == null ? referenceStyles.unavailable : undefined}>{metric.value ?? unavailable}</dd></div>)}</dl>
-        </section>;
-    }
-
-    if (compact) return <div className={styles.openingSummary} aria-label="סיכום פתיחת המעון">
-        <span>יעד פתיחה: {overview ? `${overview.openingTargetChildren} ילדים` : "-"}</span>
-        <span>נרשמים: {overview?.actualRegistrations ?? "-"}</span>
-        {overview && <span className={`${styles.statusBadge} ${getStatusClassName(overview.generalStatus)}`}>{overview.generalStatus}</span>}
-    </div>;
-
-    return (
-        <section className={styles.section} aria-labelledby="daycare-dashboard">
-            <div className={styles.sectionHeader}>
-                <div>
-                    <h2 className={styles.sectionTitle} id="daycare-dashboard">
-                        דשבורד פתיחה
-                    </h2>
-                    <p className={styles.sectionDescription}>
-                        תמונת מצב מהירה לקראת פתיחת המעון.
-                    </p>
+    const saveTarget = async (event: FormEvent) => {
+        event.preventDefault();
+        if (saving) return;
+        const value = Number(draftTarget);
+        if (!Number.isSafeInteger(value) || value < 1) { setSaveError("יש להזין יעד חיובי במספר תינוקות שלם"); return; }
+        setSaving(true); setSaveError("");
+        try { await updateDaycareOpeningTarget(value); }
+        catch { setSaveError("לא הצלחנו לשמור את היעד. נסו שוב."); setSaving(false); return; }
+        try { await onChanged?.(); setFeedback("יעד ההרשמות נשמר"); }
+        catch { setFeedback("היעד נשמר. רעננו את העמוד כדי לראות את המדדים המעודכנים."); }
+        finally { setEditing(false); setSaving(false); }
+    };
+    return <section className={styles.dashboard} aria-labelledby="daycare-dashboard">
+        <header className={styles.heading}>
+            <div>
+                <h2 id="daycare-dashboard">גיוס משפחות לקראת הפתיחה</h2>
+                <p>מחזור הפתיחה הנוכחי · צפי פתיחה: {overview?.targetOpeningDate ?? DAYCARE_OPENING.label}</p>
+            </div>
+            <AdminButton disabled={!overview || saving} onClick={() => {
+                setDraftTarget(String(target)); setSaveError(""); setFeedback(""); setEditing(true);
+            }}>עריכת יעד ההרשמות</AdminButton>
+        </header>
+        <dl className={styles.metrics}>{metrics.map(metric => <div key={metric.label} data-tone={metric.tone}>
+            <dt><span className={styles.metricIcon} aria-hidden="true"><metric.icon size={20} strokeWidth={1.6} /></span>{metric.label}</dt>
+            <dd className={metric.value == null ? styles.unavailable : undefined}>{metric.value ?? unavailable}</dd>
+        </div>)}</dl>
+        {hasProgress && <div className={styles.progress}>
+            <div><strong>{actual} מתוך {target} תינוקות נרשמו</strong><span>{Math.min(100, Math.round(actual / target * 100))}% מהיעד</span></div>
+            <progress aria-label="התקדמות ליעד ההרשמות" aria-valuetext={`${actual} מתוך ${target} תינוקות`} max={target} value={actual} />
+            <p>{actual >= target ? "יעד ההרשמות הושג" : `עוד ${target - actual} הרשמות סופיות להשלמת היעד`}</p>
+        </div>}
+        {feedback && <p className={styles.feedback} role="status">{feedback}</p>}
+        {editing && <AdminDialog labelledBy="opening-target-title" onClose={() => { if (!saving) setEditing(false); }}>
+            <h2 id="opening-target-title">יעד ההרשמות לפתיחה</h2>
+            <form className={styles.targetForm} noValidate onSubmit={event => { void saveTarget(event); }}>
+                <label>מספר תינוקות ליעד הפתיחה
+                    <AdminInput data-dialog-initial-focus type="number" min={1} step={1} disabled={saving} value={draftTarget} onChange={event => setDraftTarget(event.target.value)} aria-invalid={Boolean(saveError)} aria-describedby="opening-target-error" />
+                </label>
+                <p>היעד נשמר בהגדרות המעון. שינוי היעד אינו משנה פניות או נתונים כספיים.</p>
+                {saveError && <p id="opening-target-error" role="alert">{saveError}</p>}
+                <div className={styles.targetActions}>
+                    <AdminButton disabled={saving} onClick={() => setEditing(false)}>ביטול</AdminButton>
+                    <AdminButton variant="primary" type="submit" disabled={saving}>{saving ? "שומר..." : "שמירת יעד ההרשמות"}</AdminButton>
                 </div>
-
-                {overview && (
-                    <span
-                        className={`${styles.statusBadge} ${getStatusClassName(
-                            overview.generalStatus
-                        )}`}
-                    >
-                        {overview.generalStatus}
-                    </span>
-                )}
-            </div>
-
-            <div className={styles.metricsGrid}>
-                {(secondary ? cards.slice(2) : cards).map((card) => (
-                    <article className={styles.metricCard} key={card.label}>
-                        <span className={styles.metricLabel}>{card.label}</span>
-                        <strong className={styles.metricValue}>{card.value}</strong>
-                    </article>
-                ))}
-            </div>
-        </section>
-    );
+            </form>
+        </AdminDialog>}
+    </section>;
 };
-
 export default DaycareDashboard;

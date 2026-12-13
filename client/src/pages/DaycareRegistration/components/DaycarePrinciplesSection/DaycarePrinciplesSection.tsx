@@ -9,39 +9,30 @@ import styles from "./DaycarePrinciplesSection.module.scss";
 const principles = [
     {
         icon: UsersRound,
-        title: "קבוצה קטנה ויחס אישי",
-        text: "מסגרת אינטימית שמאפשרת להכיר כל ילד באמת ולתת לו מקום לאורך היום.",
+        title: "יחס אישי לכל תינוק",
+        text: "תשומת לב לצרכים ולקצב של כל תינוק.",
     },
     {
         icon: Flower2,
         title: "חצר וגינה",
-        text: "מרחב פתוח למשחק, תנועה ואוויר, כחלק טבעי ובריא מהיום של הילדים.",
+        text: "מרחב נעים לאוויר, למשחק ולגילוי.",
     },
     {
         icon: BookHeart,
         title: "ערכים ומסורת יהודית",
-        text: "שבת, חגים, סיפורים וערכים יהודיים בדרך נעימה, חווייתית ומותאמת לגיל הרך.",
+        text: "שבת וחגים בדרך נעימה ומותאמת לגיל הרך.",
     },
     {
         icon: HeartHandshake,
         title: "קשר אישי עם ההורים",
-        text: "שיח פתוח ועדכונים שוטפים, כדי שגם ההורים ירגישו רגועים ובטוחים.",
+        text: "שיח פתוח ועדכונים לאורך הדרך.",
     },
 ];
 
 const DaycarePrinciplesSection = () => (
     <section className={styles.principlesSection}>
         <div className={styles.principlesHeader}>
-            <span className={styles.sectionEyebrow}>
-                למה לבחור במעון שלנו?
-            </span>
-            <h2 className={styles.principlesTitle}>
-                מה הילדים מקבלים במעון?
-            </h2>
-            <p className={styles.principlesIntro}>
-                המעון מיועד להורים שמחפשים מסגרת קטנה, חמה
-                ומושקעת, שבה הילד מרגיש בטוח, נראה ואהוב.
-            </p>
+            <h2 className={styles.principlesTitle}>לגדול באהבה, בקצב שלהם</h2>
         </div>
 
         <div className={styles.principlesGrid}>
@@ -60,11 +51,7 @@ const DaycarePrinciplesSection = () => (
             ))}
         </div>
 
-        <p className={styles.trustText}>
-            בית חב"ד יפו מפעיל את המעון מתוך רצון לתת למשפחות ביפו מסגרת
-            קרובה, חמה ובטוחה לגיל הרך. השאירו פרטים ונחזור אליכם לשיחת
-            היכרות קצרה, כדי לספר על המעון ולבדוק יחד אם זה מתאים לכם.
-        </p>
+
     </section>
 );
 

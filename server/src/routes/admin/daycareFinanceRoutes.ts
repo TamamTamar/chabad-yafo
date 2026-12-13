@@ -1,5 +1,6 @@
 import { Router } from "express";
 import { getOrCreateFinanceSettingsForMutation } from "./daycareInitializationService";
+import { requireSecureAdminMutation } from "../../middleware/adminMutationSecurity";
 import { requireAdmin } from "../../middleware/adminAuth";
 import { DaycareFinanceSettings } from "../../models/DaycareFinanceSettings";
 import {
@@ -32,13 +33,18 @@ router.get("/daycare/finance", requireAdmin, async (_req, res) => {
     }
 });
 
-router.patch("/daycare/finance", requireAdmin, async (req, res) => {
+router.patch("/daycare/finance", requireAdmin, requireSecureAdminMutation, async (req, res) => {
     try {
+        if (!req.body || typeof req.body !== "object" || Array.isArray(req.body)) throw new Error("Invalid settings");
+        if ("openingTargetChildren" in req.body && (!Number.isSafeInteger(req.body.openingTargetChildren) || req.body.openingTargetChildren < 1)) throw new Error("Invalid target");
+        // A target-only save must not reset financial amounts or monthly data.
+        const targetOnly = Object.keys(req.body).length === 1 && "openingTargetChildren" in req.body;
+        const updates = targetOnly ? { openingTargetChildren: req.body.openingTargetChildren } : getFinanceUpdatePayload(req.body);
         const currentSettings = await getOrCreateFinanceSettingsForMutation();
         const [settings, taskActualCosts] = await Promise.all([
             DaycareFinanceSettings.findByIdAndUpdate(
                 currentSettings._id,
-                getFinanceUpdatePayload(req.body),
+                { $set: updates },
                 {
                     new: true,
                     runValidators: true,

@@ -53,7 +53,9 @@ export const requireSecureAdminMutation = (
     if (
         (origin && !isTrustedAdminOrigin(origin)) ||
         origin === "null" ||
-        fetchSite === "cross-site"
+        // Production frontend and API use different domains. A browser's
+        // cross-site marker is valid when its explicit Origin is trusted.
+        (fetchSite === "cross-site" && !origin)
     ) {
         res.status(403).json({
             success: false,

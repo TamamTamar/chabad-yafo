@@ -30,16 +30,9 @@ const DaycareSuccessModal = ({ onClose }: Props) => (
                 תודה!
             </h2>
 
-            <div className={styles.modalText}>
-                <span>שמחים על ההתעניינות במעון חב״ד יפו.</span>
-                <span>פרטיכם התקבלו בהצלחה.</span>
-                <span>
-                    ניצור עמכם קשר לשיחת היכרות ונבדוק יחד את אפשרות ההצטרפות בהתאם למקומות הפנויים.
-                </span>
-                <span>בברכה,</span>
-                <span>הרב לוי יצחק ותמר תמם</span>
-                <span>מרכז חב"ד יפו</span>
-            </div>
+            <p className={styles.modalText}>
+                תודה על ההתעניינות במעון חב״ד יפו! הפרטים התקבלו וניצור איתכם קשר בהקדם.
+            </p>
 
             <button
                 type="button"
