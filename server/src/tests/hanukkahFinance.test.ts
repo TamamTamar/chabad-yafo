@@ -1,0 +1,87 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {spawn, spawnSync} from 'node:child_process';
+import {mkdtemp, rm} from 'node:fs/promises';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import net from 'node:net';
+import {once} from 'node:events';
+import {createHash} from 'node:crypto';
+import mongoose from 'mongoose';
+import express from 'express';
+import jwt from 'jsonwebtoken';
+import {CampaignFinancialSettings as Settings} from '../models/CampaignFinancialSettings';
+import {CampaignDonationIntent as Intent} from '../models/CampaignDonationIntent';
+import {Campaign} from '../models/Campaign';
+import {CampaignItem} from '../models/CampaignItem';
+import {hanukkahFinanceRoutes, hanukkahFinanceAdminRoutes} from '../routes/hanukkahFinanceRoutes';
+import {campaignDonationRoutes} from '../routes/campaignDonationRoutes';
+import {buildFinancialCatalog} from '../services/hanukkahFinanceService';
+import {validateCampaignDonation} from '../services/campaignDonationValidation';
+const snapshot = require('../../migrations/hanukkah-finance-v1.json');
+const {migrateHanukkahFinance} = require('../../scripts/migrate-hanukkah-finance.cjs');
+const donor = {firstName: 'ישראל', lastName: 'בדיקה', phone: '0501234567', email: 'test@example.invalid'};
+const body = (id: string, amount = 180) => ({requestId: id, accessToken: 'a'.repeat(64), campaignId: 'hanukkah', activityId: 'hanukkah-general', optionId: 'amount-180', amount, currency: 'ILS', donor, dedicationType: 'ללא הקדשה', dedicationText: '', anonymous: true, publishName: false, publishDedication: false});
+test('financial source: migration preservation, public/admin API, price changes, availability, schedules and frozen/legacy Intents', {timeout: 30000}, async () => {
+    const dir = await mkdtemp(join(tmpdir(), 'hanukkah-finance-'));
+    const reservation = net.createServer().listen(0, '127.0.0.1'); await once(reservation, 'listening'); const port = (reservation.address() as net.AddressInfo).port;
+    await new Promise<void>(resolve => reservation.close(() => resolve()));
+    const child = spawn('mongod', ['--bind_ip', '127.0.0.1', '--port', String(port), '--dbpath', dir, '--logpath', join(dir, 'mongo.log')], {env: {PATH: process.env.PATH}, stdio: 'ignore'});
+    const app = express(); app.use(express.json()); app.use('/finance', hanukkahFinanceRoutes); app.use('/admin', hanukkahFinanceAdminRoutes); app.use('/donations', campaignDonationRoutes);
+    const server = app.listen(0, '127.0.0.1'); await once(server, 'listening');
+    try {
+        for (let i = 0; i < 60; i++) {try {await mongoose.connect(`mongodb://127.0.0.1:${port}/finance_test`, {autoIndex: false, serverSelectionTimeoutMS: 200}); break;} catch {await new Promise(r => setTimeout(r, 100));}}
+        assert.equal((await mongoose.connection.db!.admin().command({serverStatus: 1})).pid, child.pid);
+        const base = `http://127.0.0.1:${(server.address() as net.AddressInfo).port}`;
+        const call = (path: string, data?: any, token?: string) => fetch(base + path, {method: data ? 'POST' : 'GET', headers: {'Content-Type': 'application/json', ...(token ? {Authorization: `Bearer ${token}`} : {})}, ...(data ? {body: JSON.stringify(data)} : {})});
+        assert.equal((await call('/finance/settings')).status, 503);
+        assert.equal((await call('/admin')).status, 401);
+        process.env.JWT_SECRET ??= 'finance-test-only';
+        assert.equal((await call('/admin', undefined, jwt.sign({role: 'user'}, process.env.JWT_SECRET))).status, 403);
+        const admin = jwt.sign({role: 'admin'}, process.env.JWT_SECRET);
+        assert.equal((await migrateHanukkahFinance()).created, true);
+        assert.equal((await migrateHanukkahFinance()).created, false);
+        assert.equal(await Settings.countDocuments(), 1); assert.equal(await Campaign.countDocuments(), 0); assert.equal(await CampaignItem.countDocuments(), 0);
+        assert.equal((await call('/admin', undefined, admin)).status, 200);
+        assert.equal((await fetch(base + '/admin', {method: 'PUT', headers: {'Content-Type': 'application/json', Authorization: `Bearer ${admin}`}, body: '{}'})).status, 404, 'no price editing endpoint in this phase');
+        assert.equal((await (await call('/donations/availability')).json() as any).enabled, false);
+        await Intent.createCollection(); await Intent.createIndexes();
+        process.env.HANUKKAH_PAYMENTS_ENABLED = 'true';
+        const id1 = '11111111-1111-4111-8111-111111111111', id2 = '22222222-2222-4222-8222-222222222222';
+        assert.equal((await call('/donations/intents', body(id1))).status, 201);
+        const stored = (await Intent.findById(id1))!; assert.equal(stored.amount, 180); assert.equal(stored.pricingRevision, 0);
+        // A legacy Intent has no pricingRevision; the old hash and amount remain valid.
+        const legacyId = '33333333-3333-4333-8333-333333333333', legacyData = validateCampaignDonation(body(legacyId), buildFinancialCatalog(snapshot).choices);
+        await Intent.create({...legacyData, _id: legacyId, accessHash: createHash('sha256').update('a'.repeat(64)).digest('hex'), requestHash: createHash('sha256').update(JSON.stringify(legacyData)).digest('hex'), expiresAt: new Date(Date.now() + 60000)});
+        const general = snapshot.activities.findIndex((a: any) => a.activityId === 'hanukkah-general');
+        const kits = snapshot.activities.findIndex((a: any) => a.activityId === 'hanukkah-kits');
+        const lighting = snapshot.activities.findIndex((a: any) => a.activityId === 'hanukkah-central-lightings');
+        await Settings.updateOne({_id: 'hanukkah'}, {$set: {[`activities.${general}.options.0.amount`]: 222, [`activities.${kits}.unitPrice`]: 125, [`activities.${kits}.plannedQuantity`]: 111, [`activities.${lighting}.locations.0.candles`]: [{id: 'stable-candle', startsAt: new Date('2026-12-07T16:00:00+02:00'), enabled: true}]}, $inc: {revision: 1}});
+        const response = await call('/finance/settings'); assert.equal(response.headers.get('cache-control'), 'no-store'); const catalog = await response.json() as any;
+        assert.equal(catalog.choices['hanukkah-general'].options[0].amount, 222); assert.equal(catalog.choices['hanukkah-kits'].unitPrice, 125); assert.equal(catalog.choices['hanukkah-kits'].plannedQuantity, 111);
+        assert.equal(catalog.choices['hanukkah-central-lightings'].locations[0].candles[0].id, 'stable-candle');
+        assert.equal((await call('/donations/intents', body(id1))).status, 200); assert.equal((await call('/donations/intents', body(legacyId))).status, 200);
+        assert.equal((await call('/donations/intents', body(id2))).status, 400);
+        assert.equal((await call('/donations/intents', body(id2, 222))).status, 201);
+        assert.equal((await Intent.findById(id1))!.amount, 180); assert.equal((await Intent.findById(id2))!.amount, 222);
+        assert.equal((await Intent.findById(legacyId))!.pricingRevision, undefined);
+        await Settings.updateOne({_id: 'hanukkah'}, {$set: {[`activities.${general}.options.0.enabled`]: false}});
+        assert.equal((await call('/donations/intents', body('44444444-4444-4444-8444-444444444444', 222))).status, 400);
+        assert.equal((await call('/donations/intents', body(id1))).status, 200);
+        process.env.HANUKKAH_NEDARIM_MOSAD = 'unit-only'; process.env.HANUKKAH_NEDARIM_API_VALID = 'unit-only'; process.env.DAYCARE_DONATION_CALLBACK_SECRET = 'unit-only-secret';
+        const submit = await call('/donations/submit', {requestId: id1, accessToken: 'a'.repeat(64)}); assert.equal(submit.status, 200); assert.equal((await submit.json() as any).Amount, 180);
+        const before = JSON.parse(JSON.stringify(await Settings.findById('hanukkah').lean()));
+        assert.equal((await migrateHanukkahFinance()).preservedExisting, true);
+        assert.deepEqual(JSON.parse(JSON.stringify(await Settings.findById('hanukkah').lean())), before);
+        await Settings.collection.updateOne({_id: 'hanukkah' as any}, {$set: {[`activities.${kits}.unitPrice`]: -1}});
+        assert.equal((await call('/finance/settings')).status, 503, 'invalid source fails closed');
+    } finally {
+        await new Promise<void>(resolve => server.close(() => resolve())); await mongoose.disconnect();
+        const done = once(child, 'exit'); child.kill('SIGTERM'); await done; await rm(dir, {recursive: true, force: true});
+        for (const key of ['HANUKKAH_PAYMENTS_ENABLED', 'HANUKKAH_NEDARIM_MOSAD', 'HANUKKAH_NEDARIM_API_VALID', 'DAYCARE_DONATION_CALLBACK_SECRET']) delete process.env[key];
+    }
+});
+test('production finance migration rejects unapproved writes before any connection', () => {
+    const result = spawnSync(process.execPath, [join(__dirname, '../../scripts/migrate-hanukkah-finance.cjs'), '--production'], {env: {PATH: process.env.PATH, NODE_ENV: 'production'}, encoding: 'utf8'});
+    assert.equal(result.status, 1); assert.match(result.stderr, /Explicit production finance migration approval required/);
+});

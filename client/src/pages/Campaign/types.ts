@@ -4,6 +4,8 @@ export type CampaignDonationOption = {
   id: string;
   label: string;
   amount: number;
+  enabled?: boolean;
+  totalSlots?: number;
   kind: "participation" | "dedication" | "sponsorship";
   requiresCandle?: boolean;
   description?: string;
@@ -11,6 +13,7 @@ export type CampaignDonationOption = {
 
 export type CampaignDonationConfig = {
   type: "options";
+  enabled?: boolean;
   options: CampaignDonationOption[];
   initialOptionId: string;
   amountGroups?: Array<{ title: string; optionIds: string[] }>;
@@ -23,6 +26,7 @@ export type CampaignDonationConfig = {
   }>;
 } | {
   type: "units";
+  enabled?: boolean;
   unitLabel: string;
   unitPrice: number;
   plannedQuantity: number;
@@ -44,6 +48,7 @@ export type CampaignLightingLocation = {
 
 // Presentation data may omit a donation mode until the campaign defines one.
 export type CampaignActivityItem = Omit<PublicCampaignItem, "donationType"> & {
+  available?: boolean;
   donationType?: PublicCampaignItem["donationType"];
   donation?: CampaignDonationConfig;
   placement?: "additional";

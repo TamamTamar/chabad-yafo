@@ -7,8 +7,13 @@ import { join } from 'node:path';
 import mongoose from 'mongoose';
 import express from 'express';
 import { CampaignDonationIntent as Intent } from '../models/CampaignDonationIntent';
-import { validateCampaignDonation as validate } from '../services/campaignDonationValidation';
+import { validateCampaignDonation as validateFromCatalog } from '../services/campaignDonationValidation';
 import { campaignDonationRoutes } from '../routes/campaignDonationRoutes';
+import {buildFinancialCatalog} from '../services/hanukkahFinanceService';
+import {CampaignFinancialSettings} from '../models/CampaignFinancialSettings';
+const financialSnapshot = require('../../migrations/hanukkah-finance-v1.json');
+const choices = buildFinancialCatalog(financialSnapshot).choices;
+const validate = (body: any) => validateFromCatalog(body, choices);
 const body = () => ({campaignId: 'hanukkah', activityId: 'hanukkah-general', optionId: 'amount-180', amount: 180, currency: 'ILS', donor: {firstName: 'ישראל', lastName: 'ישראלי', phone: '0501234567', email: 'donor@example.org'}, dedicationType: 'לזכות', dedicationText: 'משפחת ישראלי', anonymous: true, publishName: true, publishDedication: false});
 test('server catalog rejects manipulated amounts, currency, options, quantities, locations and dedication', () => {
     for (const patch of [{amount: 1}, {currency: 'USD'}, {activityId: '__proto__'}, {optionId: 'fake'}, {dedicationText: ''}, {dedicationText: 'א'.repeat(251)}, {publishName: 'true'}, {activityId: 'hanukkah-kits', quantity: 1.5, amount: 150}, {activityId: 'hanukkah-central-lightings', optionId: 'evening', amount: 180, locationId: 'נמל יפו', candleId: 'invented'}]) assert.throws(() => validate({...body(), ...patch}));
@@ -48,6 +53,7 @@ test('isolated Mongo/HTTP flow: idempotence, atomic claim, expiry, unknown, late
         process.env.HANUKKAH_PAYMENTS_ENABLED = 'true';
         assert.equal((await post('/intents', {...body(), ...auth})).code, 503, 'missing indexes fails closed');
         await Intent.createCollection(); await Intent.createIndexes();
+        await CampaignFinancialSettings.create(financialSnapshot);
         process.env.HANUKKAH_NEDARIM_MOSAD = 'unit-only'; process.env.HANUKKAH_NEDARIM_API_VALID = 'unit-only';
         process.env.DAYCARE_DONATION_CALLBACK_SECRET = 'unit-only-callback-secret';
         const created = await Promise.all([post('/intents', {...body(), ...auth}), post('/intents', {...body(), ...auth})]);

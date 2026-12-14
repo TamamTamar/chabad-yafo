@@ -107,6 +107,13 @@ export const updateDaycarePublicRegistrationStatus = async (
     status: DaycareInterestStatus
 ) => updateDaycarePublicRegistration(id, { status });
 
+export const updateDaycareOpeningTarget = async (openingTargetChildren: number) => {
+    const response = await http.patch<ApiResponse<DaycareFinanceSettings>>(
+        "/admin/daycare/finance", { openingTargetChildren }
+    );
+    return response.data.data;
+};
+
 export const getDaycareDocuments = async () => {
     const response = await http.get<ApiResponse<DaycareDocument[]>>(
         "/admin/daycare/documents"

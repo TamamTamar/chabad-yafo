@@ -1,3 +1,4 @@
+import {hanukkahFinanceRoutes, hanukkahFinanceAdminRoutes} from "./routes/hanukkahFinanceRoutes";
 import { campaignDonationAdminRoutes } from './routes/admin/campaignDonationAdminRoutes';
 import { campaignDonationRoutes } from "./routes/campaignDonationRoutes";
 import { shifraPuaPublicRoutes, shifraPuaAdminRoutes } from './routes/shifraPuaRoutes';
@@ -63,6 +64,15 @@ app.use(
 );
 
 app.use(express.json());
+// Do not echo malformed JSON (which may contain family details) or parser stacks.
+app.use((error: unknown, req: express.Request, res: express.Response, next: express.NextFunction) => {
+    const requestPath = req.path.replace(/\/+$/, "");
+    if (requestPath === "/api/daycare-registrations" || requestPath.startsWith("/api/admin/daycare/public-registrations/") || requestPath === "/api/auth/login") {
+        res.status(400).json({ success: false, message: "הבקשה אינה תקינה. בדקו את הפרטים ונסו שוב." });
+        return;
+    }
+    next(error);
+});
 
 app.get("/", (_req, res) => res.send("OK"));
 
@@ -75,6 +85,8 @@ app.use("/api/admin/shifra-pua", shifraPuaAdminRoutes);
 app.use("/api/health", healthRoutes);
 app.use("/api/campaigns/hanukkah/donations", campaignDonationRoutes);
 app.use("/api/campaigns", campaignRoutes);
+app.use("/api/campaigns/hanukkah", hanukkahFinanceRoutes);
+app.use("/api/admin/hanukkah-settings", hanukkahFinanceAdminRoutes);
 app.use("/api/shabbat", shabbatRoutes);
 app.use("/api/families", familyRoutes);
 app.use(

@@ -12,7 +12,7 @@ const ArbaatHaminimAdmin = lazy(() => import("../pages/Admin/ArbaatHaminimAdmin/
 const ArbaatHaminim = lazy(() => import("../pages/ArbaatHaminim/ArbaatHaminim"));
 const AboutPage = lazy(() => import("../pages/AboutPage/AboutPage"));
 const AdminDashboard = lazy(() => import("../pages/AdminDashboard/AdminDashboard"));
-const CampaignDonationsAdmin = lazy(() => import("../pages/Admin/CampaignDonations/CampaignDonationsAdmin"));
+const CampaignDonationsAdmin = lazy(() => import("../pages/Admin/CampaignDonations/CampaignsAdmin"));
 const AdminLogin = lazy(() => import("../pages/AdminLogin/AdminLogin"));
 const DaycareAdmin = lazy(() => import("../pages/Admin/DaycareAdmin/DaycareAdmin"));
 const DaycareOnboardingAdmin = lazy(

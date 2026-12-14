@@ -39,7 +39,7 @@ function CampaignProgress({ goal, raisedAmount }: { goal?: number; raisedAmount?
 
 function DonationPriceHint({ item }: { item: CampaignActivityItem }) {
     const config = item.donation;
-    if (!config) return null;
+    if (!config || item.available === false) return null;
     const amount = config.type === "units" ? config.unitPrice * config.minQuantity : Math.min(...config.options.map(option => option.amount));
     return Number.isFinite(amount) ? <p className={styles.priceHint}>החל מ־<strong>{money.format(amount)}</strong></p> : null;
 }
@@ -95,7 +95,7 @@ function CityLights({ item, onSelect }: { item: CampaignActivityItem; onSelect: 
                     </motion.div>}
                 </AnimatePresence>
                 <span className={styles.locationAnnouncement} role="status">{selectedLocation?.name}</span>
-                <button className={styles.button} type="button" onClick={() => selectedLocation && onSelect(item, selectedLocation.id)}>הקדישו הדלקה כאן<ArrowUpLeft size={18} aria-hidden="true" /></button>
+                <button className={styles.button} type="button" disabled={item.available === false} onClick={() => selectedLocation && onSelect(item, selectedLocation.id)}>הקדישו הדלקה כאן<ArrowUpLeft size={18} aria-hidden="true" /></button>
             </div>
         </div>
     </section>;
@@ -112,11 +112,11 @@ function CampaignProductCard({ item, index, onSelect }: { item: CampaignActivity
             <span className={styles.activityNumber} aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
         </figure>
         <div className={styles.productCopy}>
-            <h3><button type="button" className={styles.productTrigger} onClick={onSelect} aria-label={`${item.title} — פרטים ותרומה`}>{item.title}</button></h3>
+            <h3><button type="button" className={styles.productTrigger} disabled={item.available === false} onClick={onSelect} aria-label={`${item.title} — פרטים ותרומה`}>{item.title}</button></h3>
             <p className={styles.productDescription}>{event && item.eventDate ? <time dateTime={item.eventDate}>{eventDateFormat.format(new Date(item.eventDate))}</time> : item.cardSummary ?? item.notice ?? item.description}</p>
             <div className={styles.productBottom}>
                 <DonationPriceHint item={item} />
-                <button type="button" className={styles.productAction} onClick={onSelect}>{event ? item.buttonLabel : "לפרטים ולתרומה"}<ArrowUpLeft size={17} aria-hidden="true" /></button>
+                <button type="button" className={styles.productAction} disabled={item.available === false} onClick={onSelect}>{event ? item.buttonLabel : "לפרטים ולתרומה"}<ArrowUpLeft size={17} aria-hidden="true" /></button>
             </div>
         </div>
     </article>;
@@ -127,7 +127,7 @@ function AdditionalDonation({ item, index, onSelect }: { item: CampaignActivityI
     return <article className={styles.supportOption} data-reveal>
         <span className={styles.activityNumber} aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
         <span className={styles.supportIcon}><Icon size={30} strokeWidth={1.3} aria-hidden="true" /></span>
-        <div><h3><button type="button" className={styles.productTrigger} onClick={onSelect} aria-label={`${item.title} — פרטים ותרומה`}>{item.title}</button></h3><DonationPriceHint item={item} /></div>
+        <div><h3><button type="button" className={styles.productTrigger} disabled={item.available === false} onClick={onSelect} aria-label={`${item.title} — פרטים ותרומה`}>{item.title}</button></h3><DonationPriceHint item={item} /></div>
         <ArrowUpLeft className={styles.supportArrow} size={22} aria-hidden="true" />
     </article>;
 }
@@ -152,7 +152,7 @@ function ActivityCard({ item, onSelect, night }: { item: CampaignActivityItem; o
                     <p>סכומים מוצעים · {item.suggestedAmounts.map((amount) => money.format(amount)).join(" · ")}</p>
                 )}
                 <div className={styles.donationAction}>
-                <button type="button" className={styles.button} onClick={onSelect}>
+                <button type="button" className={styles.button} disabled={item.available === false} onClick={onSelect}>
                     {item.buttonLabel ?? "להשתתפות בתרומה או בהקדשה"}{night && <ArrowUpLeft size={18} aria-hidden="true" />}
                 </button>
                 </div>

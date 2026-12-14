@@ -1,11 +1,11 @@
-import { hanukkahDonationChoices } from '../config/hanukkahDonations';
+import { hanukkahDonationMetadata } from '../config/hanukkahDonations';
 export const activityLabels: Record<string, string> = {
     'hanukkah-new-menorahs': 'חנוכיות חדשות', 'hanukkah-central-lightings': 'הדלקות מרכזיות',
     'hanukkah-port-children': 'אירוע ילדים בנמל', 'hanukkah-kits': 'ערכות חנוכה',
     'hanukkah-buildings-businesses': 'בניינים ועסקים', 'hanukkah-light-parade': 'שיירת האור', 'hanukkah-general': 'תרומה כללית',
 };
 export function optionInfo(row: any) {
-    const config = hanukkahDonationChoices[row.activityId];
+    const config = hanukkahDonationMetadata[row.activityId];
     return config?.type === 'options' ? config.options.find(o => o.id === row.optionId) : undefined;
 }
 export function campaignSummary(rows: any[]) {

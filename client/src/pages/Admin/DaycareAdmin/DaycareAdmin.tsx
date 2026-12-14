@@ -84,8 +84,8 @@ const DaycareAdmin = () => {
     useEffect(() => {
         void getDaycareOverview()
             .then(setOverview)
-            .catch((error) => {
-                console.error("Failed to load daycare overview:", error);
+            .catch(() => {
+                console.error("Failed to load daycare overview");
             });
     }, []);
 
@@ -106,8 +106,8 @@ const DaycareAdmin = () => {
 
                 {activeTab === "registrations" && (
                     <div className={registrationStyles.layout}>
-                        <DaycareDashboard overview={overview} secondary reference />
-                        <DaycareRegistrations onChanged={handleDataChanged} openingSummary={<DaycareDashboard overview={overview} compact reference />} />
+                        <DaycareDashboard overview={overview} onChanged={loadOverview} />
+                        <DaycareRegistrations onChanged={handleDataChanged} />
                     </div>
                 )}
 

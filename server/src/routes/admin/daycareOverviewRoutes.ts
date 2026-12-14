@@ -1,3 +1,4 @@
+import { DAYCARE_OPENING } from "../../config/daycareOpening";
 import { Router } from "express";
 import { requireAdmin } from "../../middleware/adminAuth";
 import { DaycareDocument } from "../../models/DaycareDocument";
@@ -9,7 +10,7 @@ import {
     getFinanceSettings,
     getGeneralStatus,
     getTaskReady,
-    getUpcomingSeptemberLabel,
+    getOpeningCycleLabel,
 } from "./daycareAdminService";
 
 const router = Router();
@@ -19,6 +20,8 @@ router.get("/daycare/overview", requireAdmin, async (_req, res) => {
         const [
             registeredCount,
             interestedCount,
+            newInquiriesCount,
+            readyFamilies,
             openTasks,
             completedTasks,
             urgentOpenTasks,
@@ -26,10 +29,17 @@ router.get("/daycare/overview", requireAdmin, async (_req, res) => {
             documents,
             financeSettings,
         ] = await Promise.all([
-            DaycareRegistration.countDocuments({ status: "נרשם" }),
+            DaycareRegistration.countDocuments({ openingCycle: DAYCARE_OPENING.id, status: "נרשם" }),
             DaycareRegistration.countDocuments({
-                $or: [{ status: { $ne: "נרשם" } }, { status: { $exists: false } }],
+                openingCycle: DAYCARE_OPENING.id,
+                status: { $nin: ["נרשם", "לא רלוונטי"] },
             }),
+            DaycareRegistration.countDocuments({ openingCycle: DAYCARE_OPENING.id, status: "מתעניין" }),
+            DaycareRegistration.aggregate<{ count: number }>([
+                { $match: { openingCycle: DAYCARE_OPENING.id, status: "רוצה להירשם" } },
+                { $group: { _id: { $ifNull: ["$daycareFamilyId", "$phone"] } } },
+                { $count: "count" },
+            ]),
             DaycareTask.countDocuments({ status: { $ne: "הושלם" } }),
             DaycareTask.countDocuments({ status: "הושלם" }),
             DaycareTask.countDocuments({
@@ -42,6 +52,7 @@ router.get("/daycare/overview", requireAdmin, async (_req, res) => {
         ]);
 
         const actualRegistrations = registeredCount;
+        const registrationTarget = financeSettings.openingTargetChildren ?? openingTargetChildren;
         const trackedChildren = Math.max(
             actualRegistrations,
             financeSettings.currentChildren
@@ -93,17 +104,20 @@ router.get("/daycare/overview", requireAdmin, async (_req, res) => {
         return res.json({
             success: true,
             data: {
-                openingTargetChildren,
+                openingTargetChildren: registrationTarget,
                 actualRegistrations,
                 interestedCount,
+                newInquiriesCount,
+                readyToRegisterFamiliesCount: readyFamilies[0]?.count ?? 0,
                 openTasks,
                 completedTasks,
                 generalStatus: getGeneralStatus(
                     actualRegistrations,
                     openTasks,
-                    urgentOpenTasks
+                    urgentOpenTasks,
+                    registrationTarget
                 ),
-                targetOpeningDate: getUpcomingSeptemberLabel(),
+                targetOpeningDate: getOpeningCycleLabel(),
                 linkedPublicRegistrations:
                     registeredCount + interestedCount,
                 expansion: {

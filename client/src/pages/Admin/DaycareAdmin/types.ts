@@ -57,6 +57,7 @@ export type DaycareDocument = {
 };
 
 export type DaycareFinanceSettings = {
+    openingTargetChildren?: number;
     _id?: string;
     pricePerChild: number;
     currentChildren: number;
@@ -104,6 +105,8 @@ export type DaycareOverview = {
     openingTargetChildren: number;
     actualRegistrations: number;
     interestedCount: number;
+    newInquiriesCount?: number;
+    readyToRegisterFamiliesCount?: number;
     openTasks: number;
     completedTasks: number;
     generalStatus: "בהכנה" | "מוכן לפתיחה" | "דורש טיפול";

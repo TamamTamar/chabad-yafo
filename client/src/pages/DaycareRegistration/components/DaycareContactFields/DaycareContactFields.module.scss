@@ -1,69 +1,11 @@
 @use "../../../../styles/variables" as *;
-
-.row {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 14px;
-}
-
-.fieldGroup {
-    display: grid;
-    gap: 6px;
-    min-width: 0;
-}
-
-.fieldLabel {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    color: $brand-primary;
-    font-size: $type-body-sm;
-    font-weight: 900;
-    line-height: 1.35;
-}
-
-.required {
-    color: rgba($brand-text, 0.55);
-    font-size: $type-caption;
-    font-weight: 700;
-}
-
-.fieldInput {
-    width: 100%;
-    padding: 11px 13px;
-    border: 1px solid $ui-border-strong;
-    border-radius: 10px;
-    background: $brand-bg;
-    color: $brand-primary;
-    font-family: inherit;
-    font-size: $type-input;
-    font-weight: 650;
-    transition: border-color 0.2s ease, box-shadow 0.2s ease;
-}
-
-.fieldInput:focus {
-    outline: none;
-    border-color: rgba($brand-secondary, 0.95);
-    box-shadow: 0 0 0 3px rgba($brand-secondary, 0.2);
-}
-
-.errorText {
-    min-height: 18px;
-    color: $ui-error;
-    font-size: $type-caption;
-    font-weight: 800;
-    line-height: 1.35;
-}
-
-@media (max-width: 768px) {
-    .row {
-        grid-template-columns: 1fr;
-        gap: 10px;
-    }
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .fieldInput {
-        transition: none;
-    }
-}
+.row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.fieldGroup { display: grid; gap: 6px; min-width: 0; align-content: start; }
+.fieldLabel { display: inline-flex; align-items: center; gap: 7px; color: $brand-primary; font-size: 16px; font-weight: 700; }
+.required { color: #77818a; font-size: 12px; font-weight: 400; }
+.fieldInput { min-width: 0; width: 100%; min-height: 46px; padding: 10px 12px; border: 1px solid #d4d9d6; border-radius: 9px; background: #fff; color: $brand-primary; font: inherit; font-size: 16px; }
+.fieldInput:focus { outline: 2px solid #b8cabc; outline-offset: 1px; border-color: #718678; }
+.fieldInput[aria-invalid="true"] { border-color: $ui-error; }
+.errorText { color: $ui-error; font-size: 13px; line-height: 1.3; }
+.errorText:empty { display: none; }
+@media (max-width: 768px) { .row { grid-template-columns: 1fr; } }

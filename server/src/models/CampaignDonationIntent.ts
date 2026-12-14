@@ -4,6 +4,7 @@ const schema = new mongoose.Schema({
     _id: {type: String, required: true}, accessHash: {type: String, required: true, select: false},
     requestHash: {type: String, required: true, select: false},
     campaignId: {type: String, required: true}, activityId: {type: String, required: true}, optionId: String,
+    pricingRevision: {type: Number, default: undefined},
     amount: {type: Number, required: true}, currency: {type: String, enum: ['ILS'], required: true}, quantity: Number,
     locationId: String, candleId: String,
     donor: {firstName: String, lastName: String, phone: String, email: String},

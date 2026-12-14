@@ -16,7 +16,7 @@ const api=process.env.SAFE_API_ORIGIN;const vite=process.env.SAFE_WEB_ORIGIN;
  const request=async(path,method='GET',body)=>{const response=await fetch(api+'/api/'+path,{method,headers:{Authorization:'Bearer '+token,Origin:vite,'Content-Type':'application/json'},...(body?{body:JSON.stringify(body)}:{})});return {status:response.status,body:await response.json()};};
  // Fixture writes ONLY after all ownership, empty database and nonce checks.
  const family=await DaycareFamily.create({guardians:[{fullName:'הורה בדיקה מבודדת',role:'mother',phone:'0500000000'}],address:{city:'בדיקה',street:'רחוב בדוי',houseNumber:'1'}});
- const registration=await DaycareRegistration.create({parentName:'הורה בדיקה מבודדת',phone:'0500000000',childName:'ילד בדיקה מבודדת',childAge:'2',requiredHours:'עד 15:30',status:'מתעניין'});
+ const registration=await DaycareRegistration.create({parentName:'הורה בדיקה מבודדת',phone:'0500000000',childName:'ילד בדיקה מבודדת',childAge:'2',birthDate:'2026-07-01',openingCycle:'2027-01',requiredHours:'עד 15:30',status:'מתעניין'});
  const before=(await mongoose.connection.db.listCollections().toArray()).length;
  assert.equal((await request('admin/daycare/overview')).status,200);assert.equal((await mongoose.connection.db.listCollections().toArray()).length,before);
  assert.equal((await request('admin/maintenance/agreement-draft','POST',{})).status,400);
@@ -80,5 +80,6 @@ const api=process.env.SAFE_API_ORIGIN;const vite=process.env.SAFE_WEB_ORIGIN;
  }
  await require('./test-children-readiness.cjs')({request,api,vite,token,browser,mongoose,onboarding:await DaycareOnboarding.findOne({'origin.recordId':registration._id})});
  assert.equal(await DaycareOnboarding.countDocuments(),1);assert.equal(await DaycareFamily.countDocuments(),1);
+ await require('./test-daycare-registration-integration.cjs')({api,vite,token,browser,mongoose});
  console.log('PASS real API document review persisted; no startup seeds, no external services, no existing database.');
 }finally{if(browser)await browser.close();await mongoose.disconnect();}})().catch(error=>{console.error('Isolated children integration failed:',error.code||error.name, error instanceof assert.AssertionError || error.name === 'TimeoutError' ? error.message : '(details suppressed)');process.exitCode=1;});

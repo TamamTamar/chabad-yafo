@@ -76,6 +76,7 @@ export interface IDaycareDocument {
 }
 
 export interface IDaycareFinanceSettings {
+    openingTargetChildren?: number;
     taskDefaultsInitialized?: boolean;
     pricePerChild: number;
     currentChildren: number;

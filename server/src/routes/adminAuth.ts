@@ -1,6 +1,8 @@
 import { Router, type Request } from "express";
 import jwt from "jsonwebtoken";
 import { requireAdmin } from "../middleware/adminAuth";
+import { requireSecureAdminMutation } from "../middleware/adminMutationSecurity";
+import { createRequestRateLimit } from "../middleware/requestRateLimit";
 
 const router = Router();
 const adminCookieName = "admin_token";
@@ -26,7 +28,7 @@ const getAdminCookieOptions = (req: Request) => {
     };
 };
 
-router.post("/login", (req, res) => {
+router.post("/login", requireSecureAdminMutation, createRequestRateLimit(10), (req, res) => {
     const { password } = req.body;
 
     if (!process.env.ADMIN_PASSWORD || !process.env.JWT_SECRET) {

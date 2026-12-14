@@ -13,13 +13,14 @@ export type DaycarePriceFit = "כן" | "לא";
 export interface IDaycareRegistration {
     parentName: string;
     phone: string;
-    childAge: string;
-    requiredHours: RequiredHours;
+    childAge?: string;
+    requiredHours?: RequiredHours;
     requiredHoursOther?: string;
     notes?: string;
     email?: string;
     childName?: string;
     birthDate?: Date;
+    openingCycle?: string;
     fridayCare?: FridayCare;
     costApproval?: boolean;
     status?: DaycareInterestStatus;

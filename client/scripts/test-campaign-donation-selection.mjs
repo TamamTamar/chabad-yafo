@@ -20,7 +20,12 @@ function compile(relativePath, extraSource = '', dependencies = {}) {
 }
 
 const mapLocations = compile('../src/pages/Hanukkah/map/lightingLocations.ts');
-const { hanukkahConfig } = compile('../src/pages/Hanukkah/hanukkahConfig.ts', '', { './map/lightingLocations': mapLocations });
+const {hanukkahContent} = compile('../src/pages/Hanukkah/hanukkahConfig.ts', '', {'./map/lightingLocations': mapLocations});
+const metadata = compile('../../server/src/config/hanukkahDonations.ts');
+const {buildFinancialCatalog} = compile('../../server/src/services/hanukkahFinanceService.ts', '', {'../models/CampaignFinancialSettings': {}, '../config/hanukkahDonations': metadata});
+const snapshot = JSON.parse(readFileSync(new URL('../../server/migrations/hanukkah-finance-v1.json', import.meta.url), 'utf8'));
+const {toHanukkahPage} = compile('../src/pages/Hanukkah/hanukkahFinance.ts', '', {'./hanukkahConfig': {hanukkahContent}});
+const hanukkahConfig = toHanukkahPage(buildFinancialCatalog(snapshot));
 // Expose only for the isolated calculation test; production exports stay components only.
 const { resolveSelection } = compile('../src/pages/Campaign/components/CampaignDonationSelection.tsx', '\nexport { resolveSelection };');
 const configFor = id => hanukkahConfig.items.find(item => item._id === `hanukkah-${id}`).donation;
@@ -132,7 +137,7 @@ test('location and actual candle selection are mandatory when required', () => {
 });
 
 test('privacy opt-ins default off, anonymity revokes name consent, and back preserves dedication', () => {
-    const render = selectionHarness(hanukkahConfig.items[1]);
+    const render = selectionHarness(hanukkahConfig.items.find(item => item._id === 'hanukkah-port-children'));
     button(render(), 'המשך לפרטי ההקדשה').props.onClick();
     const checks = () => nodes(render(), node => node.type === 'input' && node.props.type === 'checkbox');
     assert.ok(checks().every(node => node.props.checked === false));

@@ -12,7 +12,7 @@ assert.match(origin || '', /^http:\/\/127\.0\.0\.1:\d+$/);
    let fullCase = false, failApproval = false, failLoad = false, failFamilies = false, unauthStatus = 401;
    let holdList = true, releaseList;
    let authenticated = true, failNote = false, failedCreate = false, holdMutation = false, releaseMutation, writes = [], reads = [], errors = [];
-   const rows = Array.from({length: 60}, (_, i) => ({ _id: String(i), parentName: `הורה בדיקה ${i}`, childName: `ילד בדיקה ${i}`, phone: `05000000${String(i).padStart(2,'0')}`, status: i === 0 ? 'רוצה להירשם' : 'מתעניין', childAge: i === 0 ? '1.4' : '2', callNotes: '', createdAt: '2026-10-18' }));
+   const rows = Array.from({length: 60}, (_, i) => ({ _id: String(i), parentName: `הורה בדיקה ${i}`, childName: `ילד בדיקה ${i}`, phone: `05000000${String(i).padStart(2,'0')}`, openingCycle: '2027-01', status: i === 0 ? 'רוצה להירשם' : 'מתעניין', childAge: i === 0 ? '1.4' : '2', callNotes: '', createdAt: '2026-10-18' }));
    const caseData = { id:'fixture-case',schoolYear:'2026-2027',profileStatus:'complete', child:{firstName:'ילד בדיקה'}, guardians:[], overallStatus:'inProgress',calculatedOverallStatus:'inProgress',parentSubmissionComplete:true,progress:{percentage:40,totalSteps:4,completedSteps:0},access:{enabled:true,createdAt:'2026-10-18'},tuitionPayment:{monthlyTuitionAmount:1000,status:'pending'},steps:[{key:'childAndGuardianDetails',title:'פרטי הילד והמשפחה',status:'pendingReview',responsibleParty:'both',source:'parentForm',isVisibleToParent:true,order:1,updatedAt:'2026-10-18'}] };
    const agreement = {publishedVersion:{version:1},agreement:{id:'agreement-fixture',status:'pendingReview',revision:1,signingMethod:'online'}};
    const health = {id:'health-fixture',status:'pendingReview',revision:1,submittedAt:'2026-10-18',signingMethod:'online'};
@@ -28,7 +28,7 @@ assert.match(origin || '', /^http:\/\/127\.0\.0\.1:\d+$/);
     if (!authenticated) return route.fulfill({status:401,json:{}});
     if (failLoad && url.pathname.endsWith('/registrations')) return route.fulfill({status:500,json:{}});
     if (failFamilies && url.pathname.endsWith('/families')) return route.fulfill({status:500,json:{}});
-    if (url.pathname.endsWith('/overview')) return route.fulfill({status:200,json:{success:true,data:{openingTargetChildren:6,actualRegistrations:2,interestedCount:58,openTasks:3,completedTasks:4,generalStatus:'דורש טיפול',targetOpeningDate:'ספטמבר 2027'}}});
+    if (url.pathname.endsWith('/overview')) return route.fulfill({status:200,json:{success:true,data:{openingTargetChildren:12,actualRegistrations:2,interestedCount:58,newInquiriesCount:57,readyToRegisterFamiliesCount:1,openTasks:3,completedTasks:4,generalStatus:'דורש טיפול',targetOpeningDate:'ינואר 2027'}}});
     if (url.pathname.endsWith('/registrations')) {
      if (holdList) await new Promise(resolve => { releaseList = resolve; });
      return route.fulfill({json:{success:true,data:{registrations:rows}}});

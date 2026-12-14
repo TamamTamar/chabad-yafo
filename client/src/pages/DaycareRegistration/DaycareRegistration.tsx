@@ -15,10 +15,10 @@ const DaycareRegistration = () => {
         const previousTitle = document.title;
         const description = document.querySelector('meta[name="description"]');
         const previousDescription = description?.getAttribute("content");
-        document.title = "מעון חב״ד יפו - הרישום פתוח";
+        document.title = "נפתחת קבוצת תינוקות במעון חב״ד יפו";
         description?.setAttribute(
             "content",
-            "מעון חב״ד יפו באזור שוק הפשפשים מציע מסגרת קטנה וחמה לגיל הרך. נותרו מספר מקומות פנויים. השאירו פרטים לשיחת היכרות ולבירור הצטרפות."
+            "הרשמה ראשונית לקבוצת התינוקות במעון חב״ד יפו, לגילאי 3 חודשים עד שנה. פתיחה צפויה במהלך ינואר 2027. יוסי בן יוסי 1, צפון יפו."
         );
         return () => {
             document.title = previousTitle;
@@ -46,9 +46,11 @@ const DaycareRegistration = () => {
                 <DaycareSuccessModal onClose={() => setShowSuccess(false)} />
             )}
 
-            <DaycareRegistrationHero />
+            <div className={styles.registrationIntro}>
+                <DaycareRegistrationHero />
+                <DaycareRegistrationForm onSuccess={handleSuccess} />
+            </div>
             <DaycarePrinciplesSection />
-            <DaycareRegistrationForm onSuccess={handleSuccess} />
         </main>
     );
 };

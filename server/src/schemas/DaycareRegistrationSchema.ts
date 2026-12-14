@@ -1,4 +1,5 @@
 import { Schema } from "mongoose";
+import { validBirthDate } from "../services/daycareRegistrationValidation";
 
 const mobilePhonePattern = /^05\d{8}$/;
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -9,6 +10,8 @@ export const daycareRegistrationSchema = new Schema(
             type: String,
             required: true,
             trim: true,
+            minlength: 2,
+            maxlength: 120,
         },
         phone: {
             type: String,
@@ -30,19 +33,25 @@ export const daycareRegistrationSchema = new Schema(
         childName: {
             type: String,
             trim: true,
+            maxlength: 120,
+            required: function (this: { openingCycle?: string }) { return Boolean(this.openingCycle); },
         },
         birthDate: {
             type: Date,
+            required: function (this: { openingCycle?: string }) { return Boolean(this.openingCycle); },
+            validate: {
+                validator: (value?: Date) => !value || validBirthDate(value.toISOString().slice(0, 10)),
+                message: "תאריך לידה לא תקין",
+            },
         },
+        openingCycle: { type: String, maxlength: 40 },
         childAge: {
             type: String,
-            required: true,
             trim: true,
             maxlength: 80,
         },
         requiredHours: {
             type: String,
-            required: true,
             enum: ["עד 15:30", "עד 16:00", "אחר"],
         },
         requiredHoursOther: {

@@ -1,4 +1,5 @@
 import { defineConfig } from 'vite';
+import { daycareMetadata } from './daycareMetadata';
 import react from '@vitejs/plugin-react';
 import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
@@ -7,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 
 export default defineConfig(async ({ command, isPreview }) => {
   if (isPreview) throw new Error("Local production-bundle preview is disabled; use the managed development profile");
-  if (command === 'build') return { plugins:[react()] };
+  if (command === 'build') return { plugins:[react(), daycareMetadata()] };
   let target=process.env.SAFE_API_TARGET;
   let file=process.env.SAFE_MONGO_MANIFEST;
   let webPort: number | undefined;
@@ -35,6 +36,6 @@ export default defineConfig(async ({ command, isPreview }) => {
   const response=await fetch(target+'/__safe-runtime');
   const identity = await response.json() as {proof?:string};
   if (!response.ok || identity.proof !== createHash('sha256').update(manifest.nonce).digest('hex')) throw new Error('Development API identity mismatch');
-  return { plugins:[react()], envDir:dirname(file), define:{'import.meta.env.VITE_API_URL':JSON.stringify('/api')},
+  return { plugins:[react(), daycareMetadata()], envDir:dirname(file), define:{'import.meta.env.VITE_API_URL':JSON.stringify('/api')},
     server:{host:webPort ? 'localhost' : '127.0.0.1',port:webPort,strictPort:true,proxy:{'/api':{target,changeOrigin:true}}} };
 });

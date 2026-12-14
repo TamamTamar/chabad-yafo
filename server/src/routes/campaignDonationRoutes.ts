@@ -1,7 +1,8 @@
 import express, { Router } from 'express';
 import { createHash } from 'node:crypto';
 import { CampaignDonationIntent as Intent } from '../models/CampaignDonationIntent';
-import { validateCampaignDonation } from '../services/campaignDonationValidation';
+import {getHanukkahFinance, FinancialSettingsUnavailable} from '../services/hanukkahFinanceService';
+import { validateCampaignDonation, validateCampaignDonationReplay } from '../services/campaignDonationValidation';
 import { buildSignedDaycareCallbackUrl, isDaycareDonationCallbackConfigured, isValidDaycareDonationIntentSignature } from '../services/daycareDonationCallbackSecurity';
 import { getNedarimTransactionId } from '../services/daycareDonationProvider';
 
@@ -65,20 +66,25 @@ campaignDonationRoutes.use(async (_req, res, next) => {
 campaignDonationRoutes.post('/intents', async (req, res) => {
     try {
         const auth = credentials(req.body);
-        // A replay returns the existing intent; it never overwrites donor, dedication or amount.
-        const data = validateCampaignDonation(req.body);
-        const requestHash = hash(JSON.stringify(data));
+        // A retry is checked against its original immutable amount and request hash.
         const existing = await Intent.findOne(auth).select('+requestHash');
         if (existing) {
+            const requestHash = hash(JSON.stringify(validateCampaignDonationReplay(req.body, existing)));
             if (existing.requestHash !== requestHash) { res.status(409).json({message: 'קיימת בקשה עם פרטים אחרים. אין לשלם שוב; פנו לבית חב״ד'}); return; }
             res.json(publicResult(existing)); return;
         }
-        const intent = await Intent.create({...data, ...auth, requestHash, status: data.requestOnly ? 'pending_review' : 'pending', expiresAt: new Date(Date.now() + 30 * 60 * 1000)});
+        const catalog = await getHanukkahFinance();
+        const data = validateCampaignDonation(req.body, catalog.choices);
+        const requestHash = hash(JSON.stringify(data));
+        const intent = await Intent.create({...data, ...auth, requestHash, pricingRevision: catalog.revision, status: data.requestOnly ? 'pending_review' : 'pending', expiresAt: new Date(Date.now() + 30 * 60 * 1000)});
         res.status(201).json(publicResult(intent));
     } catch (error: any) {
+        if (error instanceof FinancialSettingsUnavailable) {res.status(503).json({message: error.message}); return;}
         if (error.code === 11000) {
-            const existing = await Intent.findOne(credentials(req.body)).select('+requestHash');
-            if (existing && existing.requestHash === hash(JSON.stringify(validateCampaignDonation(req.body)))) { res.json(publicResult(existing)); return; }
+            try {
+                const existing = await Intent.findOne(credentials(req.body)).select('+requestHash');
+                if (existing && existing.requestHash === hash(JSON.stringify(validateCampaignDonationReplay(req.body, existing)))) { res.json(publicResult(existing)); return; }
+            } catch { /* A conflicting retry must never overwrite or reprice the saved Intent. */ }
             res.status(409).json({message: 'מזהה הבקשה כבר קיים'}); return;
         }
         res.status(400).json({message: 'לא ניתן לשמור את הבקשה. בדקו את הפרטים והסכום'});

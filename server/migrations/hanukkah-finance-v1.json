@@ -1,0 +1,236 @@
+{
+  "_id": "hanukkah",
+  "version": 1,
+  "revision": 0,
+  "activities": [
+    {
+      "activityId": "hanukkah-new-menorahs",
+      "enabled": true,
+      "kind": "options",
+      "initialOptionId": "contribution-360",
+      "plannedQuantity": 2,
+      "customAmount": {
+        "enabled": true,
+        "min": 1
+      },
+      "options": [
+        {
+          "optionId": "whole",
+          "amount": 3500,
+          "enabled": true
+        },
+        {
+          "optionId": "contribution-1800",
+          "amount": 1800,
+          "enabled": true
+        },
+        {
+          "optionId": "partner",
+          "amount": 770,
+          "enabled": true
+        },
+        {
+          "optionId": "contribution-360",
+          "amount": 360,
+          "enabled": true
+        }
+      ]
+    },
+    {
+      "activityId": "hanukkah-central-lightings",
+      "enabled": true,
+      "kind": "options",
+      "initialOptionId": "costs",
+      "customAmount": {
+        "enabled": true,
+        "min": 1
+      },
+      "options": [
+        {
+          "optionId": "location",
+          "amount": 1000,
+          "enabled": true
+        },
+        {
+          "optionId": "evening",
+          "amount": 180,
+          "enabled": true
+        },
+        {
+          "optionId": "costs",
+          "amount": 100,
+          "enabled": true
+        }
+      ],
+      "locations": [
+        {
+          "locationId": "שוק הפשפשים",
+          "candles": []
+        },
+        {
+          "locationId": "נמל יפו",
+          "candles": []
+        },
+        {
+          "locationId": "הגשר",
+          "candles": []
+        },
+        {
+          "locationId": "בית חב״ד",
+          "candles": []
+        },
+        {
+          "locationId": "המצפור",
+          "candles": []
+        }
+      ]
+    },
+    {
+      "activityId": "hanukkah-port-children",
+      "enabled": true,
+      "kind": "options",
+      "initialOptionId": "partner",
+      "customAmount": {
+        "enabled": true,
+        "min": 1
+      },
+      "options": [
+        {
+          "optionId": "main",
+          "amount": 10200,
+          "enabled": true
+        },
+        {
+          "optionId": "drumming",
+          "amount": 5000,
+          "enabled": true
+        },
+        {
+          "optionId": "activity",
+          "amount": 770,
+          "enabled": true
+        },
+        {
+          "optionId": "doughnuts",
+          "amount": 500,
+          "enabled": true
+        },
+        {
+          "optionId": "accessories",
+          "amount": 200,
+          "enabled": true
+        },
+        {
+          "optionId": "partner",
+          "amount": 180,
+          "enabled": true
+        }
+      ]
+    },
+    {
+      "activityId": "hanukkah-kits",
+      "enabled": true,
+      "kind": "units",
+      "unitPrice": 100,
+      "plannedQuantity": 300,
+      "minQuantity": 1,
+      "initialQuantity": 1,
+      "quantityStep": 1,
+      "quickQuantities": [
+        1,
+        3,
+        5,
+        10,
+        18,
+        50,
+        100
+      ]
+    },
+    {
+      "activityId": "hanukkah-buildings-businesses",
+      "enabled": true,
+      "kind": "options",
+      "initialOptionId": "participation",
+      "customAmount": {
+        "enabled": true,
+        "min": 1
+      },
+      "options": [
+        {
+          "optionId": "sponsor",
+          "amount": 300,
+          "enabled": true
+        },
+        {
+          "optionId": "participation",
+          "amount": 100,
+          "enabled": true
+        }
+      ]
+    },
+    {
+      "activityId": "hanukkah-light-parade",
+      "enabled": true,
+      "kind": "options",
+      "initialOptionId": "participation",
+      "customAmount": {
+        "enabled": true,
+        "min": 1
+      },
+      "options": [
+        {
+          "optionId": "sponsor",
+          "amount": 300,
+          "enabled": true
+        },
+        {
+          "optionId": "participation",
+          "amount": 100,
+          "enabled": true
+        }
+      ]
+    },
+    {
+      "activityId": "hanukkah-general",
+      "enabled": true,
+      "kind": "options",
+      "initialOptionId": "amount-180",
+      "customAmount": {
+        "enabled": true,
+        "min": 1
+      },
+      "options": [
+        {
+          "optionId": "amount-180",
+          "amount": 180,
+          "enabled": true
+        },
+        {
+          "optionId": "amount-360",
+          "amount": 360,
+          "enabled": true
+        },
+        {
+          "optionId": "amount-770",
+          "amount": 770,
+          "enabled": true
+        },
+        {
+          "optionId": "amount-1800",
+          "amount": 1800,
+          "enabled": true
+        },
+        {
+          "optionId": "amount-5000",
+          "amount": 5000,
+          "enabled": true
+        },
+        {
+          "optionId": "amount-10000",
+          "amount": 10000,
+          "enabled": true
+        }
+      ]
+    }
+  ]
+}

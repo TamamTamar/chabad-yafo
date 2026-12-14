@@ -2,6 +2,7 @@ import {
     DAYCARE_MONTHLY_COST,
     DAYCARE_OPENING_CHILDREN,
     DAYCARE_TARGET_CHILDREN,
+    DAYCARE_REGISTRATION_OPENING_TARGET,
 } from "../../config/daycareDefaults";
 import type {
     IDaycareDocument,
@@ -12,7 +13,7 @@ import { fullSetupChecklistTasks } from "./daycareSetupChecklist";
 import { defaultTaskSubtasksByTitle } from "./daycareTaskPresets";
 import { normalizeTaskStatusBySubtasks } from "./daycareTaskStatus";
 
-export const openingTargetChildren = DAYCARE_OPENING_CHILDREN;
+export const openingTargetChildren = DAYCARE_REGISTRATION_OPENING_TARGET;
 const laborDaycareSearchUrl =
     "https://www.gov.il/he/search?query=%D7%9E%D7%A2%D7%95%D7%A0%D7%95%D7%AA%20%D7%99%D7%95%D7%9D%20%D7%9C%D7%A4%D7%A2%D7%95%D7%98%D7%95%D7%AA%20%D7%A8%D7%99%D7%A9%D7%99%D7%95%D7%9F";
 const fireSafetySearchUrl =
@@ -99,6 +100,7 @@ export const defaultDaycareDocuments: IDaycareDocument[] = [
 ];
 
 export const defaultFinanceSettings: IDaycareFinanceSettings = {
+    openingTargetChildren,
     pricePerChild: DAYCARE_MONTHLY_COST,
     currentChildren: DAYCARE_OPENING_CHILDREN,
     targetChildren: DAYCARE_TARGET_CHILDREN,

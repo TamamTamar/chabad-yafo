@@ -3,7 +3,7 @@ import { randomUUID, randomBytes } from 'node:crypto';
 import { CampaignDonationIntent as Intent } from '../../models/CampaignDonationIntent';
 import { requireAdmin } from '../../middleware/adminAuth';
 import { requireSecureAdminMutation } from '../../middleware/adminMutationSecurity';
-import { hanukkahDonationChoices } from '../../config/hanukkahDonations';
+import { hanukkahDonationMetadata } from '../../config/hanukkahDonations';
 import { activityLabels, optionInfo, campaignSummary, adminChange, requiredText, csvCell } from '../../services/campaignDonationAdminService';
 export const campaignDonationAdminRoutes = Router();
 const router = campaignDonationAdminRoutes;
@@ -29,7 +29,7 @@ router.get('/', async (req, res) => {
         if (q) filter.$or = ['donor.firstName', 'donor.lastName', 'donor.phone', 'donor.email', 'dedicationText', 'externalTransactionId'].map(key => ({[key]: {$regex: q, $options: 'i'}}));
         const rows = await Intent.find(filter).sort({createdAt: -1}).lean();
         const summary = campaignSummary(await Intent.find({campaignId: 'hanukkah'}).lean());
-        res.json({rows, summary, activities: activityLabels, choices: hanukkahDonationChoices});
+        res.json({rows, summary, activities: activityLabels, choices: hanukkahDonationMetadata});
     } catch { res.status(400).json({message: 'לא ניתן לטעון נתונים'}); }
 });
 router.get('/export', async (_req, res) => {

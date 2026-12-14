@@ -10,7 +10,7 @@ export type DaycareInterestStatus =
 export type DaycareInterestLevel = "גבוה" | "בינוני" | "נמוך";
 export type DaycarePriceFit = "כן" | "לא";
 
-export type DaycareRegistrationFormValues = {
+export type LegacyDaycareRegistrationFormValues = {
     parentName: string;
     phone: string;
     childAge: string;
@@ -19,7 +19,17 @@ export type DaycareRegistrationFormValues = {
     notes?: string;
 };
 
-export type DaycareRegistrationAdmin = DaycareRegistrationFormValues & {
+export type DaycareRegistrationFormValues = {
+    parentName: string;
+    phone: string;
+    childName: string;
+    birthDate: string;
+};
+
+export type DaycareRegistrationAdmin = Partial<LegacyDaycareRegistrationFormValues> & {
+    parentName: string;
+    phone: string;
+    openingCycle?: string;
     _id: string;
     createdAt?: string;
     updatedAt?: string;

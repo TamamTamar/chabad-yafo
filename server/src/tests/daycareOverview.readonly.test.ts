@@ -61,6 +61,7 @@ for (const state of ['empty', 'populated', 'partial', 'missing-settings'] as con
             ['רישוי','ביטוח','טופס הרשמה','בטיחות','חוזה הורים','מעקב תשלומים'].map(name=>({name,status:'קיים'}));
         const finance = state === 'empty' || state === 'missing-settings' ? null : {...structuredClone(defaultFinanceSettings),currentChildren:8,pricePerChild:1000,taskDefaultsInitialized:false};
         const snapshot = structuredClone({registrations,tasks,documents,finance});
+        t.mock.method(DaycareRegistration, 'aggregate', async () => []);
         t.mock.method(DaycareRegistration, 'countDocuments', (filter: any) => Promise.resolve(filter.status === 'נרשם' ? registrations.filter(x=>x.status==='נרשם').length : registrations.filter(x=>x.status!=='נרשם').length));
         t.mock.method(DaycareTask, 'countDocuments', (filter: any) => Promise.resolve(tasks.filter(x=>(typeof filter.status === 'string' ? x.status===filter.status : x.status!=='הושלם') && (!filter.priority || x.priority===filter.priority)).length));
         t.mock.method(DaycareTask, 'find', () => query(tasks));
@@ -76,6 +77,8 @@ for (const state of ['empty', 'populated', 'partial', 'missing-settings'] as con
                     const {data} = await response.json() as any;
                     if (path==='overview') {
                         assert.equal(data.actualRegistrations,populated?2:0);
+                        assert.equal(data.openingTargetChildren,12);
+                        assert.equal(data.readyToRegisterFamiliesCount,0);
                         assert.equal(data.openTasks,state==='empty'?0:1);
                         assert.equal(data.completedTasks,populated?2:0);
                         assert.equal(data.expansion.readyItems,populated?6:0);
@@ -132,7 +135,7 @@ test('first explicit finance save still creates settings; finance GET never need
     const previous=process.env.JWT_SECRET;process.env.JWT_SECRET=secret;let settings:any=null;let creates=0;
     t.mock.method(DaycareFinanceSettings,'findOne',()=>query(settings && {...settings,toObject:()=>structuredClone(settings)}));
     t.mock.method(DaycareFinanceSettings,'create',async(value:any)=>{creates++;settings={...value,_id:'test-settings'};return settings;});
-    t.mock.method(DaycareFinanceSettings,'findByIdAndUpdate',async(id:any,value:any)=>{assert.equal(id,'test-settings');settings={...settings,...value};return {toObject:()=>structuredClone(settings)};});
+    t.mock.method(DaycareFinanceSettings,'findByIdAndUpdate',async(id:any,value:any)=>{assert.equal(id,'test-settings');settings={...settings,...value.$set};return {toObject:()=>structuredClone(settings)};});
     t.mock.method(DaycareTask,'find',()=>query([]));const http=await wire();
     try {
         assert.equal((await http.request('finance')).status,200);assert.equal(creates,0);
@@ -140,4 +143,32 @@ test('first explicit finance save still creates settings; finance GET never need
         assert.equal((await response.json() as any).data.pricePerChild,1200);
         assert.equal((await http.request('finance')).status,200);assert.equal(creates,1);
     }finally{await http.close();if(previous===undefined)delete process.env.JWT_SECRET;else process.env.JWT_SECRET=previous;}
+});
+
+
+test('opening target uses existing settings, validates input and preserves financial data on target-only save', async t => {
+    t.mock.method(mongoose,'connect',()=>{throw new Error('No real DB');});
+    const previous=process.env.JWT_SECRET;process.env.JWT_SECRET=secret;
+    let settings: any = {_id:'settings-fixture',...structuredClone(defaultFinanceSettings),pricePerChild:1234,currentChildren:4,targetChildren:18,monthlyCashflows:[{month:'2026-12',income:4321}]};
+    delete settings.openingTargetChildren; // persisted legacy settings lack the new optional field
+    const before=structuredClone(settings);let updates=0;
+    t.mock.method(DaycareFinanceSettings,'findOne',async()=>({...settings,toObject:()=>structuredClone(settings)}));
+    t.mock.method(DaycareFinanceSettings,'create',async()=>{throw new Error('Existing settings must not be recreated');});
+    t.mock.method(DaycareFinanceSettings,'findByIdAndUpdate',async(_id:any,value:any)=>{updates++;assert.deepEqual(Object.keys(value.$set),['openingTargetChildren']);settings={...settings,...value.$set};return {toObject:()=>structuredClone(settings)};});
+    t.mock.method(DaycareTask,'find',()=>query([]));
+    const http=await wire();
+    try {
+        assert.equal((await (await http.request('finance')).json() as any).data.openingTargetChildren,12);
+        assert.deepEqual(settings,before,'reading legacy settings never writes the fallback target');
+        assert.equal((await http.request('finance','PATCH',{openingTargetChildren:14},'')).status,401);
+        assert.equal((await http.request('finance','PATCH',{openingTargetChildren:14},'other')).status,403);
+        assert.equal((await http.request('finance','PATCH',{openingTargetChildren:14},'admin','https://evil.example')).status,403);
+        assert.equal((await http.request('finance','PATCH',{openingTargetChildren:14},'admin','http://localhost:5173','text/plain')).status,415);
+        for(const value of [0,-1,2.5,'12',null]) assert.equal((await http.request('finance','PATCH',{openingTargetChildren:value})).status,400);
+        assert.equal(updates,0);
+        assert.equal((await http.request('finance','PATCH',{openingTargetChildren:14})).status,200);
+        const fetched=await (await http.request('finance')).json() as any;
+        assert.equal(fetched.data.openingTargetChildren,14);
+        assert.deepEqual(settings,{...before,openingTargetChildren:14});
+    } finally {await http.close();if(previous===undefined)delete process.env.JWT_SECRET;else process.env.JWT_SECRET=previous;}
 });
