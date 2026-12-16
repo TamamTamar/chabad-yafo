@@ -1,3 +1,4 @@
+import { getInfantCollection } from '../daycareInfantCollection';
 import { Types, type ClientSession } from "mongoose";
 import { DAYCARE_ONBOARDING_AUDIT_ACTIONS } from "../../config/daycareOnboardingAuditActions";
 import { DaycareAgreement } from "../../models/DaycareAgreement";
@@ -135,8 +136,13 @@ export const updateAdminOnboardingStep = async (
         );
     }
 
+    if (onboarding.infantTerms && stepKey === 'agreementSigned' && (patch.status === 'completed' || patch.status === 'pendingReview')) {
+        throw new DaycareOnboardingServiceError('טיוטת הסכם התינוקות טרם אושרה לחתימה.',409,'INFANT_AGREEMENT_NOT_APPROVED');
+    }
+
     if (patch.status === "completed" && stepKey === "registrationFeeReceived") {
-        if ((onboarding.standingOrderStatus ?? "pending") !== "active") {
+        const collectionReady = onboarding.infantTerms ? (await getInfantCollection(onboarding)).ready : (onboarding.standingOrderStatus ?? "pending") === "active";
+        if (!collectionReady) {
             throw new DaycareOnboardingServiceError(
                 "אפשר לאשר את הוראת הקבע רק לאחר שהתקבל אישור מנדרים.",
                 409,

@@ -1,0 +1,66 @@
+@use './variables' as *;
+
+// No CSS on import. Include only on explicitly public CSS Module classes.
+@mixin focus($on-dark: false) {
+    &:focus-visible {
+        outline: $public-focus-width solid $public-focus-color;
+        @if $on-dark { outline-color: $color-white; }
+        outline-offset: $public-focus-offset;
+    }
+}
+
+@mixin button($variant: primary, $on-dark: false) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-block-size: $public-control-height;
+    padding: $public-control-padding $public-button-padding-inline;
+    border: 0;
+    border-radius: $public-control-radius;
+    font-family: inherit;
+    font-size: $public-control-font-size;
+    font-weight: $public-button-weight;
+    line-height: 1.25;
+    text-align: center;
+    text-decoration: none;
+    cursor: pointer;
+
+    @if $variant == primary {
+        background: $ui-btn-primary-bg;
+        color: $ui-btn-primary-text;
+    } @else if $variant == secondary {
+        background: $ui-btn-secondary-bg;
+        color: $ui-btn-secondary-text;
+    } @else if $variant == tertiary or $variant == icon {
+        background: transparent;
+        color: $brand-primary;
+        @if $on-dark { color: $color-white; }
+    } @else if $variant == danger {
+        background: $ui-danger;
+        color: $color-white;
+    } @else { @error 'Unknown public button variant: #{$variant}'; }
+
+    @if $variant == icon {
+        inline-size: $public-control-height;
+        padding: 0;
+        flex-shrink: 0;
+    }
+
+    &:hover:not(:disabled):not([aria-disabled='true']):not([aria-busy='true']) {
+        filter: brightness(1.04);
+        @if $variant == tertiary or $variant == icon {
+            background: rgba($brand-primary, 0.04);
+            @if $on-dark { background: rgba($color-white, 0.08); }
+        }
+    }
+
+    @include focus($on-dark);
+
+    &:disabled, &[aria-disabled='true'], &[aria-busy='true'] {
+        opacity: $public-disabled-opacity;
+        cursor: not-allowed;
+        transform: none;
+        filter: none;
+    }
+    &[aria-busy='true'], [aria-busy='true'] &:disabled { cursor: wait; }
+}

@@ -13,10 +13,11 @@ const DaycareContactFields = ({ errors, register }: Props) => (
             <div className={styles.fieldGroup}>
                 <label className={styles.fieldLabel} htmlFor="parentName">
                     שם ההורה
-                    <span className={styles.required}>(חובה)</span>
+                    <span className={styles.required}><span className={styles.desktopText}>(חובה)</span><span className={styles.mobileText} aria-hidden="true">*</span></span>
                 </label>
                 <input
                     id="parentName"
+                    aria-required="true"
                     className={styles.fieldInput}
                     type="text"
                     maxLength={120}
@@ -41,10 +42,11 @@ const DaycareContactFields = ({ errors, register }: Props) => (
             <div className={styles.fieldGroup}>
                 <label className={styles.fieldLabel} htmlFor="phone">
                     טלפון נייד
-                    <span className={styles.required}>(חובה)</span>
+                    <span className={styles.required}><span className={styles.desktopText}>(חובה)</span><span className={styles.mobileText} aria-hidden="true">*</span></span>
                 </label>
                 <input
                     id="phone"
+                    aria-required="true"
                     className={styles.fieldInput}
                     type="tel"
                     maxLength={30}

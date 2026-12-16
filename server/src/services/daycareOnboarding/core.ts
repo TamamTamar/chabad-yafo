@@ -92,6 +92,12 @@ export const cloneOnboardingStep = (
 export const cloneOnboarding = (
     onboarding: IDaycareOnboarding
 ): IDaycareOnboarding => ({
+    infantEntryDate: onboarding.infantEntryDate,
+    infantTerms: onboarding.infantTerms ? structuredClone(onboarding.infantTerms) : undefined,
+    monthlyTuitionAmount: onboarding.monthlyTuitionAmount,
+    standingOrderStatus: onboarding.standingOrderStatus,
+    standingOrderEstablishedAt: cloneDate(onboarding.standingOrderEstablishedAt),
+    standingOrderTransactionId: onboarding.standingOrderTransactionId,
     familyId: onboarding.familyId,
     childId: onboarding.childId,
     schoolYear: onboarding.schoolYear,

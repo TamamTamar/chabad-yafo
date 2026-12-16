@@ -1,3 +1,4 @@
+import { buildInfantBillingPlan, effectiveInfantTerms } from '../daycareInfantTerms';
 import type { HydratedDocument } from "mongoose";
 import type { IDaycareChild } from "../../types/daycareChild";
 import type { IDaycareFamily } from "../../types/daycareFamily";
@@ -113,6 +114,8 @@ export const toPublicOnboardingDto = (
     const parentBundleSubmitted = isParentBundleSubmitted(onboarding);
 
     return {
+        infantTerms: effectiveInfantTerms(onboarding),
+        billingPlan: onboarding.infantTerms ? buildInfantBillingPlan(effectiveInfantTerms(onboarding)!) : undefined,
         childName: child
             ? `${child.firstName} ${child.lastName}`.trim()
             : "פרטי הילד טרם הושלמו",
@@ -139,7 +142,7 @@ export const toPublicOnboardingDto = (
                 : undefined,
         profile,
         steps: visibleSteps,
-        tuitionPayment: {
+        tuitionPayment: onboarding.infantTerms ? undefined : {
             paymentType: "daycare_payment" as const,
             childName: child
                 ? `${child.firstName} ${child.lastName}`.trim()
@@ -158,6 +161,8 @@ export const toAdminOnboardingDetail = (
     child?: DaycareChildDocument | null,
     family?: DaycareFamilyDocument | null
 ): AdminOnboardingDetailDto => ({
+    infantTerms: effectiveInfantTerms(onboarding),
+    billingPlan: onboarding.infantTerms ? buildInfantBillingPlan(effectiveInfantTerms(onboarding)!) : undefined,
     id: getDocumentId(onboarding),
     familyId: family ? getDocumentId(family) : onboarding.familyId?.toString(),
     childId: child ? getDocumentId(child) : onboarding.childId?.toString(),

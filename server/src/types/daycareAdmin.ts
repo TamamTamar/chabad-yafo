@@ -76,6 +76,7 @@ export interface IDaycareDocument {
 }
 
 export interface IDaycareFinanceSettings {
+    registration?: import("./daycareRegistrationSettings").RegistrationSettings;
     openingTargetChildren?: number;
     taskDefaultsInitialized?: boolean;
     pricePerChild: number;

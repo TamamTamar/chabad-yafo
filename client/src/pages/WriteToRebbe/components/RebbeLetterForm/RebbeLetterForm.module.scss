@@ -1,6 +1,9 @@
 @use "../../../../styles/variables" as *;
+@use "../../../../styles/form-fields" as fields;
+@use "../../../../styles/public-controls" as controls;
 
 .form {
+    @include fields.public-tokens;
     padding: 24px 28px;
     position: relative;
     z-index: 2;
@@ -47,42 +50,13 @@
 }
 
 .labelText {
-    margin-bottom: 8px;
-
-    color: $brand-primary;
-
-    font-size: $type-body-sm;
-    font-weight: 800;
+    @include fields.public-label;
+    margin-bottom: var(--field-label-gap);
 }
 
 .input,
 .textarea {
-    width: 100%;
-
-    padding: 14px 16px;
-
-    border: 1px solid $ui-border-strong;
-    border-radius: 16px;
-
-    background: $brand-bg;
-
-    color: $brand-text;
-
-    font-family: inherit;
-    font-size: $type-body;
-
-    transition:
-        border-color 0.2s ease,
-        box-shadow 0.2s ease;
-}
-
-.input:focus,
-.textarea:focus {
-    outline: none;
-
-    border-color: $brand-secondary;
-
-    box-shadow: 0 0 0 4px rgba($brand-secondary, 0.15);
+    @include fields.public-control;
 }
 
 .textarea {
@@ -97,20 +71,13 @@
     gap: 10px;
 
     margin-bottom: 24px;
+    min-block-size: 44px;
+    cursor: pointer;
 }
 
-.checkboxInput {
-    width: 18px;
-    height: 18px;
+.checkboxInput { @include fields.public-choice; }
 
-    accent-color: $brand-primary;
-}
-
-.checkboxText {
-    color: $brand-text;
-
-    font-size: $type-body-sm;
-}
+.checkboxText { @include fields.public-label; }
 
 .errorMessage {
     margin: 0 0 16px;
@@ -121,36 +88,8 @@
 }
 
 .submitButton {
+    @include controls.button(primary);
     width: 100%;
-    font-family: inherit;
-    padding: 16px;
-
-    border: none;
-    border-radius: $radius-pill;
-
-    background: linear-gradient(135deg,
-            $brand-primary,
-            $footer-bg);
-
-    color: $color-white;
-
-    font-size: $type-button;
-    font-weight: 900;
-
-    cursor: pointer;
-
-    transition:
-        transform 0.2s ease,
-        opacity 0.2s ease;
-}
-
-.submitButton:hover:not(:disabled) {
-    transform: translateY(-2px);
-}
-
-.submitButton:disabled {
-    opacity: 0.7;
-    cursor: not-allowed;
 }
 
 .required {
@@ -165,7 +104,7 @@
 .errorText {
     display: block;
 
-min-height: 16px;
+    min-height: 16px;
     margin-top: 3px;
 
     color: $ui-error;

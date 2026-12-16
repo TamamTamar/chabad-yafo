@@ -1,3 +1,5 @@
+import { validCalendarDate } from '../services/daycareInfantTerms';
+import type { InfantJoinMode } from '../types/daycareInfantTerms';
 import {
     onboardingOverallStatuses,
     onboardingResponsibleParties,
@@ -29,6 +31,8 @@ export interface LegacyOnboardingImportDto {
 }
 
 export interface CreateOnboardingFromInquiryDto {
+    joinMode?: InfantJoinMode;
+    entryDate?: string;
     schoolYear: string;
     internalNote?: string;
     existingFamilyId?: string;
@@ -456,6 +460,8 @@ export const parseCreateOnboardingFromInquiry = (
 
     const allowedFields = new Set([
         "schoolYear",
+        "joinMode",
+        "entryDate",
         "internalNote",
         "existingFamilyId",
     ]);
@@ -480,6 +486,8 @@ export const parseCreateOnboardingFromInquiry = (
         };
     }
 
+    if (value.joinMode !== undefined && (typeof value.joinMode !== 'string' || !['beforeOpening','activeGroup'].includes(value.joinMode))) return { success:false, message:'סוג הצטרפות אינו תקין' };
+    if (value.entryDate !== undefined && !validCalendarDate(value.entryDate)) return { success:false, message:'תאריך כניסה אינו תקין' };
     const optionalTextFields = ["internalNote"] as const;
 
     for (const field of optionalTextFields) {
@@ -509,6 +517,8 @@ export const parseCreateOnboardingFromInquiry = (
     return {
         success: true,
         data: {
+            joinMode: value.joinMode as InfantJoinMode | undefined,
+            entryDate: value.entryDate as string | undefined,
             schoolYear: (value.schoolYear as string).trim(),
             internalNote:
                 typeof value.internalNote === "string"

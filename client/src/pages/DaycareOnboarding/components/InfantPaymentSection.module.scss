@@ -1,0 +1,5 @@
+@use '../../../styles/public-controls' as controls;
+@use '../../../styles/variables' as *;
+.payment { min-width: 0; margin-top: 16px; color: $brand-text; overflow-wrap: anywhere; }
+.payButton { @include controls.button(primary); max-width: 100%; }
+.frame { display: block; width: 100%; min-width: 0; height: 420px; border: 0; }

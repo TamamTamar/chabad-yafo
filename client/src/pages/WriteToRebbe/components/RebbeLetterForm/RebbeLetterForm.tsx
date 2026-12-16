@@ -61,7 +61,7 @@ const RebbeLetterForm = ({ onSuccess, config }: RebbeLetterFormProps) => {
     };
 
     return (
-        <form className={styles.form} onSubmit={handleSubmit(onSubmit)} noValidate>
+        <form className={styles.form} onSubmit={handleSubmit(onSubmit)} noValidate aria-busy={isSubmitting}>
             <div className={styles.header}>
                 <h2 className={styles.title}>מה תרצו להביא לתפילה?</h2>
 
@@ -79,6 +79,8 @@ const RebbeLetterForm = ({ onSuccess, config }: RebbeLetterFormProps) => {
 
                     <input
                         id="fullName"
+                        aria-invalid={Boolean(errors.fullName)}
+                        aria-describedby={errors.fullName ? "rebbe-fullName-error" : undefined}
                         className={styles.input}
                         type="text"
                         placeholder="ישראל ישראלי"
@@ -91,7 +93,7 @@ const RebbeLetterForm = ({ onSuccess, config }: RebbeLetterFormProps) => {
                         })}
                     />
 
-                    <span className={styles.errorText}>
+                    <span id="rebbe-fullName-error" className={styles.errorText}>
                         {errors.fullName?.message || ""}
                     </span>
                 </div>
@@ -104,6 +106,8 @@ const RebbeLetterForm = ({ onSuccess, config }: RebbeLetterFormProps) => {
 
                     <input
                         id="motherName"
+                        aria-invalid={Boolean(errors.motherName)}
+                        aria-describedby={errors.motherName ? "rebbe-motherName-error" : undefined}
                         className={styles.input}
                         type="text"
                         placeholder="לברכה ותפילה"
@@ -116,7 +120,7 @@ const RebbeLetterForm = ({ onSuccess, config }: RebbeLetterFormProps) => {
                         })}
                     />
 
-                    <span className={styles.errorText}>
+                    <span id="rebbe-motherName-error" className={styles.errorText}>
                         {errors.motherName?.message || ""}
                     </span>
                 </div>
@@ -130,6 +134,8 @@ const RebbeLetterForm = ({ onSuccess, config }: RebbeLetterFormProps) => {
 
                     <input
                         id="phone"
+                        aria-invalid={Boolean(errors.phone)}
+                        aria-describedby={errors.phone ? "rebbe-phone-error" : undefined}
                         className={styles.input}
                         type="tel"
                         dir="ltr"
@@ -143,7 +149,7 @@ const RebbeLetterForm = ({ onSuccess, config }: RebbeLetterFormProps) => {
                         })}
                     />
 
-                    <span className={styles.errorText}>
+                    <span id="rebbe-phone-error" className={styles.errorText}>
                         {errors.phone?.message || ""}
                     </span>
                 </div>
@@ -155,6 +161,8 @@ const RebbeLetterForm = ({ onSuccess, config }: RebbeLetterFormProps) => {
 
                     <input
                         id="email"
+                        aria-invalid={Boolean(errors.email)}
+                        aria-describedby={errors.email ? "rebbe-email-error" : undefined}
                         className={styles.input}
                         type="email"
                         placeholder="name@example.com"
@@ -166,7 +174,7 @@ const RebbeLetterForm = ({ onSuccess, config }: RebbeLetterFormProps) => {
                         })}
                     />
 
-                    <span className={styles.errorText}>
+                    <span id="rebbe-email-error" className={styles.errorText}>
                         {errors.email?.message || ""}
                     </span>
                 </div>
@@ -179,6 +187,8 @@ const RebbeLetterForm = ({ onSuccess, config }: RebbeLetterFormProps) => {
 
                 <textarea
                     id="letter"
+                    aria-invalid={Boolean(errors.letter)}
+                    aria-describedby={errors.letter ? "rebbe-letter-error" : undefined}
                     className={styles.textarea}
                     placeholder="אפשר לשתף בבקשה, להזכיר אדם יקר או לבקש ברכה לדרך חדשה…"
                     {...register("letter", {
@@ -189,7 +199,7 @@ const RebbeLetterForm = ({ onSuccess, config }: RebbeLetterFormProps) => {
                     })}
                 />
 
-                <span className={styles.errorText}>
+                <span id="rebbe-letter-error" className={styles.errorText}>
                     {errors.letter?.message || ""}
                 </span>
             </div>
@@ -210,6 +220,7 @@ const RebbeLetterForm = ({ onSuccess, config }: RebbeLetterFormProps) => {
                 className={styles.submitButton}
                 type="submit"
                 disabled={isSubmitting}
+                aria-busy={isSubmitting}
             >
                 {isSubmitting ? "שולח..." : "לשליחת הבקשה"}
             </button>

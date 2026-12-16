@@ -1,22 +1,40 @@
 @use "../../../../styles/variables" as *;
-.formSection { min-width: 0; scroll-margin-top: 20px; }
-.formBox { padding: 26px; border: 1px solid #e8e5dc; border-radius: 18px; background: white; }
-.formHeader { margin-bottom: 20px; }
-.formTitle { margin: 0 0 6px; color: $brand-primary; font-size: 26px; line-height: 1.25; font-weight: 700; }
-.formIntro { margin: 0; color: #657078; font-size: 16px; line-height: 1.5; }
-.form { display: grid; gap: 12px; }
-.fieldGroup { display: grid; gap: 6px; min-width: 0; }
-.fieldLabel { display: inline-flex; align-items: center; gap: 7px; color: $brand-primary; font-size: 16px; font-weight: 700; }
-.required { color: #77818a; font-size: 12px; font-weight: 400; }
-.fieldInput { min-width: 0; width: 100%; min-height: 46px; padding: 10px 12px; border: 1px solid #d4d9d6; border-radius: 9px; background: #fff; color: $brand-primary; font: inherit; font-size: 16px; }
-.fieldInput:focus { outline: 2px solid #b8cabc; outline-offset: 1px; border-color: #718678; }
+@use "../../../../styles/form-fields" as fields;
+@use "../../../../styles/public-controls" as controls;
+
+.desktopText, .formIntro { display: none; }
+.mobileText { display: inline; }
+.formSection { min-width: 0; scroll-margin-top: 20px; position: relative; isolation: isolate; padding-bottom: 12px; }
+.waves { display: block; position: absolute; z-index: -1; top: -24px; left: -16px; width: calc(100% + 32px); max-width: none; height: calc(100% + 36px); pointer-events: none; }
+.waves > svg { display: block; width: 100%; height: 100%; }
+.formBox { @include fields.public-tokens; padding: 16px 14px 12px; border: 1px solid #eee8dc; border-radius: 26px; background: $ui-surface-warm; box-shadow: none; }
+.formHeader { margin-bottom: 12px; text-align: center; }
+.formTitle { margin: 0; color: $brand-primary; font-size: 24px; line-height: 1.25; font-weight: 700; }
+.form { display: grid; gap: 8px; align-items: start; }
+.fieldGroup { display: grid; gap: 0; min-width: 0; }
+.fieldLabel { @include fields.public-label; display: inline-flex; align-items: center; gap: 4px; margin-bottom: var(--field-label-gap); }
+.required { color: $brand-gold-dark; font-size: 16px; font-weight: 400; }
+.fieldInput { @include fields.public-control; }
+.fieldInput:focus:not(:focus-visible) { outline: none; border-color: $public-field-border; }
+.fieldInput:focus-visible { border-color: $brand-primary; }
 .fieldInput[aria-invalid="true"] { border-color: $ui-error; }
 .errorText, .formError { color: $ui-error; font-size: 13px; line-height: 1.3; }
 .errorText:empty { display: none; }
+.errorText:not(:empty) { margin-top: 4px; }
 .formError { margin: 0; }
-.submitButton { min-height: 48px; margin-top: 6px; padding: 12px 18px; border: 0; border-radius: 10px; background: $brand-primary; color: white; font: inherit; font-size: 17px; font-weight: 700; cursor: pointer; }
-.submitButton:hover { background: $brand-primary-deep; }
-.submitButton:focus-visible { outline: 3px solid $brand-gold-rich; outline-offset: 3px; }
-.submitButton:disabled { opacity: .65; cursor: not-allowed; }
-.reassurance { margin: 0; color: #68737a; font-size: 13px; line-height: 1.6; text-align: center; }
-@media (max-width: 768px) { .formBox { padding: 20px 18px; border-radius: 15px; } .formTitle { font-size: 24px; } }
+.requiredNote { display: block; margin: 0; color: $brand-gold-dark; font-size: 13px; line-height: 1.3; }
+.submitButton { @include controls.button(primary); width: 100%; gap: 8px; margin-top: 0; }
+.submitButton svg { flex-shrink: 0; }
+.whatsapp { @include controls.focus; display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; color: $ui-success-dark; font-size: 16px; font-weight: 700; text-decoration: none; }
+.reassurance { margin: 0; color: $brand-text; font-size: 13px; line-height: 1.35; text-align: center; }
+@media (min-width: 375px) {
+    .form { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 10px; }
+    .requiredNote, .formError, .submitButton, .whatsapp, .reassurance { grid-column: 1 / -1; }
+}
+@media (min-width: 768px) {
+    .formSection { width: 100%; max-width: 480px; justify-self: center; padding-bottom: 0; }
+    .waves { display: none; }
+    .formBox { padding: 20px 20px 16px; }
+    .formTitle { font-size: 26px; }
+    .formHeader { margin-bottom: 14px; }
+}

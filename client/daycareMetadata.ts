@@ -3,7 +3,7 @@ import { resolve } from "node:path";
 import type { Plugin } from "vite";
 
 const title = "נפתחת קבוצת תינוקות במעון חב״ד יפו";
-const description = "הרשמה ראשונית לגילאי 3 חודשים עד שנה. פתיחה צפויה במהלך ינואר 2027, יוסי בן יוסי 1, צפון יפו. ללא תשלום או התחייבות.";
+const description = "הרשמה ראשונית לקבוצת התינוקות במעון חב״ד יפו. פרטי הפעילות והשארת פרטים להיכרות, ללא תשלום או התחייבות.";
 const pageUrl = "https://chabadyafo.org/daycare-registration";
 const imageUrl = "https://chabadyafo.org/daycare/daycare-registration-logo.png";
 const escape = (value: string) => value.replaceAll("&", "&amp;").replaceAll('"', "&quot;");

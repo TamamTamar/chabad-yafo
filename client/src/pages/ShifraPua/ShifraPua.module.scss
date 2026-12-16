@@ -1,4 +1,6 @@
 @use '../../styles/variables' as *;
+@use '../../styles/public-controls' as controls;
+@use '../../styles/form-fields' as fields;
 .page { padding: 40px 0 48px; }
 .hero { max-width: 1160px; margin: 0 auto; display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: center; text-align: right; padding: 24px 0; h1 { color: $brand-primary; font-size: $type-hero-title; line-height: 1.25; margin: 14px 0 22px; } p { font-size: $type-hero-subtitle; line-height: $line-body; } }
 .heroCopy { min-width: 0; }
@@ -12,12 +14,38 @@
 .formTitleDetail { display: block; }
 .formIntro { margin: 0; font-size: 1rem; color: $brand-blue-ink-soft; line-height: 1.75; }
 .privacy { margin: 14px 0 0; text-align: center; font-size: .9375rem; color: $brand-blue-ink-soft; line-height: 1.7; }
-.fields { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; border: 0; padding: 0; margin: 24px 0 0; min-width: 0; label { display: flex; flex-direction: column; gap: 8px; font-weight: 700; line-height: 1.5; min-width: 0; } input, textarea, select { width: 100%; min-width: 0; border: 1px solid $ui-border-strong; border-radius: $radius-sm; padding: 12px; font: inherit; font-size: 16px; color: $brand-text; background: $color-white; min-height: 48px; } textarea { resize: vertical; } input[aria-invalid='true'] { border-color: $ui-error; } .consent { flex-direction: row; align-items: flex-start; font-weight: 500; line-height: 1.6; input { width: 22px; min-height: 22px; flex-shrink: 0; } } }
+.fields {
+    @include fields.public-tokens;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    border: 0;
+    padding: 0;
+    margin: 24px 0 0;
+    min-width: 0;
+
+    label {
+        @include fields.public-label;
+        display: flex;
+        flex-direction: column;
+        gap: var(--field-label-gap);
+    }
+    input:not([type='checkbox'], [type='radio']), textarea, select {
+        @include fields.public-control;
+    }
+    textarea { resize: vertical; }
+    .consent {
+        flex-direction: row;
+        align-items: flex-start;
+        min-block-size: 44px;
+        line-height: 1.6;
+        cursor: pointer;
+        input { @include fields.public-choice; }
+    }
+}
 .full { grid-column: 1 / -1; }
-.primary, .secondary { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 12px 24px; border-radius: $radius-pill; font-size: $type-button; font-weight: 800; text-align: center; border: 0; background: $brand-primary; color: $color-white; }
-.secondary { background: $brand-secondary; color: $brand-blue-ink-dark; }
-.page :focus-visible { outline: 3px solid $brand-gold-dark; outline-offset: 3px; }
-.page :disabled { opacity: .65; cursor: wait; }
+.primary { @include controls.button(primary); }
+.secondary { @include controls.button(secondary); }
 .hint { color: $ui-text-muted; font-size: $type-body-sm !important; font-weight: 400; line-height: 1.7; }
 .error { color: $ui-error; font-size: $type-body-sm; }
 .success { background: $ui-success-soft; color: $ui-success-dark; padding: 24px; line-height: 1.9; border-radius: $radius; font-size: $type-body-lg; }

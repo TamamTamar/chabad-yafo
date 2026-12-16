@@ -1,3 +1,4 @@
+import CaseTermsGate from '../DaycareOnboarding/components/CaseTermsGate';
 import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import {
@@ -120,4 +121,4 @@ const DaycareParentInfo = () => {
     );
 };
 
-export default DaycareParentInfo;
+export default function DaycareParentInfoWithCaseTerms() { return <CaseTermsGate><DaycareParentInfo /></CaseTermsGate>; }

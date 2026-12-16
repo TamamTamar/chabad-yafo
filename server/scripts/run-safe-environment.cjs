@@ -44,7 +44,7 @@ process.once('SIGINT',()=>stop().then(()=>process.exit(130)));process.once('SIGT
    if (seedCode !== 0) throw Error('HANUKKAH_SEED_FAILED');
   }
   const log=await fs.open(path.join(root,'server.log'),'w');
-  const backend=spawn(process.execPath,['--require',path.join(__dirname,'safe-network-preload.cjs'),path.join(serverRoot,'dist/index.js')],{cwd:root,env,stdio:['ignore',log.fd,log.fd]});children.push(backend);
+  const backend=spawn(process.execPath,[...(mode==='development'?['--watch','--watch-preserve-output']:[]),'--require',path.join(__dirname,'safe-network-preload.cjs'),path.join(serverRoot,'dist/index.js')],{cwd:root,env,stdio:['ignore',log.fd,log.fd]});children.push(backend);
   let health=false;for(let i=0;i<100;i++){if(backend.exitCode!==null)throw Error('SAFE_BACKEND_START_FAILED');try{const r=await fetch(`http://127.0.0.1:${apiPort}/`);if(r.ok){health=true;break;}}catch{}await sleep(100);}if(!health)throw Error('SAFE_BACKEND_UNAVAILABLE');
   if(mode==='test'){
   const web=spawn(process.execPath,[path.join(serverRoot,'../client/node_modules/vite/bin/vite.js'),'--host','127.0.0.1','--port',String(webPort),'--strictPort'],{cwd:path.join(serverRoot,'../client'),env:{...env,SAFE_API_TARGET:`http://127.0.0.1:${apiPort}`,VITE_API_URL:'/api'},stdio:['ignore',log.fd,log.fd]});children.push(web);

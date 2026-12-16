@@ -1,11 +1,17 @@
 @use "../../../../styles/variables" as *;
-.row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-.fieldGroup { display: grid; gap: 6px; min-width: 0; align-content: start; }
-.fieldLabel { display: inline-flex; align-items: center; gap: 7px; color: $brand-primary; font-size: 16px; font-weight: 700; }
-.required { color: #77818a; font-size: 12px; font-weight: 400; }
-.fieldInput { min-width: 0; width: 100%; min-height: 46px; padding: 10px 12px; border: 1px solid #d4d9d6; border-radius: 9px; background: #fff; color: $brand-primary; font: inherit; font-size: 16px; }
-.fieldInput:focus { outline: 2px solid #b8cabc; outline-offset: 1px; border-color: #718678; }
+@use "../../../../styles/form-fields" as fields;
+
+.desktopText { display: none; }
+.mobileText { display: inline; }
+.row { display: grid; grid-template-columns: 1fr; gap: 8px; }
+.fieldGroup { display: grid; gap: 0; min-width: 0; align-content: start; }
+.fieldLabel { @include fields.public-label; display: inline-flex; align-items: center; gap: 4px; margin-bottom: var(--field-label-gap); }
+.required { color: $brand-gold-dark; font-size: 16px; font-weight: 400; }
+.fieldInput { @include fields.public-control; }
+.fieldInput:focus:not(:focus-visible) { outline: none; border-color: $public-field-border; }
+.fieldInput:focus-visible { border-color: $brand-primary; }
 .fieldInput[aria-invalid="true"] { border-color: $ui-error; }
 .errorText { color: $ui-error; font-size: 13px; line-height: 1.3; }
 .errorText:empty { display: none; }
-@media (max-width: 768px) { .row { grid-template-columns: 1fr; } }
+.errorText:not(:empty) { margin-top: 4px; }
+@media (min-width: 375px) { .row { display: contents; } }

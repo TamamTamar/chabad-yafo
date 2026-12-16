@@ -1,3 +1,7 @@
+import { buildInfantAgreementDraft } from './daycareInfantAgreement';
+import { getRegistrationSettings } from './daycareRegistrationSettingsService';
+import { captureInfantTerms } from './daycareInfantTerms';
+import type { InfantJoinMode } from '../types/daycareInfantTerms';
 import { DAYCARE_ONBOARDING_AUDIT_ACTIONS } from "../config/daycareOnboardingAuditActions";
 import { DaycareOnboarding } from "../models/DaycareOnboarding";
 import { DaycareChild } from "../models/DaycareChild";
@@ -14,6 +18,9 @@ import type { Types } from "mongoose";
 
 export interface CreateDaycareOnboardingFromInquiryInput {
     schoolYear: string;
+    openingCycle?: string;
+    joinMode?: InfantJoinMode;
+    entryDate?: string;
     origin: IDaycareOnboardingOrigin;
     temporaryParentName: string;
     temporaryParentPhone: string;
@@ -83,6 +90,17 @@ export const createDaycareOnboardingFromInquiry = async (
         now
     );
 
+    // Resolve only for a genuinely new case. Never attach current terms to an existing case.
+    if (input.openingCycle) {
+        const configured = await getRegistrationSettings();
+        if (!configured.initialized) throw new DaycareOnboardingServiceError('יש לאתחל הגדרות מסלול לפני יצירת תיק.',409,'INFANT_SETTINGS_UNAVAILABLE');
+        if (configured.settings.openingCycleId === input.openingCycle) {
+            if (configured.settings.schoolYear !== input.schoolYear) throw new DaycareOnboardingServiceError('שנת הלימודים אינה תואמת למסלול.',409,'INFANT_SETTINGS_UNAVAILABLE');
+            bundle.onboarding.infantTerms = captureInfantTerms(configured.settings, input, now);
+            bundle.onboarding.infantTerms.agreementDraft = buildInfantAgreementDraft(bundle.onboarding.infantTerms);
+            bundle.onboarding.monthlyTuitionAmount = bundle.onboarding.infantTerms.monthlyPrice;
+        } else if (input.joinMode) throw new DaycareOnboardingServiceError('סוג ההצטרפות אינו תואם למחזור הפנייה.',409,'INFANT_SETTINGS_UNAVAILABLE');
+    }
     let onboarding;
 
     try {
@@ -120,6 +138,7 @@ export const createDaycareOnboardingFromInquiry = async (
             ...automaticBase,
             action: DAYCARE_ONBOARDING_AUDIT_ACTIONS.onboardingCreated,
             newValue: {
+                infantTerms: onboarding.infantTerms,
                 schoolYear: input.schoolYear,
                 inquiryStatus: "רוצה להירשם",
                 originType: input.origin.type,

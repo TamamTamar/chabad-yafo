@@ -216,6 +216,7 @@ export const createDaycareOnboardingFromRegistration = async (
 
         const result = await createDaycareOnboardingFromInquiry({
             ...creation,
+            openingCycle: registration.openingCycle,
             temporaryParentName: registration.parentName,
             temporaryParentPhone: registration.phone,
             temporaryChildAge: registration.birthDate ? daycareAgeLabel(registration.birthDate) : registration.childAge,

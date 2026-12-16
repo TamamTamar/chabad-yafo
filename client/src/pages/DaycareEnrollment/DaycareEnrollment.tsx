@@ -1,3 +1,4 @@
+import CaseTermsGate from '../DaycareOnboarding/components/CaseTermsGate';
 import { useMemo, useState } from "react";
 import { isAxiosError } from "axios";
 import { useFieldArray, useForm, type SubmitHandler } from "react-hook-form";
@@ -674,4 +675,4 @@ const DaycareEnrollment = () => {
     );
 };
 
-export default DaycareEnrollment;
+export default function DaycareEnrollmentWithCaseTerms() { return <CaseTermsGate><DaycareEnrollment /></CaseTermsGate>; }

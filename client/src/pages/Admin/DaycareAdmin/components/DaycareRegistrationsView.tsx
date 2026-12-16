@@ -1,4 +1,4 @@
-import { AdminButton } from "../../../../components/AdminUI";
+import { AdminButton, AdminInput, AdminSelect } from "../../../../components/AdminUI";
 import RegistrationDetailsEditor from "./RegistrationDetailsEditor";
 import { DAYCARE_OPENING } from "../../../../config/daycareOpening";
 import { useEffect, useRef, useState } from "react";
@@ -25,7 +25,7 @@ const DaycareRegistrationsView = ({ model, openingSummary }: DaycareRegistration
     const {
         cycleFilter, setCycleFilter, handleDetailsSave,
         rows, filteredRows, activeCasesCount, loading, error, mutationNotice, updatingKey,
-        expandedTreatmentKeys, expandedDetailKeys, workflowDrafts, draft,
+        expandedTreatmentKeys, expandedDetailKeys, workflowDrafts, draft, caseSettings,
         createError, searchQuery, statusFilter, families, familiesLoading, familiesError, loadFamilies, register, handleSubmit,
         createFormErrors, creating, setDraft, setSearchQuery, setStatusFilter,
         setExpandedTreatmentKeys, setExpandedDetailKeys, handleStatusChange,
@@ -570,6 +570,11 @@ const DaycareRegistrationsView = ({ model, openingSummary }: DaycareRegistration
                                 />
                                 {createFormErrors.schoolYear ? <span id="school-year-error" role="alert" className={styles.formErrorMessage}>{createFormErrors.schoolYear.message}</span> : null}
                             </label>
+                            {draft.openingCycle && (!caseSettings || caseSettings.openingCycleId === draft.openingCycle) ? <>
+                                <label className={styles.compactField}><span>תאריך כניסה מתוכנן · אופציונלי</span><AdminInput type="date" {...register('entryDate')} /></label>
+                                <label className={styles.compactField}><span>סוג הצטרפות לקבוצת התינוקות</span><AdminSelect {...register('joinMode', { required: 'יש לבחור סוג הצטרפות' })}><option value="">בחירת סוג הצטרפות</option><option value="beforeOpening">לקראת פתיחת הקבוצה · מקדמה</option><option value="activeGroup">לקבוצה פעילה · ללא מקדמה</option></AdminSelect>{createFormErrors.joinMode && <span role="alert">{createFormErrors.joinMode.message}</span>}</label>
+                                <p className={styles.modalHint}>הבחירה והתנאים נשמרים בתיק. {caseSettings?.exactOpeningDate ? `פתיחת הקבוצה: ${caseSettings.exactOpeningDate}. ברירת המחדל מוצעת לפי הכניסה ואפשר לשנותה.` : 'תאריך הפתיחה המדויק טרם נקבע; יש לבחור את סוג ההצטרפות.'} ללא תאריך כניסה אין חישוב חיובים.</p>
+                            </> : null}
                             <label className={styles.compactField}>
                                 <span>הערה פנימית - אופציונלית</span>
                                 <textarea

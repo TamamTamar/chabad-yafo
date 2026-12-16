@@ -1,3 +1,4 @@
+import { DaycareInfantPayment } from '../models/DaycareInfantPayment';
 import { requireMaintenanceAuthorization } from "../config/maintenanceAuthorization";
 import { DaycareOnboarding } from "../models/DaycareOnboarding";
 import { DaycarePayment } from "../models/DaycarePayment";
@@ -26,4 +27,10 @@ export const ensureDaycarePaymentStorage = async () => {
             },
         ]
     );
+};
+
+// Separate explicit operation; never invokes the historical tuition backfill.
+export const ensureDaycareInfantPaymentStorage = async () => {
+    requireMaintenanceAuthorization();
+    await DaycareInfantPayment.createIndexes();
 };

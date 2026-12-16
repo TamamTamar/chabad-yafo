@@ -199,10 +199,11 @@ export const getAgreementByOnboardingForAdmin = async (onboardingId: string) => 
     if (!Types.ObjectId.isValid(onboardingId)) {
         throw new DaycareOnboardingServiceError("Onboarding not found", 404, "ONBOARDING_NOT_FOUND");
     }
-    const onboarding = await DaycareOnboarding.findById(onboardingId).select("schoolYear");
+    const onboarding = await DaycareOnboarding.findById(onboardingId).select("schoolYear infantTerms");
     if (!onboarding) {
         throw new DaycareOnboardingServiceError("Onboarding not found", 404, "ONBOARDING_NOT_FOUND");
     }
+    if (onboarding.infantTerms) return { agreement:null, publishedVersion:null, infantAgreementDraft:onboarding.infantTerms.agreementDraft };
     const [agreement, publishedVersion] = await Promise.all([
         DaycareAgreement.findOne({ onboardingId }).sort({ revision: -1 }),
         DaycareAgreementVersion.findOne({
@@ -219,6 +220,7 @@ export const getAgreementByOnboardingForAdmin = async (onboardingId: string) => 
 
 export const getPublicAgreement = async (token: string, now = new Date()) => {
     const onboarding = await getPublicOnboardingDocumentByToken(token, now);
+    if (onboarding.infantTerms) return {available:false,reason:'infantAgreementAwaitingApproval',signingAvailable:false};
     const profileStep = onboarding.steps.find(step => step.key === "childAndGuardianDetails");
     const agreementStep = onboarding.steps.find(step => step.key === "agreementSigned");
     if (!profileStep || !["pendingReview", "completed", "notRequired"].includes(profileStep.status) || !agreementStep?.isVisibleToParent) {
@@ -238,6 +240,7 @@ export const getPublicAgreement = async (token: string, now = new Date()) => {
 
 const getSignableContext = async (token: string, now: Date) => {
     const onboarding = await getPublicOnboardingDocumentByToken(token, now);
+    if (onboarding.infantTerms) throw new DaycareOnboardingServiceError('טיוטת הסכם התינוקות טרם אושרה לחתימה.',409,'INFANT_AGREEMENT_NOT_APPROVED');
     const profileStep = onboarding.steps.find(step => step.key === "childAndGuardianDetails");
     const stepIndex = onboarding.steps.findIndex(step => step.key === "agreementSigned");
     if (!profileStep || !["pendingReview", "completed", "notRequired"].includes(profileStep.status) || stepIndex < 0) throw new DaycareOnboardingServiceError("Agreement is not available", 409, "AGREEMENT_NOT_AVAILABLE");

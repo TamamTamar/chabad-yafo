@@ -1,3 +1,7 @@
+import { getInfantCollection } from '../services/daycareInfantCollection';
+import { validCalendarDate, buildInfantBillingPlan } from '../services/daycareInfantTerms';
+import { DaycareInfantPayment } from '../models/DaycareInfantPayment';
+import daycareInfantPaymentRoutes from './daycareInfantPaymentRoutes';
 import { randomUUID } from "crypto";
 import express, { Router } from "express";
 import { Types } from "mongoose";
@@ -23,6 +27,7 @@ import { DaycareOnboardingServiceError } from "../services/daycareOnboarding/cor
 import { getPublicOnboardingDocumentByToken } from "../services/daycareOnboarding/publicFlow";
 
 const publicRouter = Router();
+publicRouter.use(daycareInfantPaymentRoutes);
 const adminRouter = Router();
 const DEFAULT_TUITION = 5500;
 
@@ -53,6 +58,7 @@ publicRouter.post(
                 req.params.token,
                 new Date()
             );
+            if (onboarding.infantTerms) return res.status(409).json({success:false,code:'INFANT_REQUIRES_SCHEDULED_COLLECTION',message:'מסלול התינוקות משתמש בלוח החיובים השמור בתיק ולא בהוראת קבע של 12 חודשים.'});
             if ((onboarding.standingOrderStatus ?? "pending") === "active") {
                 return res.status(409).json({
                     success: false,
@@ -224,6 +230,7 @@ publicRouter.post(
             const onboardingUpdate = await DaycareOnboarding.updateOne(
                 {
                     _id: payment.onboardingId,
+                    infantTerms: { $exists: false },
                     standingOrderStatus: { $ne: "active" },
                     monthlyTuitionAmount: payment.requestedAmount,
                 },
@@ -275,6 +282,26 @@ publicRouter.post(
 
 adminRouter.use(requireAdmin, requireSecureAdminMutation);
 
+adminRouter.get('/onboarding/:id/infant-collection', async (req,res) => {
+    if (!Types.ObjectId.isValid(req.params.id)) return res.status(400).json({success:false});
+    const onboarding=await DaycareOnboarding.findById(req.params.id);
+    if(!onboarding?.infantTerms)return res.status(404).json({success:false});
+    try { const {records,...state}=await getInfantCollection(onboarding);return res.json({success:true,data:{...state,records:records.map(r=>({purpose:r.purpose,status:r.status,amount:r.amount,installments:r.installments,confirmedAt:r.confirmedAt}))}}); }
+    catch{return res.status(503).json({success:false,message:'לא ניתן לטעון את מצב הגבייה.'});}
+});
+
+adminRouter.post('/onboarding/:id/infant-entry-date', async (req,res) => {
+    if (!Types.ObjectId.isValid(req.params.id) || !validCalendarDate(req.body?.entryDate)) return res.status(400).json({success:false,message:'תאריך כניסה או מזהה תיק אינם תקינים.'});
+    const onboarding=await DaycareOnboarding.findById(req.params.id);
+    if (!onboarding?.infantTerms) return res.status(404).json({success:false,message:'תיק תינוקות לא נמצא.'});
+    if (onboarding.infantTerms.entryDate || onboarding.infantEntryDate || await DaycareInfantPayment.exists({onboardingId:onboarding._id})) return res.status(409).json({success:false,message:'תאריך הכניסה כבר נקבע או שהוכנה פעולת גבייה; נדרשת בדיקה לפני שינוי.'});
+    try { buildInfantBillingPlan({...onboarding.infantTerms,entryDate:req.body.entryDate}); }
+    catch(e){return res.status(409).json({success:false,code:(e as {code?:string}).code,message:(e as Error).message});}
+    const result=await DaycareOnboarding.collection.updateOne({_id:onboarding._id,infantEntryDate:{$exists:false},'infantTerms.entryDate':null},{$set:{infantEntryDate:req.body.entryDate}});
+    if(result.modifiedCount!==1)return res.status(409).json({success:false,message:'התיק השתנה בחלון אחר. יש לרענן.'});
+    return res.json({success:true});
+});
+
 adminRouter.patch("/onboarding/:id/settings", async (req, res) => {
     if (!Types.ObjectId.isValid(req.params.id)) {
         return res.status(404).json({ success: false, message: "Onboarding not found" });
@@ -289,6 +316,7 @@ adminRouter.patch("/onboarding/:id/settings", async (req, res) => {
     }
     const onboarding = await DaycareOnboarding.findById(req.params.id);
     if (!onboarding) return res.status(404).json({ success: false, message: "Onboarding not found" });
+    if (onboarding.infantTerms) return res.status(409).json({success:false,code:"INFANT_TERMS_LOCKED",message:"המחיר והתנאים של תיק התינוקות נקבעו בעת יצירתו ואינם ניתנים לשינוי כאן."});
     if (
         (onboarding.standingOrderStatus ?? "pending") === "active" &&
         monthlyTuitionAmount !== onboarding.monthlyTuitionAmount

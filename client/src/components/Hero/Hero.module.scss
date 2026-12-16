@@ -1,4 +1,5 @@
 @use "../../styles/variables" as *;
+@use "../../styles/public-controls" as controls;
 
 .hero {
     position: relative;
@@ -122,42 +123,11 @@
 
 .primary,
 .secondary {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
     min-width: $hero-cta-min-width;
-    padding: 13px 18px;
-    border-radius: $radius-sm;
-    font-weight: 900;
-    line-height: 1;
-    text-decoration: none;
-    transition:
-        transform 0.22s ease,
-        box-shadow 0.22s ease,
-        filter 0.22s ease;
 }
 
-.primary:hover,
-.secondary:hover {
-    transform: translateY(-3px);
-    box-shadow: 0 14px 30px rgba($color-black, 0.22);
-    filter: brightness(1.04);
-}
-
-.primary:active,
-.secondary:active {
-    transform: translateY(-1px);
-}
-
-.primary {
-    background: $ui-btn-primary-bg;
-    color: $ui-btn-primary-text;
-}
-
-.secondary {
-    background: $ui-btn-secondary-bg;
-    color: $ui-btn-secondary-text;
-}
+.primary { @include controls.button(primary, $on-dark: true); }
+.secondary { @include controls.button(secondary, $on-dark: true); }
 
 .controls {
     position: absolute;
@@ -221,9 +191,7 @@
 }
 
 .arrow:focus-visible,
-.dot:focus-visible,
-.primary:focus-visible,
-.secondary:focus-visible {
+.dot:focus-visible {
     outline: 3px solid $color-white;
     outline-offset: 3px;
 }
@@ -321,8 +289,6 @@
         animation: none;
     }
 
-    .primary,
-    .secondary,
     .arrow,
     .dot {
         transition: none;

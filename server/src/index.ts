@@ -1,3 +1,4 @@
+import { daycarePublicSettingsRoutes } from "./routes/daycareRegistrationSettingsRoutes";
 import {hanukkahFinanceRoutes, hanukkahFinanceAdminRoutes} from "./routes/hanukkahFinanceRoutes";
 import { campaignDonationAdminRoutes } from './routes/admin/campaignDonationAdminRoutes';
 import { campaignDonationRoutes } from "./routes/campaignDonationRoutes";
@@ -117,6 +118,7 @@ app.use("/api/auth", adminAuthRoutes);
 app.use("/api/payment", paymentRoutes);
 app.use("/api/rebbe-letters", rebbeLetterRoutes);
 app.use("/api/daycare-registrations", daycareRegistrationRoutes);
+app.use("/api/daycare", daycarePublicSettingsRoutes);
 app.use("/api/daycare-enrollments", daycareEnrollmentRoutes);
 app.use("/api/assistant", chatAssistantRoutes);
 

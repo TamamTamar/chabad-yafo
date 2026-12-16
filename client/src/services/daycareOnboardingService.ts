@@ -219,3 +219,16 @@ export const deleteAdminDaycareOnboarding = async (onboardingId: string) => {
 
     return response.data.data;
 };
+
+export const setInfantEntryDate = async (id:string,entryDate:string) => {
+    await http.post(`/admin/daycare/payments/onboarding/${encodePathSegment(id)}/infant-entry-date`,{entryDate});
+    return getAdminDaycareOnboarding(id);
+};
+export type InfantCollectionState = {
+    ready:boolean; confirmed:Array<'deposit'|'firstMonth'|'recurring'>; next?:'deposit'|'firstMonth'|'recurring';
+    instructions:{requiresEntryDate:boolean;deposit:{amount:number}|null;firstMonth:{amount:number}|null;recurring:{amount:number;installments:number;firstMonth:string;lastMonth:string}|null};
+};
+export const getInfantCollectionState = async (token:string) => (await http.get<ApiResponse<InfantCollectionState>>(`/daycare-payments/onboarding/${encodePathSegment(token)}/infant-collection`)).data.data;
+export const createInfantPaymentIntent = async (token:string) => (await http.post<ApiResponse<DaycarePaymentIntent & {purpose:string;installments:number;paymentType:'Ragil'|'HK';startFrom?:string;day?:number}>>(`/daycare-payments/onboarding/${encodePathSegment(token)}/infant-intents`,{})).data.data;
+
+export const getAdminInfantCollectionState = async (id:string) => (await http.get<ApiResponse<InfantCollectionState>>(`/admin/daycare/payments/onboarding/${encodePathSegment(id)}/infant-collection`)).data.data;

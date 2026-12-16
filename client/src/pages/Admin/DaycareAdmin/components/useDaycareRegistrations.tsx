@@ -1,3 +1,5 @@
+import { getRegistrationSettings } from '../../../../services/daycareRegistrationSettingsService';
+import type { RegistrationSettings } from '../../../../types/daycareRegistrationSettings';
 import { DAYCARE_OPENING } from "../../../../config/daycareOpening";
 import { daycareAgeLabel } from "../../../../utils/daycareRegistration";
 import type { DaycareRegistrationFormValues } from "../../../../types/daycareRegistration";
@@ -5,7 +7,7 @@ import { AdminButton } from "../../../../components/AdminUI";
 import axios from "axios";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { useForm, type SubmitHandler } from "react-hook-form";
+import { useForm, useWatch, type SubmitHandler } from "react-hook-form";
 import { daycareRegistrationStatuses } from "../daycareAdminConfig";
 import {
     getDaycareRegistrations,
@@ -61,6 +63,7 @@ type UnifiedRegistration = {
 };
 
 type OnboardingDraft = CreateOnboardingFromInquiryPayload & {
+    openingCycle?: string;
     sourceId: string;
     sourceLabel: string;
     parentName: string;
@@ -208,6 +211,7 @@ const toUnifiedRegistrations = (
 };
 
 const createDraft = (registration: UnifiedRegistration): OnboardingDraft => ({
+    openingCycle: registration.openingCycle,
     sourceId: registration.sourceId,
     sourceLabel: registration.sourceLabel,
     parentName: registration.parentName,
@@ -241,13 +245,26 @@ export const useDaycareRegistrations = ({ onChanged }: DaycareRegistrationsProps
     const {
         register,
         handleSubmit,
-        reset,
+        reset, control, setValue, getFieldState,
         formState: { errors: createFormErrors, isSubmitting: creating },
     } = useForm<CreateOnboardingFromInquiryPayload>({
         defaultValues: { schoolYear: getSuggestedSchoolYear(), internalNote: "", existingFamilyId: "" },
         mode: "onBlur",
     });
 
+    const [caseSettings, setCaseSettings] = useState<RegistrationSettings | null>(null);
+    const entryDate = useWatch({control,name:'entryDate'});
+    useEffect(() => {
+        if (!draft?.openingCycle) return;
+        let alive = true;
+        void getRegistrationSettings().then(result => { if (alive) { setCaseSettings(result.initialized ? result.settings : null); if(result.initialized && result.settings.openingCycleId === draft.openingCycle && !getFieldState('schoolYear').isDirty) setValue('schoolYear',result.settings.schoolYear); } }).catch(() => { if (alive) setCaseSettings(null); });
+        return () => { alive = false; };
+    }, [draft?.openingCycle, getFieldState, setValue]);
+    useEffect(() => {
+        if (draft?.openingCycle === caseSettings?.openingCycleId && entryDate && caseSettings?.exactOpeningDate && !getFieldState('joinMode').isDirty) {
+            setValue('joinMode', entryDate <= caseSettings.exactOpeningDate ? 'beforeOpening' : 'activeGroup');
+        }
+    }, [entryDate, caseSettings, draft?.openingCycle, getFieldState, setValue]);
     const [cycleFilter, setCycleFilter] = useState<"current" | "previous">("current");
     const allRows = useMemo(() => toUnifiedRegistrations(data), [data]);
     const rows = useMemo(() => allRows.filter(row => cycleFilter === "current" ? row.openingCycle === DAYCARE_OPENING.id : row.openingCycle !== DAYCARE_OPENING.id), [allRows, cycleFilter]);
@@ -360,6 +377,7 @@ export const useDaycareRegistrations = ({ onChanged }: DaycareRegistrationsProps
 
     const openCreateDialog = (registration: UnifiedRegistration) => {
         setCreateError("");
+        setCaseSettings(null);
         const nextDraft = createDraft(registration);
         reset({ schoolYear: nextDraft.schoolYear, internalNote: nextDraft.internalNote ?? "", existingFamilyId: "" });
         setDraft(nextDraft);
@@ -481,6 +499,8 @@ export const useDaycareRegistrations = ({ onChanged }: DaycareRegistrationsProps
 
         const { sourceId } = draft;
         const payload: CreateOnboardingFromInquiryPayload = {
+            joinMode: draft.openingCycle && caseSettings?.openingCycleId === draft.openingCycle ? form.joinMode : undefined,
+            entryDate: draft.openingCycle && caseSettings?.openingCycleId === draft.openingCycle ? form.entryDate || undefined : undefined,
             schoolYear: form.schoolYear,
             internalNote: form.internalNote?.trim() || undefined,
             existingFamilyId: form.existingFamilyId || undefined,
@@ -500,7 +520,7 @@ export const useDaycareRegistrations = ({ onChanged }: DaycareRegistrationsProps
     return {
         rows, filteredRows, activeCasesCount, cycleFilter, setCycleFilter, handleDetailsSave, loading, error, mutationNotice, updatingKey,
         savingNoteKey, expandedTreatmentKeys, expandedDetailKeys, workflowDrafts,
-        draft, createError, searchQuery, statusFilter, families, familiesLoading, familiesError, register,
+        draft, caseSettings, createError, searchQuery, statusFilter, families, familiesLoading, familiesError, register,
         handleSubmit, createFormErrors, creating, setDraft, setSearchQuery,
         setStatusFilter, setExpandedTreatmentKeys, setExpandedDetailKeys,
         handleStatusChange, openCreateDialog, handleCreate, renderTreatmentPanel,
