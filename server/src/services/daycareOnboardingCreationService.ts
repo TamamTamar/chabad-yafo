@@ -1,3 +1,5 @@
+import { DaycareRegistration } from '../models/DaycareRegistration';
+import { DAYCARE_OPENING } from '../config/daycareOpening';
 import { DAYCARE_ONBOARDING_AUDIT_ACTIONS } from "../config/daycareOnboardingAuditActions";
 import { DaycareOnboarding } from "../models/DaycareOnboarding";
 import { DaycareChild } from "../models/DaycareChild";
@@ -66,6 +68,19 @@ export const createDaycareOnboardingFromInquiry = async (
             created: false as const,
             data: await getAdminOnboarding(existing.id),
         };
+    }
+
+    // Wave 1 accepts inquiries only for this new cohort. Resolve the cycle from
+    // the saved source, never from a client payload. Existing cases above remain accessible.
+    if (input.origin.type === 'daycareRegistration' && input.origin.recordId) {
+        const registration = await DaycareRegistration.findById(input.origin.recordId).select('openingCycle').lean();
+        if (registration?.openingCycle === DAYCARE_OPENING.id) {
+            throw new DaycareOnboardingServiceError(
+                'ניתן לנהל את הפנייה. פתיחת תיק לקבוצת התינוקות תיפתח בשלב הבא.',
+                409,
+                'INFANT_ONBOARDING_NOT_AVAILABLE'
+            );
+        }
     }
 
     const bundle = createDefaultOnboarding(

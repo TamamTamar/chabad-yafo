@@ -148,7 +148,7 @@ const DaycareRegistrationsView = ({ model, openingSummary }: DaycareRegistration
                         </thead>
                         {filteredRows.map((row) => {
                             const summary = row.onboardingSummary;
-                            const canCreate = eligibleStatuses.includes(row.status);
+                            const canCreate = eligibleStatuses.includes(row.status) && row.openingCycle !== DAYCARE_OPENING.id;
                             const nextStatus = nextStatusByStatus[row.status];
                             const workflowDraft =
                                 workflowDrafts[row.key] ??
@@ -283,7 +283,7 @@ const DaycareRegistrationsView = ({ model, openingSummary }: DaycareRegistration
                 <div className={styles.registrationMobileQueue}>
                     {filteredRows.map((row) => {
                         const summary = row.onboardingSummary;
-                        const canCreate = eligibleStatuses.includes(row.status);
+                        const canCreate = eligibleStatuses.includes(row.status) && row.openingCycle !== DAYCARE_OPENING.id;
                         const workflowDraft =
                             workflowDrafts[row.key] ??
                             parseWorkflowDraft(row.callNotes, row.status);

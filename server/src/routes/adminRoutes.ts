@@ -1,3 +1,4 @@
+import { daycareRegistrationSettingsAdminRoutes } from "./daycareRegistrationSettingsRoutes";
 import { Router } from "express";
 import { daycareDocumentRoutes } from "./admin/daycareDocumentRoutes";
 import { daycareFinanceRoutes } from "./admin/daycareFinanceRoutes";
@@ -21,6 +22,7 @@ router.use(daycareTaskRoutes);
 router.use(daycareRegistrationAdminRoutes);
 router.use(daycareDocumentRoutes);
 router.use(daycareFinanceRoutes);
+router.use(daycareRegistrationSettingsAdminRoutes);
 router.use(financeAdminRoutes);
 
 export { router as adminRoutes };

@@ -1,5 +1,6 @@
 @use 'sass:map';
 @use './variables' as brand;
+@use './public-controls' as public;
 
 // Opt-in only: importing this partial emits no CSS. Include system() on a local
 // form/page class, or use the individual mixins on existing CSS Module classes.
@@ -147,4 +148,44 @@ $mobile: 640px;
         cursor: pointer;
         @media (max-width: $mobile) { min-block-size: 44px; }
     }
+}
+
+// Explicit public opt-in. Existing mixins/defaults above retain their output.
+@mixin public-tokens {
+    @include tokens(public);
+    --field-height: #{brand.$public-control-height};
+    --field-padding: #{brand.$public-control-padding};
+    --field-label-gap: #{brand.$public-label-gap};
+    --field-border: #{brand.$public-field-border};
+    --field-radius: #{brand.$public-control-radius};
+    --field-hover: #{brand.$public-field-hover-border};
+}
+
+@mixin public-label {
+    min-inline-size: 0;
+    color: brand.$brand-primary;
+    font-size: brand.$type-body;
+    font-weight: brand.$public-label-weight;
+    line-height: 1.5;
+    text-align: right;
+}
+
+@mixin public-control {
+    @include control;
+    min-block-size: brand.$public-control-height;
+    padding: brand.$public-control-padding;
+    font-size: brand.$public-control-font-size;
+    font-weight: brand.$public-field-weight;
+    &:not(textarea) { block-size: brand.$public-control-height; }
+    &::placeholder { font-weight: brand.$public-field-weight; }
+    @include public.focus;
+}
+
+@mixin public-choice {
+    @include choice;
+    inline-size: 20px;
+    block-size: 20px;
+    min-inline-size: 20px;
+    min-block-size: 20px;
+    @include public.focus;
 }

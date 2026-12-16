@@ -1,3 +1,4 @@
+import { getRegistrationSettings } from "../services/daycareRegistrationSettingsService";
 import { Router } from "express";
 import { DaycareRegistration } from "../models/DaycareRegistration";
 import { sendDaycareRegistrationWhatsApp } from "../services/whatsapp";
@@ -14,6 +15,8 @@ router.post("/", requireSecureAdminMutation, createRequestRateLimit(20), async (
     try { payload = parseInitialRegistration(req.body); }
     catch { return res.status(400).json({ success: false, message: "בדקו את השם, הטלפון ותאריך הלידה ונסו שוב." }); }
     try {
+        const configuration = await getRegistrationSettings();
+        if (configuration.initialized && !configuration.settings.registrationOpen) return res.status(403).json({ success: false, code: "REGISTRATION_CLOSED", message: "ההרשמה לפניות חדשות סגורה כרגע." });
         await DaycareRegistration.create({
             _id: registrationId(payload, DAYCARE_OPENING.id),
             ...payload,

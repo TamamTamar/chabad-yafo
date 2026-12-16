@@ -52,7 +52,6 @@ const Root = () => {
                     <Outlet />
                 </Suspense>
             </div>
-            {isDaycareRegistrationPath && <ChatAssistant inline />}
             {isAdminPath ? null : <Footer />}
             {isAdminPath || isDaycareRegistrationPath ? null : <FloatingSocials />}
             {isAdminPath || isDaycareRegistrationPath ? null : <ChatAssistant />}

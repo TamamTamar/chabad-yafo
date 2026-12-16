@@ -220,3 +220,20 @@ $ui-error-soft: rgba(176, 0, 32, 0.12);
 
 $ui-success: #2e7d32;
 $ui-success-soft: rgba(46, 125, 50, 0.12);
+
+// Public controls: opt-in aliases. Legacy values above remain unchanged.
+$public-control-height: 48px;
+$public-control-radius: $radius-sm;
+$public-control-font-size: 16px;
+$public-control-padding: 12px;
+$public-button-padding-inline: 18px;
+$public-button-weight: 700;
+$public-label-weight: 500;
+$public-field-weight: 400;
+$public-field-border: #a9bacb;
+$public-field-hover-border: $ui-neutral-slate;
+$public-label-gap: 8px;
+$public-focus-color: $brand-gold-dark;
+$public-focus-width: 3px;
+$public-focus-offset: 3px;
+$public-disabled-opacity: 0.65;

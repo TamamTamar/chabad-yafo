@@ -1,3 +1,4 @@
+import { registrationSettingsSchema } from "./daycareRegistrationSettingsSchema";
 import { Schema } from "mongoose";
 import {
     DAYCARE_MONTHLY_COST,
@@ -204,6 +205,7 @@ export const daycareDocumentSchema = new Schema(
 
 export const daycareFinanceSettingsSchema = new Schema(
     {
+        registration: { type: registrationSettingsSchema, default: undefined },
         // Optional for existing settings; the read service supplies the current
         // default without writing or changing financial children/target values.
         openingTargetChildren: {

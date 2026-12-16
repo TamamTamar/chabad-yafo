@@ -359,6 +359,10 @@ export const useDaycareRegistrations = ({ onChanged }: DaycareRegistrationsProps
     };
 
     const openCreateDialog = (registration: UnifiedRegistration) => {
+        if (registration.openingCycle === DAYCARE_OPENING.id && !registration.onboardingSummary) {
+            setMutationNotice('ניתן לנהל את הפנייה. פתיחת תיק לקבוצת התינוקות תיפתח בשלב הבא.');
+            return;
+        }
         setCreateError("");
         const nextDraft = createDraft(registration);
         reset({ schoolYear: nextDraft.schoolYear, internalNote: nextDraft.internalNote ?? "", existingFamilyId: "" });

@@ -1,3 +1,4 @@
+import { DaycareFinanceSettings } from "../models/DaycareFinanceSettings";
 import test from "node:test";
 import assert from "node:assert/strict";
 import express from "express";
@@ -51,6 +52,7 @@ test("identity deduplicates retries, distinguishes twins and cycles", () => {
 });
 
 test("public HTTP whitelists fields, fixes cycle/status, returns no PII and survives notification failure", async t => {
+    t.mock.method(DaycareFinanceSettings, "findOne", () => ({ select: () => ({ lean: async () => null }) }) as never);
     let saved: any;
     t.mock.method(DaycareRegistration, "create", async (payload: any) => { saved = payload; return new DaycareRegistration(payload); });
     const notification = t.mock.method(whatsapp, "sendDaycareRegistrationWhatsApp", async () => { throw new Error("PRIVATE_PROVIDER_PAYLOAD_MUST_NOT_BE_LOGGED"); });

@@ -1,3 +1,4 @@
+import RegistrationSettingsEditor from "./components/RegistrationSettingsEditor";
 import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { AdminButton } from "../../../components/AdminUI";
@@ -107,6 +108,7 @@ const DaycareAdmin = () => {
                 {activeTab === "registrations" && (
                     <div className={registrationStyles.layout}>
                         <DaycareDashboard overview={overview} onChanged={loadOverview} />
+                        <RegistrationSettingsEditor />
                         <DaycareRegistrations onChanged={handleDataChanged} />
                     </div>
                 )}

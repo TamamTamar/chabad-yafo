@@ -1,15 +1,47 @@
 @use "../../styles/variables" as *;
+@use "../../styles/public-controls" as controls;
 
-.page { min-height: 100vh; background: #fcfaf6; color: $brand-text; }
+.page { background: $ui-surface-warm; color: $brand-text; }
 .registrationIntro {
     display: grid;
-    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+    grid-template-columns: 1fr;
     align-items: center;
-    gap: 56px;
+    gap: 14px;
     max-width: 1120px;
     margin: 0 auto;
-    padding: 40px 24px 30px;
-    background: radial-gradient(ellipse at 88% 8%, rgba(231, 219, 188, .24), transparent 65%);
+    padding: 16px 16px 24px;
 }
-@media (max-width: 900px) { .registrationIntro { gap: 28px; } }
-@media (max-width: 768px) { .registrationIntro { grid-template-columns: 1fr; gap: 22px; padding: 20px 16px 24px; } }
+@media (min-width: 768px) {
+    .page { background: #fcfaf6; }
+    .registrationIntro::after { content: ""; position: absolute; z-index: -2; inset-block: 0; left: calc(50% - 50vw); width: 100vw; background: $ui-surface-warm; pointer-events: none; }
+    .registrationIntro { position: relative; isolation: isolate; max-width: 576px; padding: 24px 24px 40px; gap: 24px; }
+    .registrationIntro::before {
+        content: "";
+        position: absolute;
+        z-index: -1;
+        bottom: 0;
+        left: calc(50% - 50vw);
+        width: 100vw;
+        height: 150px;
+        pointer-events: none;
+        background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 150' preserveAspectRatio='none'%3E%3Cpath d='M0 42C350 130 850-50 1440 40V150H0Z' fill='%23e7ecdf'/%3E%3Cpath d='M0 100C500 20 950 160 1440 90V150H0Z' fill='%23dce5d1'/%3E%3C/svg%3E") center bottom / 100% 100% no-repeat;
+    }
+}
+@media (min-width: 960px) {
+    .registrationIntro { max-width: 1100px; grid-template-columns: minmax(430px, 1.15fr) minmax(360px, .95fr); gap: 36px; padding: 32px 32px 44px; }
+}
+
+// Only this route removes the shared footer's normal section separation.
+:global(#main-content):has(> .page) + :global(footer) { margin-top: 0; }
+.formRegion { display: grid; min-width: 0; }
+.formLoading { min-height: 416px; }
+.settingsNotice { font-size: 14px; line-height: 1.5; margin: 0 0 12px; color: $brand-text; }
+.retry { @include controls.button(tertiary); }
+.closedBox { width: 100%; max-width: 480px; justify-self: center; padding: 20px; border: 1px solid #eee8dc; border-radius: 26px; background: $ui-surface-warm; text-align: center; }
+.closedBox h2 { margin: 0 0 12px; color: $brand-primary; font-size: 24px; line-height: 1.25; font-weight: 700; }
+.closedBox p { font-size: 16px; line-height: 1.5; }
+.whatsapp { @include controls.focus; display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; color: $ui-success-dark; font-size: 16px; font-weight: 700; text-decoration: none; }
+@media (max-width: 374px) { .formLoading { min-height: 592px; } }
+
+.errorNotice { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.errorNotice p { flex: 1 1 200px; margin: 0; }

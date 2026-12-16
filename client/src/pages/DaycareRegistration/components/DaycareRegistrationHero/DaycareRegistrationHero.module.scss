@@ -1,33 +1,97 @@
 @use "../../../../styles/variables" as *;
 
-.hero { padding: 12px 0; min-width: 0; color: $brand-primary; }
-.brandRow { display: flex; align-items: center; gap: 14px; margin-bottom: 18px; }
-.brandRow > img { width: 76px; height: 76px; margin: 0; border: 0; border-radius: 18px; box-shadow: none; }
-.eyebrow { color: $brand-gold-dark; font-size: 15px; font-weight: 700; }
-.title { max-width: 530px; margin: 0; font-size: clamp(30px, 3.4vw, 43px); font-weight: 800; line-height: 1.25; text-wrap: balance; }
-.intro { margin: 14px 0; font-size: 18px; line-height: 1.6; color: $brand-text; }
-.badges { display: flex; flex-wrap: wrap; gap: 8px; margin: 18px 0; }
-.badges > span { display: inline-flex; align-items: center; gap: 6px; padding: 7px 11px; border-radius: 9px; background: #eaf0eb; color: #345c4b; font-size: 15px; font-weight: 700; }
-.badges > span:first-child { background: #f5ead5; color: #73562a; }
-.details { display: grid; gap: 12px; list-style: none; padding: 0; margin: 22px 0; }
-.details li { display: flex; align-items: center; gap: 10px; font-size: 17px; line-height: 1.5; }
-.details svg { flex-shrink: 0; color: #819485; }
-.actions { display: flex; align-items: center; flex-wrap: wrap; gap: 16px; margin-top: 24px; }
-.primaryCta { display: inline-flex; justify-content: center; align-items: center; padding: 12px 26px; min-height: 46px; border-radius: 12px; background: $brand-primary; color: white; font-size: 17px; font-weight: 700; text-decoration: none; }
-.whatsappLink { color: $brand-primary; font-size: 16px; text-underline-offset: 4px; }
-.primaryCta:focus-visible, .whatsappLink:focus-visible { outline: 3px solid $brand-gold-rich; outline-offset: 4px; }
-@media (max-width: 768px) {
-    .hero { padding: 0; }
-    .brandRow { gap: 10px; margin-bottom: 12px; }
-    .brandRow > img { width: 55px; height: 55px; border-radius: 12px; }
-    .eyebrow { font-size: 14px; }
-    .title { font-size: 30px; }
-    .intro { font-size: 16px; margin: 10px 0; }
-    .badges { margin: 12px 0; gap: 6px; }
-    .badges > span { font-size: 14px; padding: 6px 9px; }
-    .details { gap: 8px; margin: 14px 0; }
-    .details li { gap: 8px; font-size: 16px; }
-    .actions { gap: 14px; margin-top: 16px; }
-    .primaryCta { padding: 10px 17px; font-size: 16px; }
-    .whatsappLink { font-size: 15px; }
+.hero { padding: 0; min-width: 0; color: $brand-primary; }
+    .mobileIntro { display: flex; flex-direction: column; align-items: center; position: relative; text-align: center; }
+    .mobileBrand { width: 112px; }
+    .mobileBrand > img { width: 112px; height: auto; margin: -16px 0 -15px; border: 0; border-radius: 0; background: transparent; box-shadow: none; }
+    .mobileBrand p { position: relative; margin: 0; color: $brand-primary; font-size: 13px; font-weight: 600; line-height: 1.3; }
+    .mobileTitle { margin: 8px 0 0; color: $brand-primary; font-size: 34px; font-weight: 800; line-height: 1.02; }
+    .mobileBadges { min-height: 27px; flex-wrap: wrap; display: flex; justify-content: center; align-items: center; gap: 8px; margin-top: 12px; }
+    .mobileBadges > span { display: inline-flex; align-items: center; justify-content: center; gap: 4px; padding: 4px 8px; border-radius: 12px; background: #f5ead5; color: #73562a; font-size: 15px; line-height: 1.3; font-weight: 700; white-space: normal; }
+    .mobileBadges > .licenseBadge { background: #eaf0eb; color: #345c4b; }
+    .mobileDescription { max-width: 340px; margin: 8px 0 8px; color: $brand-text; font-size: 16px; font-weight: 400; line-height: 1.35; }
+    .mobileDetails { align-self: stretch; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(125px, 1.35fr) minmax(0, 1fr); gap: 3px; list-style: none; padding: 0; margin: 0; }
+    .mobileDetails li { display: flex; flex-direction: column; align-items: center; gap: 7px; min-width: 0; padding: 9px 4px 8px; border: 1px solid #eee2cb; border-radius: 13px; background: $ui-surface-warm; color: $brand-primary-deep; font-size: 14px; line-height: 1.15; font-weight: 500; }
+    .mobileDetails svg { width: 23px; height: 23px; flex-shrink: 0; stroke-width: 1.6; color: #73562a; }
+    .mobileDetails .priceCard svg { color: #345c4b; }
+    .mobileDetails bdi { white-space: nowrap; }
+
+    .mobileDetails strong { font-weight: 700; }
+    .cloud, .heart, .yellowLines, .yellowAccent { position: absolute; pointer-events: none; }
+    .yellowAccent { width: 29px; height: 26px; left: 13px; top: 145px; color: $brand-gold-rich; }
+    .cloud { width: 43px; height: 31px; left: 18px; top: 15px; color: #a5cbd8; }
+    .heart { width: 27px; height: 31px; right: 22px; top: 18px; color: #e98589; }
+    .yellowLines { width: 35px; height: 32px; right: 17px; top: 75px; color: $brand-gold-rich; transform: rotate(12deg); }
+
+@media (max-width: 349px) {
+    .mobileBrand { width: 112px; }
+    .mobileBrand > img { width: 112px; }
+    .mobileTitle { margin-top: 8px; font-size: 33px; }
+    .mobileBadges { gap: 4px; margin-top: 12px; }
+    .mobileBadges > span { padding-inline: 4px; font-size: 14px; }
+    .cloud { left: 6px; }
+    .heart { right: 8px; }
+    .yellowLines { right: 0; top: 69px; }
+}
+
+
+.mobileDetails .priceCard strong { font-size: 17px; line-height: 1; color: $brand-primary; }
+
+// The content needs about 430px for four readable cards; the form needs 360px.
+// Portrait tablets therefore stack; landscape tablets use two columns.
+@media (min-width: 768px) {
+    .mobileBrand { width: 136px; }
+    .mobileBrand > img { width: 136px; margin: -20px 0 -18px; }
+    .mobileBrand p { font-size: 14px; }
+    .mobileTitle { margin-top: 14px; font-size: 42px; line-height: 1.06; }
+    .mobileBadges { margin-top: 16px; gap: 10px; }
+    .mobileBadges > span { font-size: 16px; padding: 6px 10px; }
+    .mobileDescription { max-width: 430px; margin: 14px 0 16px; font-size: 17px; line-height: 1.45; }
+    .mobileDetails { gap: 6px; }
+    .mobileDetails li { min-height: 112px; padding: 11px 6px; font-size: 15px; line-height: 1.25; }
+    .mobileDetails svg { width: 24px; height: 24px; }
+
+    .mobileDetails .priceCard strong { font-size: 19px; }
+    .cloud { width: 46px; height: 33px; left: 34px; top: 28px; }
+    .heart { width: 29px; height: 34px; right: 35px; top: 26px; }
+    .yellowLines { width: 38px; height: 34px; right: 24px; top: 106px; }
+    .yellowAccent { left: 22px; top: 192px; }
+}
+
+// A wider hours column keeps both server-provided time ranges readable at 14px.
+.mobileDetails.withoutPrice { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(125px, 1.35fr); }
+.mobileDetails li { overflow-wrap: anywhere; }
+.mobileDetails .priceCard bdi { white-space: normal; overflow-wrap: anywhere; }
+.addressText { min-width: 0; max-width: 100%; }
+.hoursText { display: grid; gap: 4px; min-width: 0; max-width: 100%; }
+.hoursText .hoursLine { display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; gap: 4px; font-size: 14px; }
+.hoursText bdi { font-size: 14px; }
+.pending { display: block; }
+
+@media (min-width: 768px) { .mobileDetails li { min-height: 118px; } }
+
+.mobileOnly { display: none; }
+
+@media (max-width: 767px) {
+    .desktopOnly, .mobileDescription, .yellowLines, .yellowAccent { display: none; }
+    .mobileOnly { display: inline; }
+    .mobileDetails {
+        // Reserve the intrinsic width of the two time ranges and the price.
+        // The shorter opening/address copy can wrap as the viewport narrows.
+        grid-template-columns: minmax(0, max-content) minmax(2.5em, 1.05fr) minmax(max-content, 1.6fr) minmax(max-content, .9fr);
+        gap: 4px;
+        margin-top: 18px;
+    }
+    .mobileDetails.withoutPrice { grid-template-columns: minmax(0, max-content) minmax(2.5em, 1fr) minmax(max-content, 1.6fr); }
+    .mobileDetails li { min-height: 0; padding: 10px 2px; gap: 8px; line-height: 1.3; }
+    .mobileDetails .openingCard > span { width: max-content; max-width: 100%; }
+    .mobileDetails svg { width: 18px; height: 18px; }
+    .mobileDetails .priceCard bdi { white-space: nowrap; overflow-wrap: normal; }
+    .hoursText .hoursLine { flex-wrap: nowrap; gap: 2px; white-space: nowrap; }
+}
+
+@media (max-width: 349px) {
+    // Borrow 8px from each side of this route's 16px gutter; fields and waves
+    // retain their existing gutters and remain inside the viewport.
+    .mobileDetails { margin-inline: -8px; gap: 3px; }
 }
