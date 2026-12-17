@@ -6,6 +6,9 @@ export function settingsChanges(saved: RegistrationSettings, draft: Registration
     return changes;
 }
 export function validateRegistrationDraft(s: RegistrationSettings): string {
+    const validDate = (v: string) => /^20\d{2}-\d{2}-\d{2}$/.test(v) && !Number.isNaN(Date.parse(v+'T00:00:00Z')) && new Date(v+'T00:00:00Z').toISOString().slice(0,10) === v;
+    if (s.exactOpeningDate != null && !validDate(s.exactOpeningDate)) return 'תאריך פתיחה מדויק אינו תקין.';
+    if (s.financialTerms.contractEndDate !== undefined && (!validDate(s.financialTerms.contractEndDate) || !s.financialTerms.contractEndDate.endsWith('-08-31'))) return 'סיום תקופת ההסכם חייב להיות 31 באוגוסט.';
     const integer = (n: number, min: number, max: number) => Number.isSafeInteger(n) && n >= min && n <= max;
     if (!integer(s.monthlyPrice, 1, 1000000) || !integer(s.financialTerms.depositAmount, 0, 1000000) || (s.financialTerms.depositCreditedToFirstMonth && s.financialTerms.depositAmount > s.monthlyPrice)) return 'בדקו את המחיר ואת סכום המקדמה.';
     if (!integer(s.ageMinMonths, 0, 120) || !integer(s.ageMaxMonths, 1, 120) || s.ageMinMonths >= s.ageMaxMonths) return 'טווח הגילאים אינו תקין.';

@@ -3,6 +3,9 @@
   command = "npm run build"
   publish = "dist"
 
+[context.production.environment]
+  VITE_SURVEY_PUBLIC_ORIGIN = "https://chabadyafo.org"
+
 [[headers]]
   for = "/daycare/onboarding/*"
   [headers.values]

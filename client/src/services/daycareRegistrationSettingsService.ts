@@ -20,3 +20,10 @@ export async function getPublicDaycareSettings(signal?: AbortSignal) {
     );
     return response.data.data;
 }
+
+export async function getInfantAgreementPreview(joinMode: import('../types/daycareInfantTerms').InfantJoinMode, signal: AbortSignal) {
+    const response = await http.get<{ data: import('../types/daycareInfantTerms').InfantTermsSnapshot }>(
+        path + '/infant-agreement-preview', { params: { joinMode }, signal },
+    );
+    return response.data.data;
+}

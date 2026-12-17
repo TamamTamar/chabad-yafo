@@ -43,6 +43,12 @@ process.once('SIGINT',()=>stop().then(()=>process.exit(130)));process.once('SIGT
    const [seedCode] = await once(seed, 'exit');
    if (seedCode !== 0) throw Error('HANUKKAH_SEED_FAILED');
   }
+  if (mode === 'development' && process.argv.includes('--survey')) {
+   const seed = spawn(process.execPath, ['--require', path.join(__dirname, 'safe-network-preload.cjs'), path.join(__dirname, 'seed-jaffa-survey.cjs')], { cwd: root, env, stdio: 'inherit' });
+   children.push(seed);
+   const [seedCode] = await once(seed, 'exit');
+   if (seedCode !== 0) throw Error('JAFFA_SURVEY_SEED_FAILED');
+  }
   const log=await fs.open(path.join(root,'server.log'),'w');
   const backend=spawn(process.execPath,['--require',path.join(__dirname,'safe-network-preload.cjs'),path.join(serverRoot,'dist/index.js')],{cwd:root,env,stdio:['ignore',log.fd,log.fd]});children.push(backend);
   let health=false;for(let i=0;i<100;i++){if(backend.exitCode!==null)throw Error('SAFE_BACKEND_START_FAILED');try{const r=await fetch(`http://127.0.0.1:${apiPort}/`);if(r.ok){health=true;break;}}catch{}await sleep(100);}if(!health)throw Error('SAFE_BACKEND_UNAVAILABLE');

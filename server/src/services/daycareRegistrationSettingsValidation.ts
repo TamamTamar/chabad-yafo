@@ -1,12 +1,12 @@
 import type { RegistrationSettings, RegistrationSettingsChanges } from "../types/daycareRegistrationSettings";
 export const DEFAULT_REGISTRATION_SETTINGS: RegistrationSettings = {
-    offerId: "infants-2027-01", revision: 0, monthlyPrice: 4200, showPrice: true,
+    exactOpeningDate: null, offerId: "infants-2027-01", revision: 0, monthlyPrice: 4200, showPrice: true,
     ageMinMonths: 3, ageMaxMonths: 12, licenseStatus: "licensed",
     address: "רחוב יוסי בן יוסי 1, צפון יפו",
     weeklyHours: Array.from({ length: 7 }, (_, day) => ({ day, open: day < 6 ? "07:30" : null, close: day < 5 ? "16:00" : day === 5 ? "11:45" : null })),
     expectedOpeningMonth: "2027-01", registrationOpen: true, whatsappE164: "+972537700339",
     openingCycleId: "2027-01", schoolYear: "2026-2027",
-    financialTerms: { includesEnrichmentFee: true, depositAmount: 500, depositCreditedToFirstMonth: true,
+    financialTerms: { contractEndDate: "2027-08-31", includesEnrichmentFee: true, depositAmount: 500, depositCreditedToFirstMonth: true,
         partialOpeningMonthPolicy: "prorated", prorationFormula: null, billingMonths: null,
         priceLocksAt: "onboardingCreation", existingCasesPolicy: "preserve" },
 };
@@ -33,8 +33,11 @@ export function validateRegistrationSettings(s: RegistrationSettings) {
         active = true;
     }
     if (!active) fail();
+    const validDate = (v: unknown) => typeof v === 'string' && /^20\d{2}-\d{2}-\d{2}$/.test(v) && !Number.isNaN(Date.parse(v+'T00:00:00Z')) && new Date(v+'T00:00:00Z').toISOString().slice(0,10) === v;
+    if (s.exactOpeningDate != null && !validDate(s.exactOpeningDate)) fail();
     const f = s.financialTerms;
     if (!object(f)) fail();
+    if (f.contractEndDate !== undefined && (!validDate(f.contractEndDate) || !f.contractEndDate.endsWith('-08-31'))) fail();
     known(f, Object.keys(DEFAULT_REGISTRATION_SETTINGS.financialTerms));
     if (typeof f.includesEnrichmentFee !== "boolean" || typeof f.depositCreditedToFirstMonth !== "boolean" || !num(f.depositAmount, 0, 1000000) || (f.depositCreditedToFirstMonth && f.depositAmount > s.monthlyPrice) || f.partialOpeningMonthPolicy !== "prorated" || f.prorationFormula !== null || f.priceLocksAt !== "onboardingCreation" || f.existingCasesPolicy !== "preserve" || (f.billingMonths !== null && !num(f.billingMonths, 1, 120))) fail();
     return s;

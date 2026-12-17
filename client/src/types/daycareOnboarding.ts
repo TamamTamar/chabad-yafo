@@ -1,3 +1,4 @@
+import type { InfantTermsSnapshot, InfantBillingMonth, InfantJoinMode } from './daycareInfantTerms';
 export const onboardingStepStatuses = [
     "notStarted",
     "inProgress",
@@ -118,6 +119,8 @@ export type PublicOnboardingStep = {
 };
 
 export type PublicDaycareOnboarding = {
+    infantTerms?: InfantTermsSnapshot;
+    billingPlan?: InfantBillingMonth[];
     childName: string;
     schoolYear: string;
     profileStatus: "incomplete" | "complete";
@@ -214,6 +217,8 @@ export type AdminDaycareOnboardingListItem = {
 };
 
 export type AdminDaycareOnboarding = {
+    infantTerms?: InfantTermsSnapshot;
+    billingPlan?: InfantBillingMonth[];
     id: string;
     familyId?: string;
     childId?: string;
@@ -268,6 +273,8 @@ export type ImportLegacyOnboardingPayload = {
 };
 
 export type CreateOnboardingFromInquiryPayload = {
+    joinMode?: InfantJoinMode;
+    entryDate?: string;
     schoolYear: string;
     internalNote?: string;
     existingFamilyId?: string;

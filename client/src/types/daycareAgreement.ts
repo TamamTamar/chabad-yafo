@@ -35,7 +35,7 @@ export interface DaycareAgreementSubmission {
 export type PublicDaycareAgreement =
     | {
           available: false;
-          reason: "profileRequiresApproval" | "agreementNotPublished";
+          reason: "profileRequiresApproval" | "agreementNotPublished" | "infantAgreementAwaitingApproval";
           signingAvailable: boolean;
       }
     | {

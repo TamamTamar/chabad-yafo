@@ -1,5 +1,9 @@
+import InfantTermsSummary from '../../../DaycareOnboarding/components/InfantTermsSummary';
+import { AdminButton, AdminInput } from "../../../../components/AdminUI";
 import { useEffect, useState } from "react";
 import {
+    getAdminInfantCollectionState, type InfantCollectionState,
+    setInfantEntryDate,
     getAdminTuitionPaymentHistory,
     updateAdminTuitionPayment,
     type DaycarePaymentHistoryItem,
@@ -17,14 +21,17 @@ type Props = {
 
 const TuitionPaymentAdmin = ({ onboarding, onUpdated, onNotice, onError }: Props) => {
     const [monthly, setMonthly] = useState(String(onboarding.tuitionPayment.monthlyTuitionAmount));
+    const [infantCollection,setInfantCollection] = useState<InfantCollectionState | null>(null);
+    const [entryDate, setEntryDate] = useState("");
     const [busy, setBusy] = useState(false);
     const [history, setHistory] = useState<DaycarePaymentHistoryItem[]>([]);
 
     useEffect(() => {
+        if(onboarding.infantTerms) {void getAdminInfantCollectionState(onboarding.id).then(setInfantCollection).catch(()=>setInfantCollection(null));return;}
         void getAdminTuitionPaymentHistory(onboarding.id)
             .then(setHistory)
             .catch(() => setHistory([]));
-    }, [onboarding.id, onboarding.tuitionPayment.transactionId]);
+    }, [onboarding.id, onboarding.infantTerms, onboarding.tuitionPayment.transactionId]);
 
     const save = async () => {
         setBusy(true);
@@ -42,6 +49,11 @@ const TuitionPaymentAdmin = ({ onboarding, onUpdated, onNotice, onError }: Props
         }
     };
 
+    if (onboarding.infantTerms) return <section className={styles.controlSection}>
+        <InfantTermsSummary className="" terms={onboarding.infantTerms} plan={onboarding.billingPlan ?? []} />
+        <p>{infantCollection ? infantCollection.ready ? "פעולות הגבייה הנדרשות הושלמו; חיובים עתידיים בהוראת הקבע אינם מסומנים כשולמו." : `פעולות שאושרו: ${infantCollection.confirmed.map(p=>({deposit:"מקדמה",firstMonth:"יתרת חודש כניסה",recurring:"הקמת הוראת קבע"})[p]).join(", ") || "אין עדיין"}` : "מצב גבייה טרם נטען."}</p>
+        {!onboarding.infantTerms.entryDate && <form onSubmit={event=>{event.preventDefault();setBusy(true);void setInfantEntryDate(onboarding.id,entryDate).then(onUpdated).catch(()=>onError('לא ניתן לקבוע תאריך כניסה. אם המקדמה גבוהה מהחיוב הראשון נדרשת החלטה לפני המשך.')).finally(()=>setBusy(false));}}><label>תאריך כניסה למעון<AdminInput type="date" required value={entryDate} onChange={event=>setEntryDate(event.target.value)} disabled={busy}/></label><AdminButton type="submit" disabled={busy || !entryDate}>שמירת תאריך כניסה</AdminButton><p>המחיר, סוג ההצטרפות והמקדמה המקוריים נשמרים. תאריך הכניסה ניתן לקביעה פעם אחת, לפני הכנת גבייה.</p></form>}
+    </section>;
     const payment = onboarding.tuitionPayment;
     return (
         <section className={styles.controlCard} id="tuition-payment-admin">

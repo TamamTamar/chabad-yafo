@@ -1,0 +1,51 @@
+.page {
+    --admin-table-min-width: 0px;
+}
+
+.filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: 8px;
+    margin-block-end: 12px;
+}
+
+.filters label {
+    display: grid;
+    gap: 4px;
+    min-inline-size: min(100%, 148px);
+}
+
+.actions,
+.pagination,
+.detailHeader {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+}
+
+.pagination { margin-block-start: 10px; }
+.feedback { margin-block: 8px; }
+.dialog { inline-size: min(740px, calc(100% - 24px)); }
+
+.detailHeader {
+    justify-content: space-between;
+    align-items: start;
+    gap: 10px;
+}
+.detailHeader :is(h2, p) { margin: 0; }
+.detailHeader p { color: var(--admin-muted); margin-block-start: 4px; }
+
+.chapter { margin-block-start: 16px; }
+.chapter h3 { margin: 0; padding: 5px 0; border-block-end: 1px solid var(--admin-divider); }
+.chapter dl { margin: 0; }
+.answer { padding: 6px 0; border-block-end: 1px solid var(--admin-divider); overflow-wrap: anywhere; }
+.answer dt { font-weight: 700; }
+.answer dd { display: flex; flex-wrap: wrap; align-items: start; gap: 6px 10px; margin: 3px 0 0; white-space: pre-wrap; }
+.answer ol { padding-inline-start: 20px; margin: 0; }
+
+@media (max-width: 600px) {
+    .filters label { flex: 1 1 135px; min-inline-size: 0; }
+    .filters .actions { inline-size: 100%; }
+}

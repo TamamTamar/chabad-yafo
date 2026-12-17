@@ -256,6 +256,8 @@ export const daycareOnboardingSchema = new Schema<IDaycareOnboarding>(
         },
         parentSubmissionRequired: Boolean,
         parentSubmittedAt: Date,
+        infantEntryDate: { type: String, required: false, immutable: true },
+        infantTerms: { type: Schema.Types.Mixed, required: false, immutable: true },
         monthlyTuitionAmount: {
             type: Number,
             required: true,

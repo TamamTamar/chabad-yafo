@@ -1,3 +1,4 @@
+import type { InfantTermsSnapshot, InfantBillingMonth } from './daycareInfantTerms';
 import type { Types } from "mongoose";
 
 export const onboardingStepStatuses = [
@@ -140,6 +141,8 @@ export interface IDaycareOnboarding {
     overallStatusOverride?: OnboardingOverallStatus;
     parentSubmissionRequired?: boolean;
     parentSubmittedAt?: Date;
+    infantTerms?: InfantTermsSnapshot;
+    infantEntryDate?: string;
     monthlyTuitionAmount?: number;
     standingOrderStatus?: "pending" | "active";
     standingOrderEstablishedAt?: Date;
@@ -207,6 +210,8 @@ export interface SubmitPublicDaycareProfileDto {
 }
 
 export interface PublicDaycareOnboardingDto {
+    infantTerms?: InfantTermsSnapshot;
+    billingPlan?: InfantBillingMonth[];
     childName: string;
     schoolYear: string;
     profileStatus: "incomplete" | "complete";
@@ -235,6 +240,8 @@ export interface PublicDaycareOnboardingDto {
 }
 
 export interface AdminOnboardingListItemDto {
+    infantTerms?: InfantTermsSnapshot;
+    billingPlan?: InfantBillingMonth[];
     id: string;
     legacyEnrollmentId?: string;
     origin?: {
@@ -265,6 +272,8 @@ export interface AdminOnboardingListItemDto {
 }
 
 export interface AdminOnboardingDetailDto {
+    infantTerms?: InfantTermsSnapshot;
+    billingPlan?: InfantBillingMonth[];
     id: string;
     familyId?: string;
     childId?: string;

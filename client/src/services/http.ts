@@ -12,6 +12,8 @@ const http = axios.create({
 });
 
 http.interceptors.request.use((config) => {
+    if (config.url?.startsWith("/surveys/")) return config;
+
     const localAdminToken = window.sessionStorage.getItem("local_admin_token");
 
     // Axios removes Content-Type from bodyless DELETE requests. Admin mutations

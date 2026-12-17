@@ -37,6 +37,8 @@ import { daycarePaymentAdminRoutes, daycarePaymentPublicRoutes } from "./routes/
 import { chatAssistantRoutes } from "./routes/chatAssistantRoutes";
 
 import { campaignRoutes } from "./routes/campaignRoutes";
+import { surveyPublicRoutes } from "./routes/surveyPublicRoutes";
+import { surveyAdminRoutes } from "./routes/admin/surveyAdminRoutes";
 
 loadRuntimeEnvironment();
 
@@ -67,6 +69,13 @@ app.use(express.json());
 // Do not echo malformed JSON (which may contain family details) or parser stacks.
 app.use((error: unknown, req: express.Request, res: express.Response, next: express.NextFunction) => {
     const requestPath = req.path.replace(/\/+$/, "");
+    if (req.method === "POST" && /^\/api\/surveys\/[^/]+\/responses$/i.test(requestPath)) {
+        const tooLarge = typeof error === "object" && error !== null && "status" in error && error.status === 413;
+        res.set("Cache-Control", "no-store").status(tooLarge ? 413 : 400).json({
+            success: false, code: "INVALID_SURVEY_SUBMISSION", message: "לא ניתן לקרוא את התשובות שנשלחו.",
+        });
+        return;
+    }
     if (requestPath === "/api/daycare-registrations" || requestPath.startsWith("/api/admin/daycare/public-registrations/") || requestPath === "/api/auth/login") {
         res.status(400).json({ success: false, message: "הבקשה אינה תקינה. בדקו את הפרטים ונסו שוב." });
         return;
@@ -85,6 +94,8 @@ app.use("/api/admin/shifra-pua", shifraPuaAdminRoutes);
 app.use("/api/health", healthRoutes);
 app.use("/api/campaigns/hanukkah/donations", campaignDonationRoutes);
 app.use("/api/campaigns", campaignRoutes);
+app.use("/api/surveys", surveyPublicRoutes);
+app.use("/api/admin/surveys", surveyAdminRoutes);
 app.use("/api/shabbat", shabbatRoutes);
 app.use("/api/families", familyRoutes);
 app.use(

@@ -1,0 +1,92 @@
+@use '../../../styles/variables' as v;
+
+.chapterList { min-inline-size: 0; border: 0; padding: 0; margin: 0; display: grid; gap: 8px; }
+.chapter { position: relative; border: 1px solid var(--admin-divider); border-radius: v.$radius-sm; background: var(--admin-surface); }
+.summary { display: flex; align-items: center; gap: 9px; cursor: pointer; padding: 12px 14px; min-block-size: 49px; padding-inline-end: 205px; list-style: none; }
+.summary::-webkit-details-marker { display: none; }
+.chapter > details:not([open]) > summary svg { rotate: 90deg; }
+.count { color: var(--admin-muted); font-size: .88em; white-space: nowrap; }
+.chapterActions { position: absolute; inset-inline-end: 8px; inset-block-start: 3px; display: flex; align-items: center; gap: 6px; }
+.chapterBody { padding: 0 12px 12px; }
+.questionList { padding: 0; margin: 0 0 9px; list-style: none; }
+.questionRow { border-block-start: 1px solid var(--admin-divider); }
+.questionLine { display: flex; gap: 8px; align-items: center; min-block-size: 47px; padding: 3px 2px; }
+.questionCopy { flex: 1; min-inline-size: 0; overflow-wrap: anywhere; display: grid; line-height: 1.26; }
+.questionCopy > span, .followUp { color: var(--admin-muted); font-size: .88em; }
+.grip { display: inline-flex; cursor: grab; color: var(--admin-muted); padding: 5px; }
+.order, .actions, .followUp { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.order { flex-wrap: nowrap; }
+.actions :is(button,a), .order button, .chapterBody > button { display: inline-flex; gap: 5px; align-items: center; }
+.order button { padding-inline: 8px; }
+.followUp { padding: 0 28px 7px; }
+.feedback { margin-block: 8px; }
+.dialog { inline-size: min(660px, calc(100% - 24px)); padding: var(--admin-space-4); }
+.form, .form label { display: grid; gap: 5px; }
+.form { gap: 8px; }
+.form h2 { margin: 0; }
+.dialog .form > label > textarea { min-height: 62px; }
+.fields { display: flex; align-items: end; flex-wrap: wrap; gap: 8px; }
+.fields > label { flex: 1; min-inline-size: 130px; }
+.optionRow { display: grid; grid-template-columns: minmax(0, 1fr) max-content max-content; align-items: center; gap: 5px; }
+.optionRow > :last-child { grid-column: 3; }
+.options { margin: 0; padding: 6px 0 0; border: 0; display: grid; gap: 4px; }
+.options legend { padding: 0; font-weight: 700; }
+.form label.inline, .form label.limit { display: flex; align-items: center; gap: 6px; }
+.inline { white-space: nowrap; }
+.limit { white-space: nowrap; }
+.form .limit input { inline-size: 68px; }
+@media (max-width: 640px) {
+    .summary { padding-inline-end: 14px; }
+    .chapterActions { position: static; padding: 0 12px 9px; }
+    .questionLine { flex-wrap: wrap; align-items: start; }
+    .questionLine > .actions { margin-inline-start: auto; }
+}
+
+.conditions { padding: 8px; border: 1px solid var(--admin-divider); border-radius: v.$radius-sm; }
+.conditions > summary { cursor: pointer; font-weight: 700; }
+.conditions[open] > summary { margin-block-end: 8px; }
+.conditionGroup { min-inline-size: 0; display: grid; gap: 8px; border: 1px solid var(--admin-divider); margin: 6px 0; padding: 8px; }
+.rule { display: grid; grid-template-columns: minmax(135px, 2fr) minmax(120px, 1fr) minmax(100px, 1fr) auto; gap: 6px; align-items: end; margin-block: 6px; }
+.rule label { min-inline-size: 0; }
+@media (max-width: 640px) {
+    .rule { grid-template-columns: minmax(0, 1fr) auto; }
+    .rule label { grid-column: 1 / -1; }
+}
+
+
+.questionActions {
+    position: relative;
+
+    > summary {
+        display: grid;
+        place-items: center;
+        min-inline-size: 42px;
+        min-block-size: 42px;
+        cursor: pointer;
+        list-style: none;
+        border-radius: v.$radius-sm;
+        color: var(--admin-primary);
+    }
+
+    > summary::-webkit-details-marker { display: none; }
+    > summary:hover, &[open] > summary { background: var(--admin-subtle); }
+    > summary:focus-visible { outline: 2px solid var(--admin-primary); }
+}
+
+.actionMenu {
+    z-index: 1;
+    position: absolute;
+    inset-inline-end: 0;
+    display: flex;
+    gap: 5px;
+    padding: 5px;
+    background: var(--admin-surface);
+    border: 1px solid var(--admin-divider);
+    border-radius: v.$radius-sm;
+}
+
+@media (max-width: 640px) {
+    .optionRow { grid-template-columns: minmax(0, 1fr) auto; }
+    .optionRow > input { grid-column: 1 / -1; }
+    .optionRow > :last-child { grid-column: 2; }
+}

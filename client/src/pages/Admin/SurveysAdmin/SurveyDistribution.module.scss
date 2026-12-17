@@ -1,0 +1,30 @@
+.section {
+    margin-block: 0 18px;
+    --admin-table-min-width: 0px;
+
+    h2 { font-size: 1.1rem; margin: 0 0 6px; }
+    h3 { font-size: 1rem; margin: 0; }
+}
+
+.form, .actions, .toggle, .metrics {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+
+.form {
+    align-items: end;
+    margin-block: 0 8px;
+
+    label { display: grid; gap: 4px; flex: 0 1 190px; }
+}
+
+.toggle { width: fit-content; }
+.explanation { color: var(--admin-muted); margin: 6px 0; }
+.url { display: inline-block; overflow-wrap: anywhere; margin-block: 0 4px; }
+.qr { display: block; max-inline-size: 100%; block-size: auto; margin-block: 8px; }
+.metrics { margin: 10px 0 16px; gap: 10px 24px; }
+.metrics div { display: grid; gap: 2px; min-inline-size: 76px; }
+.metrics dd { margin: 0; font-size: 1.4rem; line-height: 1.15; font-weight: 700; font-variant-numeric: tabular-nums; }
+.actions select { inline-size: auto; min-inline-size: 108px; }

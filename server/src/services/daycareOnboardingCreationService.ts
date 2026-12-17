@@ -1,5 +1,10 @@
-import { DaycareRegistration } from '../models/DaycareRegistration';
-import { DAYCARE_OPENING } from '../config/daycareOpening';
+import { DAYCARE_OPENING } from "../config/daycareOpening";
+import { infantOnboardingEnabled } from "../config/daycareInfantRelease";
+import { DaycareRegistration } from "../models/DaycareRegistration";
+import { buildInfantAgreementDraft } from './daycareInfantAgreement';
+import { getRegistrationSettings } from './daycareRegistrationSettingsService';
+import { captureInfantTerms } from './daycareInfantTerms';
+import type { InfantJoinMode } from '../types/daycareInfantTerms';
 import { DAYCARE_ONBOARDING_AUDIT_ACTIONS } from "../config/daycareOnboardingAuditActions";
 import { DaycareOnboarding } from "../models/DaycareOnboarding";
 import { DaycareChild } from "../models/DaycareChild";
@@ -16,6 +21,8 @@ import type { Types } from "mongoose";
 
 export interface CreateDaycareOnboardingFromInquiryInput {
     schoolYear: string;
+    joinMode?: InfantJoinMode;
+    entryDate?: string;
     origin: IDaycareOnboardingOrigin;
     temporaryParentName: string;
     temporaryParentPhone: string;
@@ -70,19 +77,6 @@ export const createDaycareOnboardingFromInquiry = async (
         };
     }
 
-    // Wave 1 accepts inquiries only for this new cohort. Resolve the cycle from
-    // the saved source, never from a client payload. Existing cases above remain accessible.
-    if (input.origin.type === 'daycareRegistration' && input.origin.recordId) {
-        const registration = await DaycareRegistration.findById(input.origin.recordId).select('openingCycle').lean();
-        if (registration?.openingCycle === DAYCARE_OPENING.id) {
-            throw new DaycareOnboardingServiceError(
-                'ניתן לנהל את הפנייה. פתיחת תיק לקבוצת התינוקות תיפתח בשלב הבא.',
-                409,
-                'INFANT_ONBOARDING_NOT_AVAILABLE'
-            );
-        }
-    }
-
     const bundle = createDefaultOnboarding(
         {
             schoolYear: input.schoolYear,
@@ -98,6 +92,25 @@ export const createDaycareOnboardingFromInquiry = async (
         now
     );
 
+    // Use the saved inquiry. Existing cases were returned before checking release settings.
+    const registration = input.origin.type === "daycareRegistration" && input.origin.recordId
+        ? await DaycareRegistration.findById(input.origin.recordId).select("openingCycle").lean()
+        : null;
+    const cycle = registration?.openingCycle;
+    const configured = cycle ? await getRegistrationSettings() : null;
+    if (cycle && (cycle === DAYCARE_OPENING.id || cycle === configured?.settings.openingCycleId)) {
+        if (!infantOnboardingEnabled()) {
+            throw new DaycareOnboardingServiceError("פתיחת תיק לקבוצת התינוקות ממתינה לאישור.", 409, "INFANT_ONBOARDING_NOT_AVAILABLE");
+        }
+        if (!configured?.initialized || configured.settings.openingCycleId !== cycle || configured.settings.schoolYear !== input.schoolYear) {
+            throw new DaycareOnboardingServiceError("הגדרות מסלול התינוקות אינן זמינות למחזור ולשנת הלימודים של הפנייה.", 409, "INFANT_SETTINGS_UNAVAILABLE");
+        }
+        const terms = captureInfantTerms(configured.settings, input, now);
+        bundle.onboarding.infantTerms = { ...terms, agreementDraft: buildInfantAgreementDraft(terms) };
+        bundle.onboarding.monthlyTuitionAmount = terms.monthlyPrice;
+    } else if (input.joinMode || input.entryDate) {
+        throw new DaycareOnboardingServiceError("סוג ההצטרפות אינו תואם למחזור הפנייה.", 409, "INFANT_SETTINGS_UNAVAILABLE");
+    }
     let onboarding;
 
     try {
@@ -135,6 +148,7 @@ export const createDaycareOnboardingFromInquiry = async (
             ...automaticBase,
             action: DAYCARE_ONBOARDING_AUDIT_ACTIONS.onboardingCreated,
             newValue: {
+                infantTerms: onboarding.infantTerms,
                 schoolYear: input.schoolYear,
                 inquiryStatus: "רוצה להירשם",
                 originType: input.origin.type,

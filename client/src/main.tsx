@@ -49,6 +49,7 @@ const isPrivateOnboardingPath = window.location.pathname.startsWith(
 
 if (
   !isPrivateOnboardingPath &&
+  !window.location.pathname.startsWith("/surveys/") &&
   !window.location.pathname.startsWith("/admin") &&
   metaPixelId &&
   metaPixelId !== "PUT_PIXEL_ID_HERE"

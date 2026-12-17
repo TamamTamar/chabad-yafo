@@ -42,7 +42,25 @@ const WriteToRebbe = lazy(() => import("../pages/WriteToRebbe/WriteToRebbe"));
 const Yizkor = lazy(() => import("../pages/Yizkor/Yizkor"));
 
 
+const SurveysAdmin = lazy(() => import("../pages/Admin/SurveysAdmin/SurveysAdmin"));
+const SurveyResponses = lazy(() => import("../pages/Admin/SurveysAdmin/SurveyResponses"));
+const SurveyDistribution = lazy(() => import("../pages/Admin/SurveysAdmin/SurveyDistribution"));
+const SurveyAnalysis = lazy(() => import("../pages/Admin/SurveysAdmin/SurveyAnalysis"));
+const SurveyEditor = lazy(() => import("../pages/Admin/SurveysAdmin/SurveyEditor"));
+const SurveyAdminPreview = lazy(() => import("../pages/Admin/SurveysAdmin/SurveyAdminPreview"));
+const SurveyPage = lazy(() => import("../pages/Survey/SurveyPreview"));
+
 export const router = createBrowserRouter([
+    {
+        path: "/surveys/:slug",
+        caseSensitive: true,
+        errorElement: <RouteErrorPage />,
+        element: (
+            <Suspense fallback={<div role="status">טוען את השאלון…</div>}>
+                <SurveyPage />
+            </Suspense>
+        ),
+    },
     {
         path: "/daycare/onboarding/:token",
         errorElement: <RouteErrorPage />,
@@ -61,6 +79,13 @@ export const router = createBrowserRouter([
             { path: "campaigns/:slug", element: <CampaignRoute /> },
             { path: "hanukkah", element: <Hanukkah /> },
             { path: "shifra-pua", element: <ShifraPua /> },
+            { path: "admin/surveys", element: <ProtectedRouteAdmin><SurveysAdmin /></ProtectedRouteAdmin> },
+            { path: "admin/surveys/:id/results", element: <ProtectedRouteAdmin><SurveyAnalysis key="overview" /></ProtectedRouteAdmin> },
+            { path: "admin/surveys/:id/results/questions", element: <ProtectedRouteAdmin><SurveyAnalysis key="questions" questions /></ProtectedRouteAdmin> },
+            { path: "admin/surveys/:id/results/submissions", element: <ProtectedRouteAdmin><SurveyResponses /></ProtectedRouteAdmin> },
+            { path: "admin/surveys/:id/distribution", element: <ProtectedRouteAdmin><SurveyDistribution /></ProtectedRouteAdmin> },
+            { path: "admin/surveys/:id/edit", element: <ProtectedRouteAdmin><SurveyEditor /></ProtectedRouteAdmin> },
+            { path: "admin/surveys/:id/preview", element: <ProtectedRouteAdmin><SurveyAdminPreview /></ProtectedRouteAdmin> },
             { path: "admin/shifra-pua", element: <ProtectedRouteAdmin><ShifraPuaAdmin /></ProtectedRouteAdmin> },
             { path: "maftir-yona", element: <MaftirYonaPage /> },
             { path: "admin/campaign-donations", element: <ProtectedRouteAdmin><CampaignDonationsAdmin /></ProtectedRouteAdmin> },

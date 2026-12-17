@@ -1,3 +1,5 @@
+import InfantPaymentSection from './components/InfantPaymentSection';
+import InfantTermsSummary from './components/InfantTermsSummary';
 import axios from "axios";
 import { Link2Off, RefreshCw, ShieldCheck } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
@@ -428,7 +430,8 @@ const DaycareOnboarding = () => {
                     progress={fullProcessProgress}
                 />
 
-                {token && onboarding.tuitionPayment ? (
+                {onboarding.infantTerms ? <><InfantTermsSummary terms={onboarding.infantTerms} plan={onboarding.billingPlan ?? []} />{token && <InfantPaymentSection key={token} token={token} onConfirmed={refreshOnboarding} />}</> : null}
+                {token && onboarding.tuitionPayment && !onboarding.infantTerms ? (
                     <TuitionPaymentSection
                         token={token}
                         payment={onboarding.tuitionPayment}

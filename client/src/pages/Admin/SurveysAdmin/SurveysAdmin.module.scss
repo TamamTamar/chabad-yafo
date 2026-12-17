@@ -1,0 +1,7 @@
+.page { padding: 20px clamp(16px, 2.6vw, 36px); }
+.slug { display: block; font-size: .83em; font-weight: 400; }
+.actions { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.actions > :is(a, button) { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+.feedback { overflow-wrap: anywhere; }
+.settings { display: grid; gap: 10px; }
+.settings label { display: grid; gap: 4px; }

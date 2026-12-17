@@ -1,4 +1,4 @@
-import { defineConfig } from 'vite';
+import { defineConfig, searchForWorkspaceRoot } from 'vite';
 import { daycareMetadata } from './daycareMetadata';
 import react from '@vitejs/plugin-react';
 import { readFileSync } from 'node:fs';
@@ -36,6 +36,7 @@ export default defineConfig(async ({ command, isPreview }) => {
   const response=await fetch(target+'/__safe-runtime');
   const identity = await response.json() as {proof?:string};
   if (!response.ok || identity.proof !== createHash('sha256').update(manifest.nonce).digest('hex')) throw new Error('Development API identity mismatch');
+  const clientRoot = dirname(fileURLToPath(import.meta.url));
   return { plugins:[react(), daycareMetadata()], envDir:dirname(file), define:{'import.meta.env.VITE_API_URL':JSON.stringify('/api')},
-    server:{host:webPort ? 'localhost' : '127.0.0.1',port:webPort,strictPort:true,proxy:{'/api':{target,changeOrigin:true}}} };
+    server:{fs:{allow:[searchForWorkspaceRoot(clientRoot), resolve(clientRoot, '../server/src/survey/resolveSurveyRoute.ts'), resolve(clientRoot, '../server/src/survey/validateSurveySubmission.ts')]},host:webPort ? 'localhost' : '127.0.0.1',port:webPort,strictPort:true,proxy:{'/api':{target,changeOrigin:true}}} };
 });

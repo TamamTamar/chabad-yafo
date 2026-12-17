@@ -7,7 +7,7 @@ import { requireSecureAdminMutation } from '../../middleware/adminMutationSecuri
 import { withMaintenanceAuthorization } from '../../config/maintenanceAuthorization';
 import { ensureDaycareOnboardingIndexes } from '../../services/daycareOnboardingIndexService';
 import { ensureDaycareAgreementIndexes } from '../../services/daycareAgreementIndexService';
-import { ensureDaycarePaymentStorage } from '../../services/daycarePaymentIndexService';
+import { ensureDaycarePaymentStorage, ensureDaycareInfantPaymentStorage } from '../../services/daycarePaymentIndexService';
 import { ensureDefaultAgreementDraft, reconcileAgreementOnboardingSteps } from '../../services/daycareAgreementService';
 import { ensureDefaultParentDocumentYear, backfillParentDocumentSnapshots } from '../../services/daycareParentDocumentService';
 import { ensureDefaultDaycareAnnualPlan } from '../../services/daycareAnnualPlanService';
@@ -15,7 +15,7 @@ import { ensureDefaultDaycareDonationCampaign } from '../../services/daycareDona
 import { syncDaycareOnboardingStepTitles } from '../../services/daycareOnboardingTitleSyncService';
 const actions:Record<string,()=>Promise<unknown>>={
  'shifra-indexes':async()=>Promise.all([ShifraPuaRegistration.createIndexes(),ShifraPuaWeek.createIndexes(),ShifraPuaRecipe.createIndexes(),ShifraPuaSavedMenu.createIndexes()]),
- 'onboarding-indexes':ensureDaycareOnboardingIndexes,'agreement-indexes':ensureDaycareAgreementIndexes,'payment-indexes':ensureDaycarePaymentStorage,
+ 'onboarding-indexes':ensureDaycareOnboardingIndexes,'agreement-indexes':ensureDaycareAgreementIndexes,'payment-indexes':ensureDaycarePaymentStorage,'infant-payment-indexes':ensureDaycareInfantPaymentStorage,
  'agreement-draft':ensureDefaultAgreementDraft,'parent-documents':ensureDefaultParentDocumentYear,'annual-plan':ensureDefaultDaycareAnnualPlan,
  'donation-campaign':ensureDefaultDaycareDonationCampaign,'step-titles':syncDaycareOnboardingStepTitles,
  'agreement-reconciliation':reconcileAgreementOnboardingSteps,'parent-snapshots':backfillParentDocumentSnapshots,
