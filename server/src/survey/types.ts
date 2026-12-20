@@ -35,3 +35,13 @@ export type SurveyChapter = {
     readonly title: string;
     readonly questions: readonly SurveyQuestion[];
 };
+
+export interface SurveySnapshot {
+    locale: string;
+    direction: "rtl" | "ltr";
+    title: string;
+    introduction: string;
+    completionMessage: string;
+    allowSkipping: boolean;
+    chapters: readonly SurveyChapter[];
+}

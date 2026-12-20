@@ -1,15 +1,7 @@
 import { Schema } from "mongoose";
-import type { SurveyChapter } from "../survey/types";
+import type { SurveyChapter, SurveySnapshot } from "../survey/types";
 
-export interface SurveySnapshot {
-    locale: string;
-    direction: "rtl" | "ltr";
-    title: string;
-    introduction: string;
-    completionMessage: string;
-    allowSkipping: boolean;
-    chapters: readonly SurveyChapter[];
-}
+export type { SurveySnapshot } from "../survey/types";
 
 const chapterSchema = new Schema<SurveyChapter>({
     id: { type: String, required: true },

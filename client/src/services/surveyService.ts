@@ -1,5 +1,5 @@
 import { isAxiosError } from "axios";
-import type { SurveySnapshot } from "../../../server/src/schemas/SurveySnapshotSchema";
+import type { SurveySnapshot } from "../../../server/src/survey/types";
 import { resolveSurveyRoute, type SurveyAnswers } from "../../../server/src/survey/resolveSurveyRoute";
 import http from "./http";
 

@@ -1,4 +1,4 @@
-import type { SurveySnapshot } from "../schemas/SurveySnapshotSchema";
+import type { SurveySnapshot } from "./types";
 import { resolveSurveyRoute, type SurveyAnswer } from "./resolveSurveyRoute";
 import type { SurveyQuestion } from "./types";
 
