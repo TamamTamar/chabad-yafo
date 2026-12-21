@@ -173,11 +173,25 @@ module.exports = async ({api,vite,token,browser,mongoose}) => {
  assert.ok(await DaycareOnboarding.findOne({'origin.recordId':row._id}));
  // Raw HTML fetch with WhatsApp crawler UA, without running JavaScript.
  const html=await (await fetch(vite+'/daycare-registration',{headers:{'User-Agent':'WhatsApp/2.24.1'}})).text();
- assert.match(html,/<meta property="og:title" content="נפתחת קבוצת תינוקות במעון חב״ד יפו/);
- assert.match(html,/og:description[\s\S]*?3 חודשים עד שנה[\s\S]*?ינואר 2027/);
- assert.match(html,/og:image" content="https:\/\/chabadyafo.org\/daycare\/daycare-registration-logo.png/);
+ const checkSharingMetadata = markup => {
+  const tags = [...markup.matchAll(/<meta property="(og:[^"]+)"\s+content="([^"]*)"/g)];
+  const expected = {
+   'og:title': 'מעון חב״ד יפו | נפתחת קבוצת תינוקות',
+   'og:description': 'מעון בעל רישיון בצפון יפו, מגיל 3 חודשים עד שנה. פתיחה צפויה בינואר 2027.',
+   'og:image': 'https://chabadyafo.org/daycare/daycare-registration-infants-og.jpg',
+   'og:image:width': '1200',
+   'og:image:height': '630',
+   'og:url': 'https://chabadyafo.org/daycare-registration',
+   'og:type': 'website',
+   'og:locale': 'he_IL',
+  };
+  for (const [key, value] of Object.entries(expected)) {
+   assert.deepEqual(tags.filter(tag => tag[1] === key).map(tag => tag[2]), [value], key);
+  }
+ };
+ checkSharingMetadata(html);
  const rootHtml=await (await fetch(vite+'/')).text();assert.match(rootHtml,/<meta property="og:title" content="בית חב״ד יפו"/);
- const img=await fetch(vite+'/daycare/daycare-registration-logo.png');assert.equal(img.status,200);assert.match(img.headers.get('content-type'),/image\/png/);
+ const img=await fetch(vite+'/daycare/daycare-registration-infants-og.jpg');assert.equal(img.status,200);assert.match(img.headers.get('content-type'),/image\/jpeg/);
  const financeAfter=(await request('admin/daycare/finance','GET',undefined,true)).body.data;
  assert.equal(financeAfter.openingTargetChildren,12);
  for(const key of ['pricePerChild','currentChildren','targetChildren','rent','monthlyCashflows']) assert.deepEqual(financeAfter[key],financeFixture.toObject()[key],`target edits preserve ${key}`);
@@ -186,9 +200,12 @@ module.exports = async ({api,vite,token,browser,mongoose}) => {
  assert.equal((await request('admin/daycare/finance','GET',undefined,true)).body.data.openingTargetChildren,12,'legacy finance saves keep the registration target');
  await fs.writeFile(output+'/crawler.html',html);
  const builtHtml=await fs.readFile(require('node:path').resolve(__dirname,'../../client/dist/daycare-registration.html'),'utf8');
- assert.match(builtHtml,/og:title" content="נפתחת קבוצת תינוקות במעון חב״ד יפו/);
+ checkSharingMetadata(builtHtml);
  const redirects=await fs.readFile(require('node:path').resolve(__dirname,'../../client/dist/_redirects'),'utf8');
- assert.ok(redirects.indexOf('/daycare-registration /daycare-registration.html 200!')<redirects.indexOf('/* /index.html 200'));
+ for (const route of ['/daycare-registration', '/daycare-registration/']) {
+  const rule = redirects.indexOf(route+' /daycare-registration.html 200!');
+  assert.ok(rule >= 0 && rule < redirects.indexOf('/* /index.html 200'));
+ }
  const serverLog=await fs.readFile(require('node:path').join(require('node:path').dirname(process.env.SAFE_MONGO_MANIFEST),'server.log'),'utf8');
  assert.doesNotMatch(serverLog,/0500000111|הורה הדגמה בלבד|תינוקת הדגמה/);
  // Every notification fails locally because external network is denied; the records
