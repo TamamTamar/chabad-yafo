@@ -1,3 +1,4 @@
+import { daycareMonthTuitionCents } from './daycareMonthProration';
 import type { RegistrationSettings } from '../types/daycareRegistrationSettings';
 import type { InfantJoinMode, InfantTermsSnapshot, InfantBillingMonth } from '../types/daycareInfantTerms';
 import { DaycareOnboardingServiceError } from './daycareOnboarding/core';
@@ -30,8 +31,7 @@ export function buildInfantBillingPlan(terms: InfantTermsSnapshot): InfantBillin
     for(let date=new Date(Date.UTC(year,month-1,1));date.toISOString().slice(0,7)<=end;date.setUTCMonth(date.getUTCMonth()+1)) {
         const key=date.toISOString().slice(0,7);const days=new Date(Date.UTC(date.getUTCFullYear(),date.getUTCMonth()+1,0)).getUTCDate();
         const billableDays=rows.length===0 ? days-day+1 : days;
-        // Round once to the payment currency's minor unit; never round the daily rate.
-        const cents=Math.round(terms.monthlyPrice*100*billableDays/days);
+        const cents = daycareMonthTuitionCents(terms.monthlyPrice, billableDays, days);
         const depositCredit=rows.length===0 ? terms.depositAmount : 0;
         if (depositCredit*100>cents) throw new DaycareOnboardingServiceError('המקדמה גבוהה מהחיוב היחסי בחודש הראשון. נדרשת החלטה לפני יצירת התיק או גבייה.',409,'DEPOSIT_EXCEEDS_FIRST_MONTH');
         rows.push({month:key,calendarDays:days,billableDays,tuition:cents/100,depositCredit,balance:(cents-depositCredit*100)/100});

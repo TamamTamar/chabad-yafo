@@ -530,7 +530,7 @@ export const useDaycareRegistrations = ({ onChanged }: DaycareRegistrationsProps
         rows, filteredRows, activeCasesCount, cycleFilter, setCycleFilter, handleDetailsSave, loading, error, mutationNotice, updatingKey,
         savingNoteKey, expandedTreatmentKeys, expandedDetailKeys, workflowDrafts,
         draft, caseSettings, infantOnboardingEnabled, isInfantCycle, createError, searchQuery, statusFilter, families, familiesLoading, familiesError, register,
-        handleSubmit, createFormErrors, creating, setDraft, setSearchQuery,
+        handleSubmit, control, setValue, createFormErrors, creating, setDraft, setSearchQuery,
         setStatusFilter, setExpandedTreatmentKeys, setExpandedDetailKeys,
         handleStatusChange, openCreateDialog, handleCreate, renderTreatmentPanel,
         loadFamilies,

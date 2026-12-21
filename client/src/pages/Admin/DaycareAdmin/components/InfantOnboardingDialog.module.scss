@@ -1,0 +1,17 @@
+dialog.dialog {
+    box-sizing: border-box;
+    width: min(900px, calc(100vw - 24px));
+    max-height: calc(100dvh - 24px);
+    padding: var(--admin-space-4) var(--admin-space-4) 0;
+}
+.header { display: flex; justify-content: space-between; align-items: start; gap: var(--admin-space-2); border-block-end: 1px solid var(--admin-divider); padding-block-end: var(--admin-space-3); }
+.header h2 { font-size: var(--admin-title-size); font-weight: 700; margin: 0; }
+.header p, .note { margin: var(--admin-space-1) 0 0; color: var(--admin-muted); overflow-wrap: anywhere; }
+.close { min-inline-size: 44px; min-block-size: 44px; }
+.controls { border: 0; padding: 0; margin: 0; min-inline-size: 0; }
+.details { display: flex; justify-content: space-between; flex-wrap: wrap; align-items: center; gap: 0 var(--admin-space-2); }
+.details button { min-block-size: 36px; }
+.error { color: var(--admin-error); }
+@media (max-width: 680px) {
+    .details button { min-block-size: 44px; }
+}

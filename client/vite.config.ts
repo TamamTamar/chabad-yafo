@@ -38,5 +38,5 @@ export default defineConfig(async ({ command, isPreview }) => {
   if (!response.ok || identity.proof !== createHash('sha256').update(manifest.nonce).digest('hex')) throw new Error('Development API identity mismatch');
   const clientRoot = dirname(fileURLToPath(import.meta.url));
   return { plugins:[react(), daycareMetadata()], envDir:dirname(file), define:{'import.meta.env.VITE_API_URL':JSON.stringify('/api')},
-    server:{fs:{allow:[searchForWorkspaceRoot(clientRoot), resolve(clientRoot, '../server/src/survey/resolveSurveyRoute.ts'), resolve(clientRoot, '../server/src/survey/validateSurveySubmission.ts')]},host:webPort ? 'localhost' : '127.0.0.1',port:webPort,strictPort:true,proxy:{'/api':{target,changeOrigin:true}}} };
+    server:{fs:{allow:[searchForWorkspaceRoot(clientRoot), resolve(clientRoot, '../server/src/survey/resolveSurveyRoute.ts'), resolve(clientRoot, '../server/src/survey/validateSurveySubmission.ts'), resolve(clientRoot, '../server/src/services/daycareMonthProration.ts')]},host:webPort ? 'localhost' : '127.0.0.1',port:webPort,strictPort:true,proxy:{'/api':{target,changeOrigin:true}}} };
 });
