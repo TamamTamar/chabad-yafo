@@ -1,3 +1,15 @@
+// The footer is outside the scrolling body so it cannot cover form content.
+.frame {
+    display: flex;
+    flex-direction: column;
+    min-block-size: 0;
+}
+.scroll {
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+    min-block-size: 0;
+    padding-inline: var(--admin-space-4);
+}
 .layout {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(230px, 30%);
@@ -10,11 +22,11 @@
     position: relative;
     min-inline-size: 0;
     border: 0;
-    margin: 0 0 var(--admin-space-3);
-    padding: 0 0 var(--admin-space-3);
+    margin: 0 0 var(--admin-space-2);
+    padding: 0 0 var(--admin-space-2);
     border-block-end: 1px solid var(--admin-divider);
 }
-.question legend { padding: 0; margin-block-end: var(--admin-space-2); font-weight: 600; }
+.question legend { padding: 0; margin-block-end: var(--admin-space-1); color: var(--admin-text); font-size: calc(var(--admin-body-size) + 2px); line-height: 1.25; font-weight: 600; }
 .choices, .stacked { display: flex; gap: var(--admin-space-2); flex-wrap: wrap; }
 .stacked { flex-direction: column; }
 .choices > .choice, .stacked > .choice {
@@ -26,6 +38,7 @@
     padding: var(--admin-space-1) var(--admin-space-3);
     border: 1px solid var(--admin-input-border);
     border-radius: var(--admin-radius);
+    font-size: var(--admin-small-size);
     font-weight: 600;
     cursor: pointer;
 }
@@ -35,6 +48,9 @@
 .choice:has(:disabled) { opacity: .6; cursor: default; }
 .choice input { inline-size: auto; margin: 0; accent-color: var(--admin-primary); flex-shrink: 0; }
 .choice small { display: block; color: var(--admin-muted); font-size: var(--admin-caption-size); font-weight: 400; }
+.conditional[data-compact] { max-inline-size: 224px; }
+button.inlineAction { padding-inline: var(--admin-space-1); color: var(--admin-info-text); padding-block: 0; min-block-size: 36px; }
+button.inlineAction:hover:not(:disabled) { color: var(--admin-primary-hover); }
 .conditional { margin-block-start: var(--admin-space-2); padding-inline-start: var(--admin-space-3); border-inline-start: 1px solid var(--admin-border); }
 .hint, .error, .summary p { font-size: var(--admin-caption-size); margin: var(--admin-space-2) 0 0; }
 .hint, .summary p { color: var(--admin-muted); }
@@ -49,17 +65,33 @@
 .highlighted dd { font-variant-numeric: tabular-nums; white-space: nowrap; }
 .highlighted [data-emphasis] dd { font-size: var(--admin-metric-size); }
 .actions {
-    position: sticky;
-    inset-block-end: 0;
+    flex-shrink: 0;
     display: flex;
     justify-content: end;
     gap: var(--admin-space-2);
-    padding-block: var(--admin-space-3);
+    padding: var(--admin-space-2) var(--admin-space-4);
     background: var(--admin-surface);
     border-block-start: 1px solid var(--admin-divider);
 }
 @media (max-width: 680px) {
-    .layout { grid-template-columns: minmax(0, 1fr); gap: var(--admin-space-3); padding-block: var(--admin-space-3); }
+    .scroll { padding-inline: var(--admin-space-3); }
+    .layout { grid-template-columns: minmax(0, 1fr); gap: var(--admin-space-2); padding-block: var(--admin-space-2); }
+    .conditional[data-compact] { max-inline-size: none; }
+    .conditional[data-compact] > label {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(124px, 46%);
+        align-items: center;
+        line-height: 1.2;
+    }
+    .conditional[data-compact] input { min-inline-size: 0; }
+    .question legend { font-size: var(--admin-body-size); }
+    .choices, .stacked { gap: var(--admin-space-1); }
+    .actions { padding-inline: var(--admin-space-3); }
+    button.inlineAction { min-block-size: 44px; }
+    .summary { padding: var(--admin-space-2); }
+    .summary h3 { margin-block-end: var(--admin-space-1); }
+    .summary dl > div { padding-block: 2px; }
+    .summary p { line-height: 1.25; margin-block-start: var(--admin-space-1); }
     .question { margin-block-end: var(--admin-space-2); padding-block-end: var(--admin-space-2); }
     .choices > .choice, .stacked > .choice, .actions button { min-block-size: 44px; }
     .actions button:last-child { flex: 1; }

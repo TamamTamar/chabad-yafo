@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useWatch } from "react-hook-form";
 import { X } from "lucide-react";
 import {
-    AdminButton, AdminChoiceGroup, AdminConditionalField, AdminDialog, AdminFormLayout,
+    AdminButton, AdminChoiceGroup, AdminConditionalField, AdminDialog, AdminFormAction, AdminFormLayout,
     AdminFormSummary, AdminInput, AdminQuestion, AdminSelect, AdminTextarea,
 } from "../../../../components/AdminUI";
 import { daycareMonthTuitionCents } from "../../../../../../server/src/services/daycareMonthProration";
@@ -52,7 +52,7 @@ export default function InfantOnboardingDialog({ model, draft }: { model: Model;
             </div>
             <AdminButton variant="navigation" className={styles.close} onClick={close} aria-label="סגירת חלון פתיחת תיק"><X size={20} /></AdminButton>
         </header>
-        <form noValidate aria-busy={creating} onSubmit={handleSubmit(handleCreate)}>
+        <form className={styles.form} noValidate aria-busy={creating} onSubmit={handleSubmit(handleCreate)}>
             <AdminFormLayout
                 summary={<AdminFormSummary title="מה יישמר בתיק" highlighted={[
                     { label: "שכר לימוד חודשי", value: settings ? money(settings.monthlyPrice) : "לא זמין", emphasis: true },
@@ -84,7 +84,7 @@ export default function InfantOnboardingDialog({ model, draft }: { model: Model;
                             setHasDate(value === "known");
                             if (value === "later") setValue("entryDate", "");
                         }} />
-                        <AdminConditionalField visible={hasDate}>
+                        <AdminConditionalField visible={hasDate} compact>
                             <label>תאריך כניסה מתוכנן · אופציונלי<AdminInput type="date" {...register("entryDate")} /></label>
                         </AdminConditionalField>
                     </>}</AdminQuestion>
@@ -118,10 +118,10 @@ export default function InfantOnboardingDialog({ model, draft }: { model: Model;
                         </AdminConditionalField>
                     </>}</AdminQuestion>
                     <div className={styles.details}>
-                        <span>שנת לימודים <bdi>{schoolYear || "טרם נקבעה"}</bdi> <AdminButton variant="navigation"
-                            aria-expanded={showYear} aria-label="עריכת שנת לימודים" onClick={() => setEditYear(!showYear)}>עריכה</AdminButton></span>
-                        <AdminButton variant="navigation" aria-expanded={editNote}
-                            onClick={() => setEditNote(!editNote)}>{editNote ? "סגירת הערה" : internalNote ? "עריכת הערה פנימית" : "+ הוספת הערה פנימית"}</AdminButton>
+                        <span>שנת לימודים <bdi>{schoolYear || "טרם נקבעה"}</bdi> <AdminFormAction
+                            aria-expanded={showYear} aria-label="עריכת שנת לימודים" onClick={() => setEditYear(!showYear)}>עריכה</AdminFormAction></span>
+                        <AdminFormAction aria-expanded={editNote}
+                            onClick={() => setEditNote(!editNote)}>{editNote ? "סגירת הערה" : internalNote ? "עריכת הערה פנימית" : "+ הוספת הערה"}</AdminFormAction>
                     </div>
                     <div hidden={!showYear}>
                         <label>שנת לימודים<AdminInput dir="ltr" aria-invalid={Boolean(createFormErrors.schoolYear)}

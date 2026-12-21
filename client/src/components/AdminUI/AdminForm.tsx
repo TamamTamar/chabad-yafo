@@ -1,13 +1,14 @@
-import { useId, type ReactNode } from 'react';
+import { useId, type ComponentProps, type ReactNode } from 'react';
+import { AdminButton } from './AdminPrimitives';
 import styles from './AdminForm.module.scss';
 
 export function AdminFormLayout({ children, summary, actions }: {
     children: ReactNode; summary: ReactNode; actions: ReactNode;
 }) {
-    return <>
-        <div className={styles.layout}><div>{children}</div>{summary}</div>
+    return <div className={styles.frame}>
+        <div className={styles.scroll}><div className={styles.layout}><div>{children}</div>{summary}</div></div>
         <div className={styles.actions}>{actions}</div>
-    </>;
+    </div>;
 }
 
 export function AdminQuestion({ title, children, hint, error }: {
@@ -38,8 +39,14 @@ export function AdminChoiceGroup<Value extends string>({ name, value, options, o
     </div>;
 }
 
-export function AdminConditionalField({ visible, children }: { visible: boolean; children: ReactNode }) {
-    return visible ? <div className={styles.conditional}>{children}</div> : null;
+export function AdminConditionalField({ visible, compact, children }: {
+    visible: boolean; compact?: boolean; children: ReactNode;
+}) {
+    return visible ? <div className={styles.conditional} data-compact={compact || undefined}>{children}</div> : null;
+}
+
+export function AdminFormAction(props: Omit<ComponentProps<typeof AdminButton>, 'className' | 'variant'>) {
+    return <AdminButton {...props} variant="navigation" className={styles.inlineAction} />;
 }
 
 type SummaryRow = { label: string; value: ReactNode; emphasis?: boolean };
