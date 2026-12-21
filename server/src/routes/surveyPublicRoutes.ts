@@ -161,7 +161,8 @@ surveyPublicRoutes.post("/:slug/activity", createRequestRateLimit(120, 60_000), 
     const { channel } = req.query;
     const body: unknown = req.body;
     if (!surveySlugPattern.test(slug) || !isChannelCode(channel) || !isRecord(body) ||
-        Object.keys(body).length !== 3 || typeof body.version !== "number" ||
+        Object.keys(body).some(key => !["version", "attemptId", "chapterId", "started"].includes(key)) ||
+        (body.started !== undefined && typeof body.started !== "boolean") || typeof body.version !== "number" ||
         !Number.isSafeInteger(body.version) || body.version < 1 || typeof body.attemptId !== "string" ||
         !surveyAttemptIdPattern.test(body.attemptId) || typeof body.chapterId !== "string") return res.sendStatus(400);
     try {
@@ -176,14 +177,18 @@ surveyPublicRoutes.post("/:slug/activity", createRequestRateLimit(120, 60_000), 
         ]);
         if (!version?.snapshot.chapters.some(chapter => chapter.id === body.chapterId)) return res.sendStatus(404);
         const key = { surveyId: survey._id, versionId: version._id, attemptId: body.attemptId };
-        const activity = { lastChapterId: body.chapterId, lastActivityAt: now };
+        const opening = body.started === false;
+        const activity = { openedOnly: false, lastChapterId: body.chapterId, lastActivityAt: now };
+        const opened = { openedAt: now, channelId: source?._id };
+        // An opening can create a record but must never undo a start from another tab.
+        const update = opening
+            ? { $setOnInsert: { ...opened, openedOnly: true, lastActivityAt: now } }
+            : { $set: activity, $setOnInsert: opened };
         try {
-            await SurveyAttempt.updateOne(key, {
-                $set: activity, $setOnInsert: { startedAt: now, channelId: source?._id },
-            }, { upsert: true, runValidators: true });
+            await SurveyAttempt.updateOne(key, update, { upsert: true, runValidators: true });
         } catch (error) {
             if (!isRecord(error) || error.code !== 11000) throw error;
-            await SurveyAttempt.updateOne(key, { $set: activity });
+            if (!opening) await SurveyAttempt.updateOne(key, { $set: activity });
         }
         return res.sendStatus(204);
     } catch {

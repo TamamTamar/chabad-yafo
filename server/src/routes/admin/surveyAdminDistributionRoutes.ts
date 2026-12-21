@@ -18,7 +18,7 @@ surveyAdminDistributionRoutes.get("/", async (req: Request<{ id: string }>, res)
         if (!survey) return res.sendStatus(404);
         const surveyId = survey._id;
         const cutoff = new Date(Date.now() - inactivityHours * 60 * 60 * 1000);
-        type AttemptGroup = { _id: { version: Types.ObjectId; chapter?: string; state: "complete" | "abandoned" | "inProgress" }; count: number };
+        type AttemptGroup = { _id: { version: Types.ObjectId; chapter?: string; state: "complete" | "abandoned" | "inProgress" | "openedOnly" }; count: number };
         const [channels, counts, attempts, versions] = await Promise.all([
             SurveyChannel.find({ surveyId }, "code name").sort({ name: 1 }).lean(),
             SurveyResponse.aggregate<{ _id: Types.ObjectId | null; count: number }>([
@@ -37,7 +37,8 @@ surveyAdminDistributionRoutes.get("/", async (req: Request<{ id: string }>, res)
                     _id: {
                         version: "$versionId", chapter: "$lastChapterId",
                         state: { $cond: [{ $gt: [{ $size: "$submitted" }, 0] }, "complete",
-                            { $cond: [{ $lte: ["$lastActivityAt", cutoff] }, "abandoned", "inProgress"] }] },
+                            { $cond: [{ $eq: ["$openedOnly", true] }, "openedOnly",
+                                { $cond: [{ $lte: ["$lastActivityAt", cutoff] }, "abandoned", "inProgress"] }] }] },
                     },
                     count: { $sum: 1 },
                 } },
@@ -46,9 +47,11 @@ surveyAdminDistributionRoutes.get("/", async (req: Request<{ id: string }>, res)
                 .lean<{ _id: Types.ObjectId; version: number; snapshot: Pick<SurveySnapshot, "chapters"> }[]>(),
         ]);
         const byChannel = new Map(counts.map(item => [String(item._id), item.count]));
-        const totals = { started: 0, complete: 0, abandoned: 0, inProgress: 0 };
+        const totals = { opened: 0, started: 0, complete: 0, abandoned: 0, inProgress: 0 };
         const byVersion = new Map<string, Map<string | undefined, number>>();
         for (const { _id, count } of attempts) {
+            totals.opened += count;
+            if (_id.state === "openedOnly") continue;
             totals.started += count;
             totals[_id.state] += count;
             if (_id.state === "abandoned") {

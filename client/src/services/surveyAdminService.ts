@@ -108,7 +108,7 @@ export async function exportSurveyResults(
 
 export type SurveyDistributionSettings = {
     name: string; slug: string; published: boolean; measureAbandonment: boolean; inactivityHours: number;
-    started: number; complete: number; abandoned: number; inProgress: number; withoutChannel: number;
+    opened: number; started: number; complete: number; abandoned: number; inProgress: number; withoutChannel: number;
     channels: { code: string; name: string; submissions: number }[];
     breakdown: { version: number; chapters: { id: string; title: string; count: number }[] }[];
 };

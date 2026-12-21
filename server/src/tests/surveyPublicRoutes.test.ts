@@ -3,6 +3,7 @@ import test, { type TestContext } from "node:test";
 import express from "express";
 import { jaffaResidentsSurvey } from "../data/jaffaResidentsSurvey";
 import { Survey } from "../models/Survey";
+import { SurveyAttempt } from "../models/SurveyAttempt";
 import { SurveyChannel } from "../models/SurveyChannel";
 import { SurveyVersion } from "../models/SurveyVersion";
 import { surveyPublicRoutes } from "../routes/surveyPublicRoutes";
@@ -23,6 +24,7 @@ function query(result: unknown) {
 
 async function requestSurvey(t: TestContext) {
     const app = express();
+    app.use(express.json());
     app.use("/api/surveys", surveyPublicRoutes);
     const server = app.listen(0, "127.0.0.1");
     await new Promise<void>(resolve => server.once("listening", resolve));
@@ -32,8 +34,11 @@ async function requestSurvey(t: TestContext) {
 
     const address = server.address();
     assert(address && typeof address !== "string");
-    return async (path = "/jaffa-residents", method = "GET") => {
-        const response = await fetch(`http://127.0.0.1:${address.port}/api/surveys${path}`, { method });
+    return async (path = "/jaffa-residents", method = "GET", payload?: object) => {
+        const response = await fetch(`http://127.0.0.1:${address.port}/api/surveys${path}`, {
+            method,
+            ...(payload && { headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) }),
+        });
         const body: unknown = response.headers.get("content-type")?.includes("application/json")
             ? await response.json()
             : await response.text();
@@ -164,4 +169,37 @@ test("a model failure returns a generic unavailable response", async t => {
             message: "לא ניתן לטעון את הסקר כרגע. נסו שוב בהמשך.",
         },
     });
+});
+
+test("separates an opening from a start and rejects answers in measurement requests", async t => {
+    const chapterId = jaffaResidentsSurvey.chapters[0].id;
+    const attemptId = "12c7fb60-c18c-4c43-a9c5-95cdb5efa345";
+    t.mock.method(Survey, "findOne", () => query({ ...activeSurvey, measureAbandonment: true }));
+    t.mock.method(SurveyVersion, "findOne", () => query({
+        _id: activeSurvey.activeVersionId, snapshot: { chapters: [{ id: chapterId }] },
+    }));
+    const writes = t.mock.method(SurveyAttempt, "updateOne", async (_key: object, _update: { $setOnInsert: { openedAt: Date }; $set?: { lastActivityAt: Date } }) => ({}));
+
+    const request = await requestSurvey(t);
+    const payload = { version: 1, attemptId, chapterId };
+    const path = "/jaffa-residents/activity";
+    assert.equal((await request(path, "POST", { ...payload, started: false })).status, 204);
+    const [key, opening] = writes.mock.calls[0].arguments;
+    assert.deepEqual(key, { surveyId: activeSurvey._id, versionId: activeSurvey.activeVersionId, attemptId });
+    assert("$setOnInsert" in opening && opening.$setOnInsert?.openedAt instanceof Date);
+    assert.deepEqual(opening, { $setOnInsert: {
+        openedAt: opening.$setOnInsert.openedAt,
+        channelId: undefined, openedOnly: true,
+        lastActivityAt: opening.$setOnInsert.openedAt,
+    } });
+
+    assert.equal((await request(path, "POST", { ...payload, started: true })).status, 204);
+    const update = writes.mock.calls[1].arguments[1];
+    assert("$set" in update);
+    const started = update.$set;
+    assert(started?.lastActivityAt instanceof Date);
+    assert.deepEqual(started, { openedOnly: false, lastChapterId: chapterId, lastActivityAt: started.lastActivityAt });
+
+    assert.equal((await request(path, "POST", { ...payload, started: true, answers: { q01: "work" } })).status, 400);
+    assert.equal(writes.mock.callCount(), 2);
 });

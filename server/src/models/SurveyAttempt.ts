@@ -6,8 +6,10 @@ const surveyAttemptSchema = new mongoose.Schema({
     versionId: { type: mongoose.Schema.Types.ObjectId, ref: "SurveyVersion", required: true, immutable: true },
     attemptId: { type: String, required: true, match: surveyAttemptIdPattern, immutable: true },
     channelId: { type: mongoose.Schema.Types.ObjectId, ref: "SurveyChannel", immutable: true },
+    openedOnly: Boolean,
     lastChapterId: String,
-    startedAt: { type: Date, required: true, immutable: true },
+    openedAt: { type: Date, immutable: true },
+    startedAt: { type: Date, immutable: true },
     lastActivityAt: { type: Date, required: true },
 }, { strict: "throw", autoCreate: false, autoIndex: false });
 

@@ -80,7 +80,7 @@ function LoadSurvey({ slug, channel }: { slug: string; channel: string | null })
 
 export function SurveyForm({ activeSurvey, preview = false }: { activeSurvey: PublicSurvey; preview?: boolean }) {
     const [{ survey, draft: restoredDraft }] = useState(() => preview
-        ? { survey: activeSurvey, draft: { attemptId: "", chapterId: activeSurvey.chapters[0]?.id ?? "", answers: {} } }
+        ? { survey: activeSurvey, draft: { attemptId: "", chapterId: activeSurvey.chapters[0]?.id ?? "", answers: {}, started: false } }
         : readSurveySession(activeSurvey));
     const [draft, setDraft] = useState(restoredDraft);
     const firstChapter = survey.chapters[0];
@@ -103,7 +103,7 @@ export function SurveyForm({ activeSurvey, preview = false }: { activeSurvey: Pu
     const previous = route.chapters[index - 1];
     const next = route.chapters[index + 1];
 
-    useSurveyActivity(survey, draft.attemptId, chapter.id,
+    useSurveyActivity(survey, draft.attemptId, chapter.id, draft.started,
         !preview && !showThanks && !closed && activeSurvey.measureAbandonment === true);
 
     useEffect(() => {
@@ -125,12 +125,13 @@ export function SurveyForm({ activeSurvey, preview = false }: { activeSurvey: Pu
 
     function goTo(id: string) {
         hasNavigated.current = true;
-        setDraft(previous => ({ ...previous, chapterId: id }));
+        setDraft(previous => ({ ...previous, chapterId: id, started: true }));
     }
 
     function updateAnswer(questionId: string, value: SurveyAnswer) {
         setDraft(previous => ({
             ...previous,
+            started: true,
             answers: resolveSurveyRoute(survey.chapters, { ...previous.answers, [questionId]: value }).answers,
         }));
     }
@@ -206,6 +207,13 @@ export function SurveyForm({ activeSurvey, preview = false }: { activeSurvey: Pu
                                 {saved === false && "השמירה במכשיר אינה זמינה."}
                             </span>
                         </p>
+                        {chapter.id === firstChapter.id && survey.introduction && (
+                            <section aria-label="פתיח לשאלון">
+                                {survey.introduction.split(/\n\s*\n/).map((paragraph, index) => (
+                                    <p key={index}>{paragraph}</p>
+                                ))}
+                            </section>
+                        )}
                         <fieldset className={styles.questions} disabled={isSubmitting}>
                             {chapter.questions.map(question => (
                                 <SurveyQuestionField
@@ -249,7 +257,7 @@ export function SurveyForm({ activeSurvey, preview = false }: { activeSurvey: Pu
                         </figure>
                         <div className={styles.editorialCopy}>
                             <h1 id="survey-title"><span>{titleLead}</span>{" "}{titleRest.join(" ")}</h1>
-                            <p>{preview && survey.introduction ? survey.introduction : "שאלון קצר על החיים, הפעילות והצרכים בקהילה ביפו."}</p>
+                            <p>שאלון קצר על החיים, הפעילות והצרכים בקהילה ביפו.</p>
                         </div>
                     </aside>
                 </div>

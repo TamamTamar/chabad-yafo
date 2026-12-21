@@ -95,9 +95,9 @@ export function surveyHttpStatus(error: unknown) {
     return isAxiosError(error) ? error.response?.status : undefined;
 }
 
-export async function recordSurveyActivity(survey: PublicSurvey, attemptId: string, chapterId: string) {
+export async function recordSurveyActivity(survey: PublicSurvey, attemptId: string, chapterId: string, started: boolean) {
     await http.post(`/surveys/${encodeURIComponent(survey.slug)}/activity`,
-        { version: survey.version, attemptId, chapterId },
+        { version: survey.version, attemptId, chapterId, started },
         { params: survey.channel === null ? undefined : { channel: survey.channel }, ...publicRequest });
 }
 

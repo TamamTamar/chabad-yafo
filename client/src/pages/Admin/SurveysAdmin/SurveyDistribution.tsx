@@ -148,15 +148,19 @@ export default function SurveyDistribution() {
                         }} />
                     הפעלת מדידה לאחר אישור מדיניות הפרטיות
                 </label>
-                <p className={styles.explanation}>ניסיון ללא הגשה נספר כנטישה אחרי {data.inactivityHours} שעות ללא פעילות. שיעור ההשלמה מחושב מתוך ההתחלות שנמדדו.</p>
+                <p className={styles.explanation}>מילוי מתחיל במענה לשאלה או במעבר פרק. ניסיון שהתחיל וטרם הוגש נספר כנטישה אחרי {data.inactivityHours} שעות ללא פעילות. בחזרה מאותו דפדפן, אם הטיוטה נשמרה, הניסיון חוזר למצב בתהליך. שיעור ההתחלה מחושב מתוך הפתיחות, ושאר השיעורים מתוך ההתחלות.</p>
                 <dl className={styles.metrics}>
+                    <div><dt>פתיחות</dt><dd>{data.opened ?? data.started}</dd></div>
                     <div><dt>התחלות</dt><dd>{data.started}</dd></div>
                     <div><dt>השלמות</dt><dd>{data.complete}</dd></div>
+                    <div><dt>שיעור התחלה</dt><dd>{(data.opened ?? data.started) ? percent.format(data.started / (data.opened ?? data.started)) : "—"}</dd></div>
                     <div><dt>שיעור השלמה</dt><dd>{data.started ? percent.format(data.complete / data.started) : "—"}</dd></div>
                     <div><dt>בתהליך</dt><dd>{data.inProgress}</dd></div>
                     <div><dt>נטישות</dt><dd>{data.abandoned}</dd></div>
+                    <div><dt>שיעור נטישה</dt><dd>{data.started ? percent.format(data.abandoned / data.started) : "—"}</dd></div>
+                    <div><dt>שיעור בתהליך</dt><dd>{data.started ? percent.format(data.inProgress / data.started) : "—"}</dd></div>
                 </dl>
-                {data.started === 0 && <p>עדיין אין ניסיונות שנמדדו.</p>}
+                {(data.opened ?? data.started) === 0 && <p>עדיין אין ניסיונות שנמדדו.</p>}
                 {data.started > 0 && breakdown && <>
                     <div className={styles.actions}>
                         <h3>נטישות לפי פרק אחרון</h3>

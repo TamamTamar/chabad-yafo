@@ -6,6 +6,7 @@ export interface SurveyDraft {
     readonly attemptId: string;
     readonly chapterId: string;
     readonly answers: SurveyAnswers;
+    readonly started: boolean;
 }
 
 const attemptIdPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
@@ -42,7 +43,10 @@ function restoreDraft(survey: PublicSurvey, draft: unknown): SurveyDraft | undef
     const route = resolveSurveyRoute(survey.chapters, Object.fromEntries(candidates));
     const chapter = route.chapters.find(item => item.id === draft.chapterId) ?? route.chapters[0];
     if (!chapter) return undefined;
-    return { attemptId: draft.attemptId, chapterId: chapter.id, answers: route.answers };
+    return {
+        attemptId: draft.attemptId, chapterId: chapter.id, answers: route.answers,
+        started: draft.started === true || candidates.length > 0 || chapter.id !== route.chapters[0]?.id,
+    };
 }
 
 export function readSurveySession(activeSurvey: PublicSurvey): { survey: PublicSurvey; draft: SurveyDraft } {
@@ -79,7 +83,7 @@ export function readSurveySession(activeSurvey: PublicSurvey): { survey: PublicS
     const route = resolveSurveyRoute(activeSurvey.chapters, {});
     return {
         survey: activeSurvey,
-        draft: { attemptId: crypto.randomUUID(), chapterId: route.chapters[0]?.id ?? "", answers: {} },
+        draft: { attemptId: crypto.randomUUID(), chapterId: route.chapters[0]?.id ?? "", answers: {}, started: false },
     };
 }
 
