@@ -43,7 +43,52 @@ try{
  await page.goto('http://localhost:5173/daycare-registration');await waitData();for(const width of [390,768,1440])await snapshot('open',width);
  // A stale open page must handle an authoritative closure response during submit.
  let latest=(await(await fetch(api+'/api/admin/daycare/registration-settings',{headers})).json()).data.settings;await fetch(api+'/api/admin/daycare/registration-settings',{method:'PATCH',headers,body:JSON.stringify({revision:latest.revision,changes:{registrationOpen:false}})});await page.locator('#parentName').fill('הורה בדיקה בעת סגירה');await page.locator('#phone').fill('0501234567');await page.locator('#childName').fill('תינוק בדיקה בעת סגירה');await page.locator('#birthDate').fill('2026-07-01');const denied=page.waitForResponse(r=>r.url().includes('/api/daycare-registrations')&&r.request().method()==='POST');await page.getByRole('button',{name:'שליחת פרטים להרשמה'}).click();assert.equal((await denied).status(),403);await page.getByRole('heading',{name:'ההרשמה סגורה כרגע לפניות חדשות'}).waitFor();latest=(await(await fetch(api+'/api/admin/daycare/registration-settings',{headers})).json()).data.settings;await fetch(api+'/api/admin/daycare/registration-settings',{method:'PATCH',headers,body:JSON.stringify({revision:latest.revision,changes:{registrationOpen:true}})});await refresh();await page.locator('main form').waitFor();
- const safari=await webkit.launch({headless:true});try{const sc=await safari.newContext({isMobile:true,hasTouch:true,reducedMotion:'reduce'});await sc.route('**/*',routeHandler);const sp=await sc.newPage();for(const width of [390,768,1440]){await sp.setViewportSize({width,height:1000});await sp.goto('http://localhost:5173/daycare-registration');await sp.getByText('4,200 ₪',{exact:true}).waitFor();await sp.evaluate(()=>document.fonts.ready);assert.equal(await sp.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);await sp.getByText('07:30–11:45',{exact:true}).waitFor();await sp.locator('#birthDate').fill('2026-07-01');assert.equal(await sp.locator('#birthDate').inputValue(),'2026-07-01');if(process.env.DAYCARE_SETTINGS_SCREENSHOTS==='true')await sp.screenshot({path:path.join(out,`webkit-open-${width}.png`),fullPage:true})}await sc.close()}finally{await safari.close()}
+ const safari = await webkit.launch({headless:true});
+ try {
+  const sc = await safari.newContext({isMobile:true,hasTouch:true,reducedMotion:'reduce'});
+  await sc.route('**/*',routeHandler);
+  const sp = await sc.newPage();
+  const date = sp.locator('#birthDate');
+  for (const width of [320, 375, 390, 414, 430, 768, 1440]) {
+   await sp.setViewportSize({width,height:1000});
+   await sp.goto('http://localhost:5173/daycare-registration');
+   await sp.getByText('4,200 ₪',{exact:true}).waitFor();
+   await sp.getByText('07:30–11:45',{exact:true}).waitFor();
+   await sp.evaluate(()=>document.fonts.ready);
+   const checkFields = async (state) => {
+    const layout = await sp.locator('main form').evaluate(form => {
+     const bounds = form.getBoundingClientRect();
+     const fields = [...form.querySelectorAll('input')].map(input => {
+      const rect = input.getBoundingClientRect();
+      const column = input.parentElement.getBoundingClientRect();
+      return {width:rect.width, height:rect.height, fillsColumn:
+       Math.abs(rect.left-column.left)<1 && Math.abs(rect.right-column.right)<1,
+       withinForm:rect.left>=bounds.left-1 && rect.right<=bounds.right+1};
+     });
+     return {fields, overflow:document.documentElement.scrollWidth>innerWidth};
+    });
+    const label = `WebKit ${width}px ${state}`;
+    assert.equal(layout.overflow,false,label);
+    assert.equal(layout.fields.length,4,label);
+    assert.ok(layout.fields.every(f=>f.fillsColumn && f.withinForm &&
+     Math.abs(f.width-layout.fields[0].width)<1 && f.height===layout.fields[0].height),label);
+   };
+   await checkFields('empty');
+   if (width===375) {
+    await sp.getByRole('button',{name:'שליחת פרטים להרשמה'}).click();
+    assert.equal(await date.getAttribute('aria-invalid'),'true');
+    await checkFields('invalid');
+   }
+   await date.focus();
+   await checkFields('focused');
+   await date.fill('2026-07-01');
+   assert.equal(await date.inputValue(),'2026-07-01');
+   await checkFields('filled');
+   if(process.env.DAYCARE_SETTINGS_SCREENSHOTS==='true')await sp.screenshot({path:path.join(out,`webkit-open-${width}.png`),fullPage:true});
+  }
+  console.log('PASS WebKit: four equal fields within form bounds at 320–430px, tablet and desktop; empty, invalid, focused and filled date.');
+  await sc.close();
+ } finally { await safari.close(); }
  // Wave one hides only new infant creation; existing links and historical creation stay usable.
  if(process.env.DAYCARE_WAVE1_TEST==='true'){
   waveOneList=true;

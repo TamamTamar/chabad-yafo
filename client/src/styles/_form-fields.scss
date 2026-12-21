@@ -181,6 +181,20 @@ $mobile: 640px;
     @include public.focus;
 }
 
+// Opt in on native date inputs in narrow public layouts. The iOS theme can
+// impose its own intrinsic size; removing its paint keeps the native picker.
+@mixin public-date-sizing {
+    display: block;
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    @supports (-webkit-touch-callout: none) {
+        -webkit-appearance: none;
+        appearance: none;
+    }
+}
+
 @mixin public-choice {
     @include choice;
     inline-size: 20px;

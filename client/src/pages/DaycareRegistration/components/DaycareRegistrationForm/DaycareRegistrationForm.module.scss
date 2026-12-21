@@ -10,11 +10,12 @@
 .formBox { @include fields.public-tokens; padding: 16px 14px 12px; border: 1px solid #eee8dc; border-radius: 26px; background: $ui-surface-warm; box-shadow: none; }
 .formHeader { margin-bottom: 12px; text-align: center; }
 .formTitle { margin: 0; color: $brand-primary; font-size: 24px; line-height: 1.25; font-weight: 700; }
-.form { display: grid; gap: 8px; align-items: start; }
-.fieldGroup { display: grid; gap: 0; min-width: 0; }
+.form { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; align-items: start; }
+.fieldGroup { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; min-width: 0; }
 .fieldLabel { @include fields.public-label; display: inline-flex; align-items: center; gap: 4px; margin-bottom: var(--field-label-gap); }
 .required { color: $brand-gold-dark; font-size: 16px; font-weight: 400; }
 .fieldInput { @include fields.public-control; }
+.fieldInput[type="date"] { @include fields.public-date-sizing; }
 .fieldInput:focus:not(:focus-visible) { outline: none; border-color: $public-field-border; }
 .fieldInput:focus-visible { border-color: $brand-primary; }
 .fieldInput[aria-invalid="true"] { border-color: $ui-error; }
