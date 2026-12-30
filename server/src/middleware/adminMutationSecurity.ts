@@ -25,6 +25,8 @@ const getTrustedOrigins = () => {
         [...builtInTrustedOrigins, ...configuredOrigins]
             .map(normalizeOrigin)
             .filter((origin): origin is string => Boolean(origin))
+            .filter((origin) => process.env.NODE_ENV !== 'production' ||
+                (origin.startsWith('https://') && !['localhost', '127.0.0.1', '[::1]'].includes(new URL(origin).hostname)))
     );
 };
 

@@ -34,7 +34,11 @@ export function resolveAdminLocation(pathname: string, search: string) {
     let groupId = 'internal';
     let itemId = 'projects';
     let legacyTitle: string | undefined;
-    if (pathname === '/admin/surveys' || pathname.startsWith('/admin/surveys/')) {
+    if (pathname === '/admin/users') {
+        itemId = ''; legacyTitle = 'ניהול מנהלים';
+    } else if (pathname === '/admin/account') {
+        itemId = ''; legacyTitle = 'החשבון שלי';
+    } else if (pathname === '/admin/surveys' || pathname.startsWith('/admin/surveys/')) {
         groupId = 'research'; itemId = 'surveys';
     } else if (pathname === '/admin/campaign-donations') {
         groupId = 'campaigns'; itemId = 'hanukkah';

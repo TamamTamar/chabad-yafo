@@ -65,7 +65,7 @@ try {
     };
     delete env.MONGO_URI;
     delete env.MAFTIR_YONA_OUTBID_WEBHOOK_URL;
-    const files = process.argv.includes('--all')
+    const files = process.argv.includes('--resilience-only') ? ['dist/tests/databaseResilience.test.js'] : process.argv.includes('--all')
         ? (await readdir('dist/tests')).filter(name => name.endsWith('.test.js')).map(name => `dist/tests/${name}`)
         : ['shifraPua', 'shifraPlanning', 'arbaatHaminimRoutes', 'maftirYonaRoutes', 'databaseResilience'].map(name => `dist/tests/${name}.test.js`);
     const tests = spawn(process.execPath, ['--test', ...files], { env, stdio: 'inherit' });

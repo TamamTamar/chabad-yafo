@@ -6,7 +6,7 @@ import AdminNavigation from '../AdminNavigation/AdminNavigation';
 import { resolveAdminLocation } from '../AdminNavigation/adminNavigationConfig';
 import styles from './AdminShell.module.scss';
 
-export default function AdminShell({ children, adminLabel }: { children: ReactNode; adminLabel?: string }) {
+export default function AdminShell({ children, adminLabel, personalAccount = false }: { children: ReactNode; adminLabel?: string; personalAccount?: boolean }) {
     const [mobile, setMobile] = useState(() => typeof window !== "undefined" && !window.matchMedia("(min-width: 1100px)").matches);
     const dialog = useRef<HTMLDialogElement>(null);
     const menu = useRef<HTMLButtonElement>(null);
@@ -42,12 +42,12 @@ export default function AdminShell({ children, adminLabel }: { children: ReactNo
         return () => { media.removeEventListener('change', onChange); if (dialogNode?.open) document.body.style.overflow = previousOverflow.current; };
     }, []);
     return <div className={`${styles.shell} ${modernDark ? styles.modernDark : ""}`} dir="rtl" data-admin-theme={modernDark ? "modern-dark" : undefined}>
-        <aside className={styles.sidebar} aria-label="תפריט ניהול">{!mobile && <AdminNavigation modernDark={modernDark} />}</aside>
+        <aside className={styles.sidebar} aria-label="תפריט ניהול">{!mobile && <AdminNavigation modernDark={modernDark} personalAccount={personalAccount} />}</aside>
         <button ref={menu} className={styles.menu} type="button" aria-label="פתיחת תפריט ניהול" aria-haspopup="dialog" onClick={show}><Menu size={20} /></button>
         <dialog ref={dialog} className={styles.drawer} aria-label="תפריט ניהול" onClose={restore} onKeyDown={trapFocus}
             onClick={event => { if (event.target === event.currentTarget) { const box = event.currentTarget.getBoundingClientRect(); if (event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom) close(); } }}>
             <button type="button" autoFocus className={styles.close} aria-label="סגירת תפריט ניהול" onClick={close}><X size={20} /></button>
-            {mobile && <AdminNavigation onNavigate={close} modernDark={modernDark} />}
+            {mobile && <AdminNavigation onNavigate={close} modernDark={modernDark} personalAccount={personalAccount} />}
         </dialog>
         <div className={styles.workspace} id="admin-workspace" tabIndex={-1}>
             {modernDark && <header className={styles.topBar}>

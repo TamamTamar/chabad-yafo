@@ -3,6 +3,7 @@ import { createBrowserRouter, Navigate } from "react-router-dom";
 import ProtectedRouteAdmin from "../components/ProtectedRouteAdmin/ProtectedRouteAdmin";
 import Root from "./Root";
 import RouteErrorPage from "./RouteErrorPage";
+import { loadAdminPasswordResetLink } from '../services/adminPasswordResetLink';
 
 const ShifraPua = lazy(() => import("../pages/ShifraPua/ShifraPua"));
 const ShifraPuaAdmin = lazy(() => import("../pages/Admin/ShifraPuaAdmin/ShifraPuaAdmin"));
@@ -14,6 +15,11 @@ const AboutPage = lazy(() => import("../pages/AboutPage/AboutPage"));
 const AdminDashboard = lazy(() => import("../pages/AdminDashboard/AdminDashboard"));
 const CampaignDonationsAdmin = lazy(() => import("../pages/Admin/CampaignDonations/CampaignDonationsAdmin"));
 const AdminLogin = lazy(() => import("../pages/AdminLogin/AdminLogin"));
+const AdminForgotPassword = lazy(() => import('../pages/AdminPasswordRecovery/AdminPasswordRecovery').then(module => ({ default: module.AdminForgotPassword })));
+const AdminResetPassword = lazy(() => import('../pages/AdminPasswordRecovery/AdminPasswordRecovery').then(module => ({ default: module.AdminResetPassword })));
+const AdminAccount = lazy(() => import('../pages/AdminAccount/AdminAccount'));
+const AdminUsers = lazy(() => import('../pages/AdminUsers/AdminUsers'));
+const AdminAcceptInvitation = lazy(() => import('../pages/AdminPasswordRecovery/AdminAcceptInvitation'));
 const DaycareAdmin = lazy(() => import("../pages/Admin/DaycareAdmin/DaycareAdmin"));
 const DaycareOnboardingAdmin = lazy(
     () => import("../pages/Admin/DaycareOnboarding/DaycareOnboardingAdmin")
@@ -146,6 +152,11 @@ export const router = createBrowserRouter([
             {
                 path: "admin/login", element: < AdminLogin />
             },
+            { path: 'admin/forgot-password', element: <AdminForgotPassword /> },
+            { path: 'admin/reset-password', loader: loadAdminPasswordResetLink, element: <AdminResetPassword /> },
+            { path: 'admin/account', element: <ProtectedRouteAdmin><AdminAccount /></ProtectedRouteAdmin> },
+            { path: 'admin/users', element: <ProtectedRouteAdmin><AdminUsers /></ProtectedRouteAdmin> },
+            { path: 'admin/accept-invitation', loader: loadAdminPasswordResetLink, element: <AdminAcceptInvitation /> },
             {
                 path: "gallery",
                 element: <GalleryPage />,

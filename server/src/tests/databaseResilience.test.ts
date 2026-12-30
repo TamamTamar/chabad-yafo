@@ -152,7 +152,13 @@ test('local database: lost acknowledgements, real network outage and safe recove
                 call('/registrations', 'POST', { ...payload, birthDate: '2026-02-01' }),
                 call('/admin/daycare/finance', 'PATCH', financeRetry),
             ]);
-            assert.deepEqual(failures.map(result => result.status), [500, 500, 503, 500, 400]);
+            // Admin authentication now depends on MongoDB and fails closed with the
+            // approved temporary-unavailability contract before any mutation runs.
+            assert.deepEqual(failures.map(result => result.status), [503, 503, 503, 500, 503]);
+            for (const failure of [failures[0], failures[1], failures[2], failures[4]]) {
+                assert.equal(failure.body.code, 'AUTH_TEMPORARILY_UNAVAILABLE');
+                assert.doesNotMatch(JSON.stringify(failure.body), /Mongo|stack|password|mongodb:\/\//);
+            }
             assert.ok(failures.every(result => result.body.success === false));
         } finally { blocked = false; }
         // These queries also wait for normal driver recovery; no manual reconnect.

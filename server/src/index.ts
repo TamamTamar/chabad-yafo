@@ -39,6 +39,8 @@ import { chatAssistantRoutes } from "./routes/chatAssistantRoutes";
 import { campaignRoutes } from "./routes/campaignRoutes";
 import { surveyPublicRoutes } from "./routes/surveyPublicRoutes";
 import { surveyAdminRoutes } from "./routes/admin/surveyAdminRoutes";
+import { assertAdminAuthStartup } from './services/adminAuthService';
+import { adminUserRoutes } from './routes/adminUserRoutes';
 
 loadRuntimeEnvironment();
 
@@ -76,7 +78,7 @@ app.use((error: unknown, req: express.Request, res: express.Response, next: expr
         });
         return;
     }
-    if (requestPath === "/api/daycare-registrations" || requestPath.startsWith("/api/admin/daycare/public-registrations/") || requestPath === "/api/auth/login") {
+    if (requestPath === "/api/daycare-registrations" || requestPath.startsWith("/api/admin/daycare/public-registrations/") || requestPath.startsWith('/api/auth/') || requestPath === '/api/admin/users' || requestPath.startsWith('/api/admin/users/')) {
         res.status(400).json({ success: false, message: "הבקשה אינה תקינה. בדקו את הפרטים ונסו שוב." });
         return;
     }
@@ -120,6 +122,7 @@ app.use(
     "/api/admin/daycare/onboarding",
     daycareOnboardingAdminRoutes
 );
+app.use('/api/admin/users', adminUserRoutes);
 app.use("/api/admin", adminRoutes);
 app.use("/api/admin/projects", projectRoutes);
 app.use("/api/auth", adminAuthRoutes);
@@ -136,6 +139,7 @@ const startServer = async () => {
     try {
         logger.log("Connecting to Mongo...");
         await connectDB();
+        await assertAdminAuthStartup();
         if (!process.argv.includes('--production')) {
             const managed = mongoConnectionPolicy().managed!;
             app.get('/__safe-runtime', (_req, res) => res.json({ proof:createHash('sha256').update(managed.nonce).digest('hex') }));

@@ -14,6 +14,8 @@ const Root = () => {
     const previousPagePath = useRef(`${pathname}${search}`);
 
     useEffect(() => {
+        // Reset fragments contain credentials, not DOM anchors; the route clears them.
+        if (['/admin/reset-password', '/admin/accept-invitation'].includes(pathname.replace(/\/+$/, ''))) return;
         if (hash) {
             const timer = setTimeout(() => {
                 const element = document.querySelector(hash);

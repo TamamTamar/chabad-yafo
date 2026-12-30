@@ -1,12 +1,12 @@
 import { useEffect, useState } from 'react';
-import { ChevronDown, LogOut, Landmark } from 'lucide-react';
+import { ChevronDown, LogOut, Landmark, CircleUserRound } from 'lucide-react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { logoutAdmin } from '../../services/adminAuthService';
 import { adminGroups, resolveAdminLocation } from './adminNavigationConfig';
 import styles from './AdminNavigation.module.scss';
 
 const storageKey = 'admin.navigation.groups';
-export default function AdminNavigation({ onNavigate, modernDark = false }: { onNavigate?: () => void; modernDark?: boolean }) {
+export default function AdminNavigation({ onNavigate, modernDark = false, personalAccount = false }: { onNavigate?: () => void; modernDark?: boolean; personalAccount?: boolean }) {
     const { pathname, search } = useLocation();
     const navigate = useNavigate();
     const active = resolveAdminLocation(pathname, search);
@@ -47,6 +47,8 @@ export default function AdminNavigation({ onNavigate, modernDark = false }: { on
             </section>)}
         </nav>
         <div className={styles.bottom}>{error && <p role="alert">{error}</p>}
+            {personalAccount && <><Link className={styles.link} to="/admin/users" onClick={onNavigate} aria-current={pathname === '/admin/users' ? 'page' : undefined}><CircleUserRound size={18} aria-hidden="true" />ניהול מנהלים</Link>
+                <Link className={styles.link} to="/admin/account" onClick={onNavigate} aria-current={pathname === '/admin/account' ? 'page' : undefined}><CircleUserRound size={18} aria-hidden="true" />החשבון שלי</Link></>}
             <button type="button" className={styles.link} onClick={logout} disabled={loggingOut}><LogOut size={18} aria-hidden="true" />{loggingOut ? 'יוצאים…' : 'יציאה'}</button>
         </div>
     </div>;

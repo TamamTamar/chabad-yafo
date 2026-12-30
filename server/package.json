@@ -8,6 +8,7 @@
     "dev:hanukkah": "npm run dev -- --hanukkah",
     "build": "tsc",
     "test": "npm run build && node scripts/run-unit-tests.cjs",
+    "test:auth": "npm run build && node scripts/test-admin-auth.cjs",
     "test:db": "npm run build && node scripts/test-local-database.mjs",
     "start": "node dist/index.js --production",
     "clean": "rm -rf node_modules package-lock.json && npm install",
@@ -15,6 +16,7 @@
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1085.0",
+    "argon2": "^0.44.0",
     "axios": "^1.16.1",
     "cors": "^2.8.5",
     "dotenv": "^16.6.1",

@@ -1,4 +1,5 @@
 import axios from "axios";
+import { adminLoginUrl } from './adminAuthNavigation';
 
 export const apiBaseUrl = import.meta.env.VITE_API_URL
     ?? "/api";
@@ -14,14 +15,16 @@ const http = axios.create({
 http.interceptors.request.use((config) => {
     if (config.url?.startsWith("/surveys/")) return config;
 
-    const localAdminToken = window.sessionStorage.getItem("local_admin_token");
+    let localAdminToken: string | null = null;
+    if (import.meta.env.DEV && ['localhost', '127.0.0.1', '[::1]'].includes(window.location.hostname)) {
+        try { localAdminToken = window.sessionStorage.getItem('local_admin_token'); } catch { /* Cookie-only authentication. */ }
+    }
 
-    // Axios removes Content-Type from bodyless DELETE requests. Admin mutations
-    // intentionally require JSON as a CSRF safeguard, so keep DELETE requests
-    // compliant by sending an explicit empty JSON object.
+    // Bodyless admin/auth mutations still need JSON for the server's CSRF policy.
+    // Multipart uploads retain their own content type and body unchanged.
     if (
-        config.method?.toLowerCase() === "delete" &&
-        config.url?.startsWith("/admin/") &&
+        ['post', 'put', 'patch', 'delete'].includes(config.method?.toLowerCase() ?? '') &&
+        (config.url?.startsWith('/admin/') || config.url?.startsWith('/auth/')) &&
         config.data === undefined
     ) {
         config.data = {};
@@ -39,11 +42,14 @@ http.interceptors.response.use(
     (response) => response,
     (error) => {
         if (error.response?.status === 401) {
-            const isAdminPage = window.location.pathname.startsWith("/admin");
-            const isLoginPage = window.location.pathname === "/admin/login";
+            const isAdminPage = /^\/admin(?:\/|$)/.test(window.location.pathname);
+            const isLoginPage = /^\/admin\/(?:login|forgot-password|reset-password|accept-invitation)\/?$/.test(window.location.pathname);
+            // Session probes are handled by React so outages never become forced logouts.
+            const isSessionProbe = error.config?.url === '/auth/me';
+            const isLogout = error.config?.url === '/auth/logout';
 
-            if (isAdminPage && !isLoginPage) {
-                window.location.replace("/admin/login");
+            if (isAdminPage && !isLoginPage && !isSessionProbe && !isLogout) {
+                window.location.replace(adminLoginUrl(`${window.location.pathname}${window.location.search}${window.location.hash}`, error.response?.data?.code));
             }
         }
 

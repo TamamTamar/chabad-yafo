@@ -4,6 +4,7 @@ const {once}=require('node:events');
 const fs=require('node:fs/promises');const path=require('node:path');const os=require('node:os');const net=require('node:net');const crypto=require('node:crypto');
 const {MongoClient}=require('mongodb');
 const mode=process.argv.includes('--test')?'test':'development';
+const authReadiness=mode==='test'&&process.argv.includes('--auth-readiness');
 const serverRoot=path.resolve(__dirname,'..');const children=[];let root;let stopping;
 const discoveryFile=path.join(serverRoot,'tmp','dev-runtime.json');
 let discoveryPublished=false;
@@ -37,6 +38,12 @@ process.once('SIGINT',()=>stop().then(()=>process.exit(130)));process.once('SIGT
    JWT_SECRET:crypto.randomBytes(32).toString('hex'),ADMIN_PASSWORD:crypto.randomBytes(24).toString('hex'),
    TWILIO_ACCOUNT_SID:'AC'+'0'.repeat(32),TWILIO_AUTH_TOKEN:'isolated-only',TWILIO_WHATSAPP_FROM:'whatsapp:+10000000000',ADMIN_WHATSAPP_TO:'whatsapp:+10000000001',
    DAYCARE_PII_ENCRYPTION_KEY:crypto.randomBytes(32).toString('base64'),PLAYWRIGHT_MODULE:process.env.PLAYWRIGHT_MODULE};
+  if(authReadiness){
+   Object.assign(env,{ADMIN_AUTH_MODE:'transition',ADMIN_AUTH_JWT_SECRET:crypto.randomBytes(32).toString('hex'),
+    ADMIN_AUTH_TRANSITION_UNTIL:new Date(Date.now()+3600000).toISOString(),DAYCARE_INFANT_ONBOARDING_ENABLED:'true'});
+   const prepare=spawn(process.execPath,['--require',path.join(__dirname,'safe-network-preload.cjs'),path.join(__dirname,'test-auth-readiness-integration.cjs'),'--prepare'],{cwd:root,env,stdio:'inherit'});
+   children.push(prepare);const [code]=await once(prepare,'exit');if(code!==0)throw Error('AUTH_READINESS_PREPARATION_FAILED');
+  }
   if (mode === 'development' && process.argv.includes('--hanukkah')) {
    const seed = spawn(process.execPath, ['--require', path.join(__dirname, 'safe-network-preload.cjs'), path.join(__dirname, 'seed-hanukkah.cjs')], { cwd: root, env, stdio: 'inherit' });
    children.push(seed);
@@ -66,8 +73,8 @@ process.once('SIGINT',()=>stop().then(()=>process.exit(130)));process.once('SIGT
   await fs.writeFile(path.join(root,'login.txt'),env.ADMIN_PASSWORD,{mode:0o600});
   console.log('Verified isolated MongoDB: owned PID, fresh dbpath, fresh database, nonce, loopback only; no inherited credentials.');
   if(mode==='test'){
-   const test=spawn(process.execPath,[path.join(__dirname,'test-children-integration.cjs')],{cwd:serverRoot,env:{...env,SAFE_API_ORIGIN:`http://127.0.0.1:${apiPort}`,SAFE_WEB_ORIGIN:`http://127.0.0.1:${webPort}`},stdio:'inherit'});children.push(test);const [code]=await once(test,'exit');process.exitCode=code??1;
-   if (code===0) {
+   const test=spawn(process.execPath,[...(authReadiness?['--require',path.join(__dirname,'safe-network-preload.cjs')]:[]),path.join(__dirname,authReadiness?'test-auth-readiness-integration.cjs':'test-children-integration.cjs')],{cwd:serverRoot,env:{...env,SAFE_API_ORIGIN:`http://127.0.0.1:${apiPort}`,SAFE_WEB_ORIGIN:`http://127.0.0.1:${webPort}`},stdio:'inherit'});children.push(test);const [code]=await once(test,'exit');process.exitCode=code??1;
+   if (code===0 && !authReadiness) {
     const mocks=spawn(process.execPath,[path.join(serverRoot,'../client/scripts/test-registration-original.cjs')],{cwd:serverRoot,env:{...env,ADMIN_TEST_ORIGIN:`http://127.0.0.1:${webPort}`},stdio:'inherit'});children.push(mocks);const [mockCode]=await once(mocks,'exit');process.exitCode=mockCode??1;
    }
   }else{

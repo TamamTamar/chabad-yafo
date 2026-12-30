@@ -1,0 +1,7 @@
+.section { padding: 0 20px 32px; display: flex; justify-content: center; }
+.section .card { width: 100%; max-width: 640px; padding: 24px; box-shadow: none; }
+.card { h2 { margin: 0 0 8px; font-size: 23px; } p { margin: 4px 0; line-height: 1.5; color: var(--admin-muted); } }
+.list { list-style: none; padding: 0; margin: 20px 0; li { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 16px 0; border-bottom: 1px solid var(--admin-divider); flex-wrap: wrap; } strong { display: inline-block; margin-inline-end: 8px; } }
+.card .error { color: var(--admin-error); }
+.card .notice { color: var(--admin-info-text); background: var(--admin-info-bg); padding: 12px; border-radius: var(--admin-radius); }
+@media(max-width: 480px) { .section { padding-inline: 16px; } .section .card { padding: 20px; } }
