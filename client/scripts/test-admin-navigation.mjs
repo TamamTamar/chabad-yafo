@@ -36,7 +36,7 @@ const { outputFiles } = await build({
         ['/admin/daycare?tab=agreements', 'המעון', null, 'DaycareAgreements'],
         ['/admin/daycare-onboarding/123', 'המעון'],
         ['/admin/dashboard?tab=daycareRegistrations', 'המעון', null, 'AdminDaycareRegistrationsTab'],
-        ['/admin/dashboard?tab=families', 'ניהול בית חב״ד', null, 'AdminFamiliesTab'],
+        ['/admin/dashboard?tab=families', 'פעילות באתר', 'משפחות', 'AdminFamiliesTab'],
         ['/admin/dashboard?tab=unknown', 'ניהול בית חב״ד', 'פרויקטים', 'AdminProjectsTab'],
       ];
       function check([url, group, screen, component]) {
@@ -44,7 +44,7 @@ const { outputFiles } = await build({
         assert.equal(resolveAdminLocation(locationRouter.state.location.pathname, locationRouter.state.location.search).groupId, group === 'המעון' ? 'daycare' : group === 'פעילות באתר' ? 'website' : 'internal');
         if (screen) assert.equal(html.match(/<a aria-current="page"[^>]*>(.*?)<\/a>/s)?.[1].replace(/<[^>]*>/g, ''), screen);
         if (component) assert.match(html, new RegExp('data-test="' + component + '"'));
-        assert.doesNotMatch(html, /href="[^"]*tab=(families|daycareRegistrations)"/);
+        assert.doesNotMatch(html, /href="[^"]*tab=(daycareRegistrations)"/);
 
 
         if (url.includes('section=welcome')) assert.match(html, /aria-pressed="true"[^>]*>ברוכים הבאים/);

@@ -1,3 +1,5 @@
+import { Types } from 'mongoose';
+import { notificationFields } from '../services/adminNotifications/registry';
 import { Router } from "express";
 import { DaycareEnrollment } from "../models/DaycareEnrollment";
 import { requireAdmin } from "../middleware/adminAuth";
@@ -68,7 +70,8 @@ const isDuplicateKeyError = (error: unknown) =>
 
 router.post("/", async (req, res) => {
     try {
-        const payload = normalizeEnrollmentPayload(req.body);
+        const id = new Types.ObjectId();
+        const payload = { ...normalizeEnrollmentPayload(req.body), _id: id, adminNotificationEvent: undefined, ...notificationFields('enrollment', String(id)) };
         // The schema remains the authority for validating this normalized
         // public payload; the cast only bridges the unknown-safe parser.
         const enrollment = await DaycareEnrollment.create(
@@ -77,7 +80,7 @@ router.post("/", async (req, res) => {
 
         return res.status(201).json({
             success: true,
-            data: enrollment,
+            data: enrollment.toObject({ transform: (_doc, value) => { delete (value as unknown as Record<string, unknown>).adminNotificationEvent; return value; } }),
         });
     } catch (error: unknown) {
         if (isDuplicateKeyError(error)) {
@@ -94,9 +97,10 @@ router.post("/", async (req, res) => {
     }
 });
 
-router.get("/", requireAdmin, async (_req, res) => {
+router.get("/", requireAdmin, async (req, res) => {
     try {
-        const enrollments = await DaycareEnrollment.find().sort({
+        if (req.query.record !== undefined && (typeof req.query.record !== 'string' || !Types.ObjectId.isValid(req.query.record))) return res.status(400).json({ message: 'מזהה אינו תקין' });
+        const enrollments = await DaycareEnrollment.find(req.query.record ? { _id: req.query.record } : {}).sort({
             createdAt: -1,
         });
 
@@ -143,7 +147,7 @@ router.patch("/:id/status", requireAdmin, async (req, res) => {
 
         return res.json({
             success: true,
-            data: enrollment,
+            data: enrollment.toObject({ transform: (_doc, value) => { delete (value as unknown as Record<string, unknown>).adminNotificationEvent; return value; } }),
         });
     } catch {
         return res.status(400).json({

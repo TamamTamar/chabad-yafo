@@ -1,3 +1,6 @@
+import { generalPaymentNotificationIdentity } from '../services/adminNotifications/paymentIdentity';
+import { Types } from 'mongoose';
+import { notificationFields } from '../services/adminNotifications/registry';
 import express, { Router } from "express";
 
 import { Payment } from "../models/PaymentModel";
@@ -27,13 +30,13 @@ router.post("/payment-callback", express.json(), async (req, res) => {
     try {
         const body = req.body ?? {};
 
-        logger.log("Nedarim callback:", JSON.stringify(body, null, 2));
+        logger.log("Payment callback received");
 
         const statusOk =
             String(body.Status ?? "").trim().toUpperCase() === "OK";
 
         if (!statusOk) {
-            logger.log("Nedarim payment declined:", body);
+            logger.log("Payment callback declined");
             return res.status(200).send("OK");
         }
 
@@ -75,13 +78,17 @@ router.post("/payment-callback", express.json(), async (req, res) => {
             lizchut: comments,
         };
 
-        await Payment.create(paymentToSave);
+        const id = new Types.ObjectId();
+        const dedupeId = generalPaymentNotificationIdentity(body);
+        // Preserve every existing ledger write and response. Without a reliable
+        // event identity, omit only the notification rather than inventing one.
+        await Payment.create({ ...paymentToSave, _id: id, ...(dedupeId ? notificationFields('payments', String(id), undefined, undefined, 'report', dedupeId) : {}) });
 
-        logger.log("Payment saved:", paymentToSave);
+        logger.log("Payment report saved");
 
         return res.status(200).send("OK");
     } catch (error) {
-        console.error("payment-callback error:", error);
+        logger.error("Payment callback storage failed");
 
         return res.status(200).send("OK");
     }

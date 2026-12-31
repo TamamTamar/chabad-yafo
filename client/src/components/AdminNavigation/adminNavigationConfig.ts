@@ -8,6 +8,7 @@ export const adminGroups = [
             { id: 'shifra', label: 'שפרה ופועה', title: 'שפרה ופועה', to: '/admin/shifra-pua', icon: HandHeart },
             { id: 'maftir', label: 'מפטיר יונה', title: 'מפטיר יונה', to: '/admin/maftir-yona', icon: BookOpen },
             { id: 'arbaat', label: 'ארבעת המינים', title: 'ארבעת המינים', to: '/admin/arbaat-haminim', icon: Leaf },
+            { id: 'families', label: 'משפחות', title: 'משפחות', to: '/admin/dashboard?tab=families', icon: UserRoundPlus },
             { id: 'letters', label: 'מכתבים לרבי', title: 'מכתבים לרבי', to: '/admin/dashboard?tab=rebbeLetters', icon: Mail },
         ]
     },
@@ -34,7 +35,9 @@ export function resolveAdminLocation(pathname: string, search: string) {
     let groupId = 'internal';
     let itemId = 'projects';
     let legacyTitle: string | undefined;
-    if (pathname === '/admin/users') {
+    if (pathname === '/admin/notifications') {
+        itemId = ''; legacyTitle = 'התראות';
+    } else if (pathname === '/admin/users') {
         itemId = ''; legacyTitle = 'ניהול מנהלים';
     } else if (pathname === '/admin/account') {
         itemId = ''; legacyTitle = 'החשבון שלי';
@@ -56,7 +59,7 @@ export function resolveAdminLocation(pathname: string, search: string) {
     } else if (tab === 'daycareRegistrations') {
         groupId = 'daycare'; itemId = 'registration'; legacyTitle = 'פניות למעון - מסך קודם';
     } else if (tab === 'families') {
-        itemId = ''; legacyTitle = 'משפחות';
+        groupId = 'website'; itemId = 'families'; legacyTitle = 'משפחות';
     } else if (tab === 'payments') { itemId = 'payments'; }
     const group = adminGroups.find(group => group.id === groupId)!;
     const item = group.items.find(item => item.id === itemId);

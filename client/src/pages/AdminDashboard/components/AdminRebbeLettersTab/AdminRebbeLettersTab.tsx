@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useSearchParams } from 'react-router-dom';
 import { getAllRebbeLetters, updateRebbeLetterStatus } from "../../../../services/adminService";
 import type { RebbeLetterAdmin, RebbeLetterStatus } from "../../../../types/chabad";
 import styles from "./AdminRebbeLettersTab.module.scss";
@@ -7,19 +8,27 @@ import styles from "./AdminRebbeLettersTab.module.scss";
 const AdminRebbeLettersTab = () => {
     const [letters, setLetters] = useState<RebbeLetterAdmin[]>([]);
     const [loading, setLoading] = useState(true);
+    const [error, setError] = useState('');
+    const [params] = useSearchParams();
+    const record = params.get('record');
+    const visibleLetters = record ? letters.filter(letter => letter._id === record) : letters;
 
     useEffect(() => {
+        let active = true;
         const fetchLetters = async () => {
             try {
-                const data = await getAllRebbeLetters();
-                setLetters(data);
+                const data = await getAllRebbeLetters(record ?? undefined);
+                if (active) { setLetters(data); setError(''); }
+            } catch {
+                if (active) setError('לא ניתן לטעון את המכתב כרגע. נסו לרענן.');
             } finally {
-                setLoading(false);
+                if (active) setLoading(false);
             }
         };
 
         fetchLetters();
-    }, []);
+        return () => { active = false; };
+    }, [record]);
 
     const handleStatusChange = async (
         id: string,
@@ -37,13 +46,14 @@ const AdminRebbeLettersTab = () => {
     if (loading) {
         return <div className={styles.loading}>טוען...</div>;
     }
+    if (error) return <div role="alert">{error}</div>;
 
     
 
     return (
         <section className={styles.card}>
-            {letters.length === 0 ? (
-                <div className={styles.empty}>עדיין אין מכתבים</div>
+            {visibleLetters.length === 0 ? (
+                <div className={styles.empty}>{record ? 'הרשומה אינה זמינה' : 'עדיין אין מכתבים'}</div>
             ) : (
                 <div className={styles.tableWrapper}>
                     <table className={styles.table}>
@@ -61,7 +71,7 @@ const AdminRebbeLettersTab = () => {
                         </thead>
 
                         <tbody>
-                            {letters.map((letter) => (
+                            {visibleLetters.map((letter) => (
                                 <tr key={letter._id}>
                                     <td data-label="שם מלא">{letter.fullName}</td>
                                     <td data-label="שם האם">{letter.motherName}</td>

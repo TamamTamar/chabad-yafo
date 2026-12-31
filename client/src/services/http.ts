@@ -39,7 +39,11 @@ http.interceptors.request.use((config) => {
 });
 
 http.interceptors.response.use(
-    (response) => response,
+    (response) => {
+        const url = response.config.url ?? '';
+        if (url.startsWith('/admin/') && !url.startsWith('/admin/notifications') && ['post', 'patch', 'put', 'delete'].includes(response.config.method ?? '')) window.dispatchEvent(new Event('admin-data-changed'));
+        return response;
+    },
     (error) => {
         if (error.response?.status === 401) {
             const isAdminPage = /^\/admin(?:\/|$)/.test(window.location.pathname);

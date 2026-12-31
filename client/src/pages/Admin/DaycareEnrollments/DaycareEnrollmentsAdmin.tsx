@@ -1,3 +1,4 @@
+import { useSearchParams } from 'react-router-dom';
 import { useEffect, useMemo, useState } from "react";
 import type React from "react";
 import Container from "../../../components/Container/Container";
@@ -33,6 +34,8 @@ const searchableText = (enrollment: DaycareEnrollmentAdmin) =>
         .toLowerCase();
 
 const DaycareEnrollmentsAdmin = () => {
+    const [params] = useSearchParams();
+    const record = params.get('record');
     const [enrollments, setEnrollments] = useState<DaycareEnrollmentAdmin[]>([]);
     const [selectedEnrollment, setSelectedEnrollment] =
         useState<DaycareEnrollmentAdmin | null>(null);
@@ -45,22 +48,25 @@ const DaycareEnrollmentsAdmin = () => {
     const [updatingId, setUpdatingId] = useState<string | null>(null);
 
     useEffect(() => {
-        getDaycareEnrollments()
-            .then(setEnrollments)
-            .catch(() => setError("לא הצלחנו לטעון את ההרשמות הישנות"))
-            .finally(() => setLoading(false));
-    }, []);
+        let active = true;
+        getDaycareEnrollments(record ?? undefined)
+            .then(rows => { if (!active) return; setEnrollments(rows); if (record) setSelectedEnrollment(rows.find(row => row._id === record) ?? null); })
+            .catch(() => { if (active) setError("לא הצלחנו לטעון את ההרשמות המלאות"); })
+            .finally(() => { if (active) setLoading(false); });
+        return () => { active = false; };
+    }, [record]);
 
     const filteredEnrollments = useMemo(() => {
         const normalizedQuery = query.trim().toLowerCase();
         return enrollments.filter((enrollment) => {
+            if (record) return enrollment._id === record;
             const matchesQuery =
                 !normalizedQuery || searchableText(enrollment).includes(normalizedQuery);
             const matchesStatus =
                 statusFilter === "all" || enrollment.status === statusFilter;
             return matchesQuery && matchesStatus;
         });
-    }, [enrollments, query, statusFilter]);
+    }, [enrollments, query, statusFilter, record]);
 
     const handleStatusChange = async (
         enrollmentId: string,
@@ -91,7 +97,7 @@ const DaycareEnrollmentsAdmin = () => {
                 <section className={styles.header}>
                     <div>
                         <span className={styles.eyebrow}>ניהול מעון · Legacy</span>
-                        <h1 className={styles.title}>הרשמות מלאות ישנות</h1>
+                        <h1 className={styles.title}>הרשמות מלאות למעון</h1>
                         <p className={styles.description}>
                             מסך זה מיועד לצפייה בטפסים הישנים בלבד. פתיחת תיק
                             הצטרפות חדש מתבצעת בטאב „רישום” במסך ניהול המעון.
@@ -219,7 +225,7 @@ const DaycareEnrollmentsAdmin = () => {
                 )}
             </Container>
 
-            {selectedEnrollment && (
+            {selectedEnrollment && (!record || selectedEnrollment._id === record) && (
                 <div
                     className={styles.modalOverlay}
                     role="presentation"

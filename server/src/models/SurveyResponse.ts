@@ -1,3 +1,4 @@
+import { attachNotificationSchema } from '../services/adminNotifications/registry';
 import mongoose from "mongoose";
 import type { SurveyAnswer } from "../survey/resolveSurveyRoute";
 import { surveyAttemptIdPattern } from "../schemas/SurveySnapshotSchema";
@@ -48,4 +49,5 @@ surveyResponseSchema.index({ surveyId: 1, attemptId: 1 }, { unique: true });
 surveyResponseSchema.index({ versionId: 1, completedAt: -1 });
 surveyResponseSchema.index({ versionId: 1, channelId: 1, completedAt: -1 });
 
+attachNotificationSchema(surveyResponseSchema, false);
 export const SurveyResponse = mongoose.model("SurveyResponse", surveyResponseSchema);

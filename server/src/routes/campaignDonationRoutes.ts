@@ -1,3 +1,4 @@
+import { notificationFields } from '../services/adminNotifications/registry';
 import express, { Router } from 'express';
 import { createHash } from 'node:crypto';
 import { CampaignDonationIntent as Intent } from '../models/CampaignDonationIntent';
@@ -16,6 +17,7 @@ async function saveReport(auth: Record<string, unknown>, outcome: string, transa
     const update: any = {status};
     if (outcome === 'success') {
         update.reportedAt = new Date();
+        Object.assign(update, notificationFields('hanukkah', String(auth._id), undefined, undefined, 'report'));
         if (typeof transactionId === 'string' && /^[a-zA-Z0-9_-]{1,100}$/.test(transactionId)) {
             update.externalTransactionId = transactionId;
             filter.$or = [{externalTransactionId: {$exists: false}}, {externalTransactionId: transactionId}];
@@ -73,7 +75,7 @@ campaignDonationRoutes.post('/intents', async (req, res) => {
             if (existing.requestHash !== requestHash) { res.status(409).json({message: 'קיימת בקשה עם פרטים אחרים. אין לשלם שוב; פנו לבית חב״ד'}); return; }
             res.json(publicResult(existing)); return;
         }
-        const intent = await Intent.create({...data, ...auth, requestHash, status: data.requestOnly ? 'pending_review' : 'pending', expiresAt: new Date(Date.now() + 30 * 60 * 1000)});
+        const intent = await Intent.create({...data, ...auth, ...(data.requestOnly ? notificationFields('hanukkah', String(auth._id), undefined, undefined, 'request') : {}), requestHash, status: data.requestOnly ? 'pending_review' : 'pending', expiresAt: new Date(Date.now() + 30 * 60 * 1000)});
         res.status(201).json(publicResult(intent));
     } catch (error: any) {
         if (error.code === 11000) {

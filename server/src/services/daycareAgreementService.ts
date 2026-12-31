@@ -1,3 +1,4 @@
+import { appendNotification } from './adminNotifications/registry';
 import { requireMaintenanceAuthorization } from "../config/maintenanceAuthorization";
 import { createHash, randomUUID } from "node:crypto";
 import { Types } from "mongoose";
@@ -289,6 +290,7 @@ const markPendingReview = async (onboarding: InstanceType<typeof DaycareOnboardi
     onboarding.markModified("steps");
     onboarding.parentSubmittedAt = undefined;
     onboarding.overallStatus = "waitingForParent";
+    appendNotification(onboarding, 'agreement', String(agreementId), String(onboarding._id), undefined, previousStatus === 'requiresCorrection' ? 'corrected' : 'received');
     await onboarding.save();
     await createAuditEntries([
         { onboardingId: onboarding._id, actorType: "parent", actorLabel: "parent-link", action: DAYCARE_ONBOARDING_AUDIT_ACTIONS.stepStatusChanged, stepKey: "agreementSigned", previousValue: previousStatus, newValue: "pendingReview", createdAt: now },

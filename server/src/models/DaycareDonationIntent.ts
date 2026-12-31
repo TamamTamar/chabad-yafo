@@ -1,3 +1,4 @@
+import { attachNotificationSchema } from '../services/adminNotifications/registry';
 import mongoose from "mongoose";
 import type { DaycareDonationIntentDocument } from "../types/daycareDonations";
 
@@ -74,6 +75,7 @@ daycareDonationIntentSchema.index(
     { expireAfterSeconds: 60 * 60 * 24 * 30 }
 );
 
+attachNotificationSchema(daycareDonationIntentSchema, false);
 export const DaycareDonationIntent =
     (mongoose.models.DaycareDonationIntent as
         | mongoose.Model<DaycareDonationIntentDocument>

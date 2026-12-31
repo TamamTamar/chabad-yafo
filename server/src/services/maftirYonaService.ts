@@ -1,3 +1,4 @@
+import { notificationFields } from './adminNotifications/registry';
 import mongoose, { type ClientSession } from 'mongoose';
 import { createHmac } from 'node:crypto';
 import { AUCTION_ID, MaftirYonaAuction } from '../models/MaftirYonaAuction';
@@ -79,7 +80,8 @@ export async function submitBid(body: Record<string, unknown>, ipHash: string) {
         const previousLeader: PreviousLeader | null = leading?.outbidNotificationsConsent === true ? { firstName: leading.firstName, phone: leading.phone } : null;
         const receivedAt = new Date();
         const endsAt = validateOffer(auction, input.amount, leading?.amount, receivedAt);
-        const [bid] = await MaftirYonaBid.create([{ auctionId: AUCTION_ID, firstName: input.firstName, lastName: input.lastName, phone: input.phone, outbidNotificationsConsent: input.outbidNotificationsConsent, amount: input.amount, requestId: input.requestId, receivedAt, ipHash, status: 'active' }], { session });
+        const bidId = new mongoose.Types.ObjectId();
+        const [bid] = await MaftirYonaBid.create([{ _id: bidId, ...notificationFields('maftir', String(bidId)), auctionId: AUCTION_ID, firstName: input.firstName, lastName: input.lastName, phone: input.phone, outbidNotificationsConsent: input.outbidNotificationsConsent, amount: input.amount, requestId: input.requestId, receivedAt, ipHash, status: 'active' }], { session });
         auction.leadingBidId = bid._id;
         auction.endsAt = endsAt;
         await auction.save({ session });

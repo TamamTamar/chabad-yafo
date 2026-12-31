@@ -1,3 +1,4 @@
+import { attachNotificationSchema } from '../services/adminNotifications/registry';
 import mongoose from 'mongoose';
 import { campaignIntentStatuses } from '../services/campaignDonationValidation';
 const schema = new mongoose.Schema({
@@ -22,4 +23,5 @@ const schema = new mongoose.Schema({
     externalTransactionId: String,
 }, {timestamps: true});
 schema.index({externalTransactionId: 1}, {unique: true, partialFilterExpression: {externalTransactionId: {$type: 'string'}}});
+attachNotificationSchema(schema, true);
 export const CampaignDonationIntent = mongoose.model('CampaignDonationIntent', schema);

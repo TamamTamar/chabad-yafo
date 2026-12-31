@@ -1,4 +1,6 @@
 import { rebbeLetter } from "../models/RebbeLetterModel";
+import { Types } from 'mongoose';
+import { captureNotificationEvent } from './adminNotifications/registry';
 
 type CreateRebbeLetterArgs = {
     fullName: string;
@@ -21,7 +23,10 @@ export const createRebbeLetter = async (args: CreateRebbeLetterArgs) => {
         wantsUpdates,
     } = args;
 
+    const id = new Types.ObjectId();
     return rebbeLetter.create({
+        _id: id,
+        adminNotificationEvent: captureNotificationEvent('letters', String(id)),
         fullName: fullName.trim(),
         motherName: motherName.trim(),
         phone: phone?.trim() || "",

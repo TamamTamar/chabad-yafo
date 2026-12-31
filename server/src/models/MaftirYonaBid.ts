@@ -1,3 +1,4 @@
+import { attachNotificationSchema } from '../services/adminNotifications/registry';
 import mongoose from 'mongoose';
 
 const schema = new mongoose.Schema({
@@ -17,6 +18,7 @@ const schema = new mongoose.Schema({
 schema.index({ auctionId: 1, requestId: 1 }, { unique: true });
 schema.index({ auctionId: 1, status: 1, amount: -1, receivedAt: 1 });
 schema.index({ auctionId: 1, receivedAt: -1 });
+attachNotificationSchema(schema, false);
 export const MaftirYonaBid = mongoose.model('MaftirYonaBid', schema);
 
 // Shared across server processes; TTL removes abuse counters, not bids.

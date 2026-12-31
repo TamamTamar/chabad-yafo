@@ -1,3 +1,4 @@
+import { captureNotificationEvent } from '../../services/adminNotifications/registry';
 import { Router } from 'express';
 import { randomUUID, randomBytes } from 'node:crypto';
 import { CampaignDonationIntent as Intent } from '../../models/CampaignDonationIntent';
@@ -25,6 +26,7 @@ router.get('/', async (req, res) => {
                 filter.createdAt[op] = new Date(Date.parse(value + 'T00:00:00+02:00') + (key === 'to' ? 86400000 : 0));
             }
         }
+        if (typeof req.query.record === 'string') filter._id = requiredText(req.query.record, 100);
         const q = req.query.q ? requiredText(req.query.q, 100).replace(/[.*+?^${}()|[\]\\]/g, '\\$&') : '';
         if (q) filter.$or = ['donor.firstName', 'donor.lastName', 'donor.phone', 'donor.email', 'dedicationText', 'externalTransactionId'].map(key => ({[key]: {$regex: q, $options: 'i'}}));
         const rows = await Intent.find(filter).sort({createdAt: -1}).lean();
@@ -63,7 +65,8 @@ router.post('/:id/actions', async (req, res) => {
         if (patch.cancellation) patch.cancellation.actorLabel = actor.label;
         const before = Object.fromEntries(Object.keys(patch).map(k => [k, (row as any)[k]]));
         const revisionFilter = row.revision === undefined ? {revision: {$exists: false}} : {revision: row.revision};
-        const result = await Intent.updateOne({_id: row._id, ...revisionFilter, status: row.status}, {$set: patch, $inc: {revision: 1}, $push: {audit: {action: req.body.action, at: new Date(), actorId: actor.id, actorLabel: actor.label, reason: req.body.reason, before, after: patch}}});
+        const confirmedEvent = req.body.action === 'verify' && row.source === 'website' ? captureNotificationEvent('hanukkah', String(row._id), undefined, 'confirmed', 'confirmed') : undefined;
+        const result = await Intent.updateOne({_id: row._id, ...revisionFilter, status: row.status}, {$set: patch, $inc: {revision: 1}, $push: {...(confirmedEvent ? {adminNotificationEvents: confirmedEvent} : {}), audit: {action: req.body.action, at: new Date(), actorId: actor.id, actorLabel: actor.label, reason: req.body.reason, before, after: patch}}});
         if (!result.modifiedCount) { res.status(409).json({message: 'הרשומה השתנתה. רעננו ונסו שוב'}); return; }
         res.json({success: true});
     } catch (error: any) { res.status(error.code === 11000 ? 409 : 400).json({message: error.code === 11000 ? 'עסקה זו כבר רשומה' : error.message}); }

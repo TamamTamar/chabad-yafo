@@ -1,8 +1,10 @@
 import { Schema } from "mongoose";
+import { notificationEventSchema } from '../services/adminNotifications/registry';
 import type { RebbeLetter } from "../types/chabad";
 
 export const rebbeLetterSchema = new Schema<RebbeLetter>(
     {
+        adminNotificationEvent: { type: notificationEventSchema, select: false },
         fullName: {
             type: String,
             required: true,

@@ -20,6 +20,7 @@ function harness(path, services, extraSource = '') {
     const jsx = (type, props) => ({ type, props });
     const dependencies = {
         react,
+        'react-router-dom': { useSearchParams: () => [new URLSearchParams()] },
         'lucide-react': { ClipboardList: () => null, RefreshCw: () => null, Search: () => null },
         'react/jsx-runtime': { jsx, jsxs: jsx, Fragment: 'fragment' },
         'react-hook-form': {

@@ -3,6 +3,7 @@ import { ShifraPuaWeek } from '../models/ShifraPuaWeek';
 import { parseWeek, weekDate } from '../services/shifraWeekValidation';
 import { Router, type Request, type Response, type NextFunction } from 'express';
 import mongoose from 'mongoose';
+import { captureNotificationEvent } from '../services/adminNotifications/registry';
 import { ShifraPuaRegistration as Registration } from '../models/ShifraPuaRegistration';
 import { requireAdmin } from '../middleware/adminAuth';
 import { requireSecureAdminMutation } from '../middleware/adminMutationSecurity';
@@ -18,7 +19,8 @@ shifraPuaPublicRoutes.post('/', handle(async (req, res) => {
     let payload;
     try { payload = parseRegistration(req.body); } catch (error) { return invalid(res, error); }
     try {
-        await Registration.create({ ...payload, deliveryDate: nextWednesday() });
+        const id = new mongoose.Types.ObjectId();
+        await Registration.create({ _id: id, ...payload, deliveryDate: nextWednesday(), adminNotificationEvent: captureNotificationEvent('shifra', String(id)) });
     } catch (error) {
         // The unique index is also the idempotency boundary for simultaneous/retried requests.
         if ((error as { code?: number }).code !== 11000) throw error;
@@ -52,6 +54,10 @@ shifraPuaAdminRoutes.get('/', handle(async (req, res) => {
             if (typeof req.query.q !== 'string' || req.query.q.length > 120) throw new Error('חיפוש אינו תקין');
             const pattern = escapeRegex(req.query.q.trim());
             filter.$or = ['motherName', 'phone', 'address', 'contactName', 'contactPhone'].map(field => ({ [field]: { $regex: pattern, $options: 'i' } }));
+        }
+        if (req.query.record !== undefined) {
+            if (typeof req.query.record !== 'string' || !mongoose.isObjectIdOrHexString(req.query.record)) return res.status(400).json({ message: 'מזהה הרשומה אינו תקין' });
+            filter._id = req.query.record;
         }
     } catch (error) { return invalid(res, error); }
     const page = Number(req.query.page ?? 1);

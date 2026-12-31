@@ -18,6 +18,9 @@ const AdminLogin = lazy(() => import("../pages/AdminLogin/AdminLogin"));
 const AdminForgotPassword = lazy(() => import('../pages/AdminPasswordRecovery/AdminPasswordRecovery').then(module => ({ default: module.AdminForgotPassword })));
 const AdminResetPassword = lazy(() => import('../pages/AdminPasswordRecovery/AdminPasswordRecovery').then(module => ({ default: module.AdminResetPassword })));
 const AdminAccount = lazy(() => import('../pages/AdminAccount/AdminAccount'));
+const NotificationRecord = lazy(() => import('../features/adminNotifications/NotificationRecord'));
+const DaycareEnrollmentsAdmin = lazy(() => import('../pages/Admin/DaycareEnrollments/DaycareEnrollmentsAdmin'));
+const AdminNotifications = lazy(() => import('../features/adminNotifications/AdminNotifications'));
 const AdminUsers = lazy(() => import('../pages/AdminUsers/AdminUsers'));
 const AdminAcceptInvitation = lazy(() => import('../pages/AdminPasswordRecovery/AdminAcceptInvitation'));
 const DaycareAdmin = lazy(() => import("../pages/Admin/DaycareAdmin/DaycareAdmin"));
@@ -85,6 +88,9 @@ export const router = createBrowserRouter([
             { path: "campaigns/:slug", element: <CampaignRoute /> },
             { path: "hanukkah", element: <Hanukkah /> },
             { path: "shifra-pua", element: <ShifraPua /> },
+            { path: 'admin/notification-record/:module/:id', element: <ProtectedRouteAdmin><NotificationRecord /></ProtectedRouteAdmin> },
+            { path: 'admin/daycare-enrollments', element: <ProtectedRouteAdmin><DaycareEnrollmentsAdmin /></ProtectedRouteAdmin> },
+            { path: 'admin/notifications', element: <ProtectedRouteAdmin><AdminNotifications /></ProtectedRouteAdmin> },
             { path: "admin/surveys", element: <ProtectedRouteAdmin><SurveysAdmin /></ProtectedRouteAdmin> },
             { path: "admin/surveys/:id/results", element: <ProtectedRouteAdmin><SurveyAnalysis key="overview" /></ProtectedRouteAdmin> },
             { path: "admin/surveys/:id/results/questions", element: <ProtectedRouteAdmin><SurveyAnalysis key="questions" questions /></ProtectedRouteAdmin> },

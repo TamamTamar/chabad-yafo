@@ -37,6 +37,22 @@ $sidebar: 248px;
     --admin-label-weight: 500;
     --admin-action-weight: 600;
     --admin-heading-weight: 700;
+    --admin-background: #f8f9fa;
+    --admin-sidebar-width: 248px;
+    --admin-nav-background: var(--admin-surface);
+    --admin-nav-text: var(--admin-text);
+    --admin-nav-muted: var(--admin-muted);
+    --admin-nav-hover: var(--admin-subtle);
+    --admin-nav-active: #edf3f8;
+    --admin-nav-indicator: var(--admin-primary);
+    --admin-brand-gold: #e6c98b;
+    --admin-notification-width: 400px;
+    --admin-notification-surface: var(--admin-surface);
+    --admin-notification-text: var(--admin-text);
+    --admin-notification-muted: var(--admin-muted);
+    --admin-notification-divider: var(--admin-divider);
+    --admin-notification-unread: #f4f7fb;
+    --admin-notification-accent: var(--admin-primary);
     @media (max-width: 640px) { --admin-control-height: 46px; }
 }
 
@@ -59,6 +75,13 @@ $sidebar: 248px;
     --admin-nav-text: #edf4fb;
     --admin-nav-muted: #adc1d2;
     --admin-nav-hover: #163750;
+    --admin-nav-indicator: #8fbce6;
+    --admin-notification-surface: var(--admin-primary-hover);
+    --admin-notification-text: var(--admin-nav-text);
+    --admin-notification-muted: var(--admin-nav-muted);
+    --admin-notification-divider: #31516b;
+    --admin-notification-unread: var(--admin-primary);
+    --admin-notification-accent: var(--admin-brand-gold);
     --admin-topbar: #1c3b56;
     --admin-topbar-height: 76px;
     --admin-dialog-backdrop: #14202e80;

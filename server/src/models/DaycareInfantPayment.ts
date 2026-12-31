@@ -1,3 +1,4 @@
+import { attachNotificationSchema } from '../services/adminNotifications/registry';
 import mongoose, { Schema, Types } from 'mongoose';
 export interface InfantPaymentRecord {
     onboardingId:Types.ObjectId; purpose:'deposit'|'firstMonth'|'recurring'; publicId:string;
@@ -18,4 +19,5 @@ const schema=new Schema<InfantPaymentRecord>({
 schema.index({onboardingId:1,purpose:1},{unique:true});
 schema.index({publicId:1},{unique:true});
 schema.index({externalTransactionId:1},{unique:true,partialFilterExpression:{externalTransactionId:{$type:'string'}}});
+attachNotificationSchema(schema, false);
 export const DaycareInfantPayment=mongoose.model<InfantPaymentRecord>('DaycareInfantPayment',schema);

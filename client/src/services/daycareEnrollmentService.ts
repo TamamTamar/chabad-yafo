@@ -17,9 +17,9 @@ export const createDaycareEnrollment = async (
     return response.data.data;
 };
 
-export const getDaycareEnrollments = async () => {
+export const getDaycareEnrollments = async (record?: string) => {
     const response = await http.get<ApiResponse<DaycareEnrollmentAdmin[]>>(
-        "/daycare-enrollments"
+        "/daycare-enrollments", { params: { record } }
     );
 
     return response.data.data;

@@ -1,4 +1,5 @@
 import { getRegistrationSettings } from "../services/daycareRegistrationSettingsService";
+import { captureNotificationEvent } from '../services/adminNotifications/registry';
 import { Router } from "express";
 import { DaycareRegistration } from "../models/DaycareRegistration";
 import { sendDaycareRegistrationWhatsApp } from "../services/whatsapp";
@@ -17,8 +18,11 @@ router.post("/", requireSecureAdminMutation, createRequestRateLimit(20), async (
     try {
         const configuration = await getRegistrationSettings();
         if (configuration.initialized && !configuration.settings.registrationOpen) return res.status(403).json({ success: false, code: "REGISTRATION_CLOSED", message: "ההרשמה לפניות חדשות סגורה כרגע." });
+        const id = registrationId(payload, DAYCARE_OPENING.id);
+        const event = captureNotificationEvent('registration', String(id));
         await DaycareRegistration.create({
-            _id: registrationId(payload, DAYCARE_OPENING.id),
+            _id: id,
+            ...(event ? { adminNotificationEvent: event } : {}),
             ...payload,
             openingCycle: DAYCARE_OPENING.id,
             status: "מתעניין",

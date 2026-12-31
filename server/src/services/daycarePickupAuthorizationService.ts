@@ -1,3 +1,4 @@
+import { appendNotification } from './adminNotifications/registry';
 import { createHash, randomUUID } from "node:crypto";
 import { Types } from "mongoose";
 import { DAYCARE_ONBOARDING_AUDIT_ACTIONS } from "../config/daycareOnboardingAuditActions";
@@ -44,7 +45,8 @@ export const getPublicPickupAuthorization = async (token: string, now = new Date
 const markPending = async (onboarding: InstanceType<typeof DaycareOnboarding>, recordId: Types.ObjectId, source: "online" | "uploadedFile", now: Date) => {
     const index = onboarding.steps.findIndex((step) => step.key === "pickupAuthorizationSubmitted"); if (index < 0) throw new DaycareOnboardingServiceError("שלב מורשי האיסוף לא נמצא.", 409, "PICKUP_STEP_NOT_FOUND");
     const previousStatus = onboarding.steps[index].status; onboarding.steps[index].status = "pendingReview"; onboarding.steps[index].source = source; onboarding.steps[index].updatedAt = now; onboarding.steps[index].updatedBy = "parent"; onboarding.steps[index].parentMessage = undefined; onboarding.steps[index].relatedRecord = { type: "daycarePickupAuthorization", recordId, formKey: formVersion };
-    onboarding.markModified("steps"); onboarding.parentSubmittedAt = undefined; onboarding.overallStatus = "waitingForParent"; await onboarding.save();
+    onboarding.markModified("steps"); onboarding.parentSubmittedAt = undefined; onboarding.overallStatus = "waitingForParent"; appendNotification(onboarding, 'pickup', String(recordId), String(onboarding._id), undefined, previousStatus === 'requiresCorrection' ? 'corrected' : 'received');
+    await onboarding.save();
     await createAuditEntries([{ onboardingId: onboarding._id, actorType: "parent", actorLabel: "parent-link", action: DAYCARE_ONBOARDING_AUDIT_ACTIONS.stepStatusChanged, stepKey: "pickupAuthorizationSubmitted", previousValue: previousStatus, newValue: "pendingReview", createdAt: now }]);
 };
 

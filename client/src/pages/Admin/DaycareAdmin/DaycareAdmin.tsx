@@ -1,7 +1,8 @@
+import PendingWorkItems from '../../../features/adminNotifications/PendingWorkItems';
 import RegistrationSettingsEditor from "./components/RegistrationSettingsEditor";
 import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
-import { AdminButton } from "../../../components/AdminUI";
+import { AdminButton, AdminLink } from "../../../components/AdminUI";
 import editor from "../../../components/AdminUI/AdminEditor.module.scss";
 import AdminPageHeader from "../../../components/AdminShell/AdminPageHeader";
 import { resolveAdminLocation } from "../../../components/AdminNavigation/adminNavigationConfig";
@@ -92,6 +93,8 @@ const DaycareAdmin = () => {
 
     return (
         <main className={styles.page}>
+                {(activeTab === "registrations" || activeTab === "documents" || activeTab === "finance") && <PendingWorkItems module={activeTab === "registrations" ? "registration" : activeTab} />}
+                {activeTab === "registrations" && <div className={styles.registrationLinks}><AdminLink href="/admin/daycare-enrollments">הרשמות מלאות למעון</AdminLink></div>}
 
                 {activeTab !== "registrations" && activeTab !== "tasks" && activeTab !== "documents" && activeTab !== "finance" && activeTab !== "donations" && <AdminPageHeader title={resolveAdminLocation('/admin/daycare', `?${searchParams}`).title} />}
 

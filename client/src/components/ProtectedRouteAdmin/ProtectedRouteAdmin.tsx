@@ -6,8 +6,9 @@ import { getAdminSession } from '../../services/adminAuthService';
 import { adminAuthFailure } from '../../services/adminAuthErrors';
 import { adminLoginUrl } from '../../services/adminAuthNavigation';
 import styles from './ProtectedRouteAdmin.module.scss';
+import { AdminNotificationsProvider } from '../../features/adminNotifications/AdminNotifications';
 
-type SessionState = { kind: 'loading' } | { kind: 'ready'; label?: string; personalAccount: boolean } | { kind: 'unauthorized'; code?: string } | { kind: 'unavailable' };
+type SessionState = { kind: 'loading' } | { kind: 'ready'; label?: string; userId?: string; personalAccount: boolean } | { kind: 'unauthorized'; code?: string } | { kind: 'unavailable' };
 export default function ProtectedRouteAdmin({ children }: { children: React.ReactNode }) {
     const [state, setState] = useState<SessionState>({ kind: 'loading' });
     const [attempt, setAttempt] = useState(0);
@@ -15,7 +16,7 @@ export default function ProtectedRouteAdmin({ children }: { children: React.Reac
     useEffect(() => {
         let active = true;
         getAdminSession().then(session => {
-            if (active) setState({ kind: 'ready', label: session.user?.label, personalAccount: session.authKind === 'personal' });
+            if (active) setState({ kind: 'ready', label: session.user?.label, userId: session.authKind === 'personal' ? session.user?.id : undefined, personalAccount: session.authKind === 'personal' });
         }).catch(error => {
             if (!active) return;
             const { status, code } = adminAuthFailure(error);
@@ -24,7 +25,7 @@ export default function ProtectedRouteAdmin({ children }: { children: React.Reac
         return () => { active = false; };
     }, [attempt, location.key]);
 
-    if (state.kind === 'ready') return <AdminShell adminLabel={state.label} personalAccount={state.personalAccount}>{children}</AdminShell>;
+    if (state.kind === 'ready') return <AdminNotificationsProvider userId={state.userId}><AdminShell adminLabel={state.label} personalAccount={state.personalAccount}>{children}</AdminShell></AdminNotificationsProvider>;
     if (state.kind === 'unauthorized') return <Navigate to={adminLoginUrl(`${location.pathname}${location.search}${location.hash}`, state.code)} replace />;
     return <AdminDesignScope className={styles.page}>
         <main><AdminCard className={styles.card}>

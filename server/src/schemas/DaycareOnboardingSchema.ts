@@ -1,3 +1,4 @@
+import { attachNotificationSchema } from '../services/adminNotifications/registry';
 import { Schema } from "mongoose";
 import { DAYCARE_ONBOARDING_STEP_DEFINITIONS } from "../config/daycareOnboardingDefaults";
 import {
@@ -308,6 +309,8 @@ export const daycareOnboardingSchema = new Schema<IDaycareOnboarding>(
         optimisticConcurrency: true,
         toJSON: {
             transform: (_document, returnedObject) => {
+                delete (returnedObject as unknown as Record<string, unknown>).adminNotificationEvents;
+                delete (returnedObject as unknown as Record<string, unknown>).adminNotificationProfile;
                 delete (returnedObject as Partial<IDaycareOnboarding>)
                     .parentAccessTokenHash;
                 return returnedObject;
@@ -315,6 +318,8 @@ export const daycareOnboardingSchema = new Schema<IDaycareOnboarding>(
         },
         toObject: {
             transform: (_document, returnedObject) => {
+                delete (returnedObject as unknown as Record<string, unknown>).adminNotificationEvents;
+                delete (returnedObject as unknown as Record<string, unknown>).adminNotificationProfile;
                 delete (returnedObject as Partial<IDaycareOnboarding>)
                     .parentAccessTokenHash;
                 return returnedObject;
@@ -348,3 +353,6 @@ daycareOnboardingSchema.index(
     { parentAccessTokenHash: 1 },
     { unique: true }
 );
+
+attachNotificationSchema(daycareOnboardingSchema, true);
+daycareOnboardingSchema.add({ adminNotificationProfile: { type: new Schema({ fingerprint: String, key: String }, { _id: false }), select: false } });

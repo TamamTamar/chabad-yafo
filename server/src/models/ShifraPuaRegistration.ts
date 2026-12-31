@@ -1,4 +1,5 @@
 import mongoose from 'mongoose';
+import { notificationEventSchema } from '../services/adminNotifications/registry';
 import { statuses } from '../services/shifraPuaValidation';
 
 const mealSchema = new mongoose.Schema({
@@ -8,6 +9,7 @@ const mealSchema = new mongoose.Schema({
     recordedBy: { type: String, required: true },
 }, { _id: false });
 const schema = new mongoose.Schema({
+    adminNotificationEvent: { type: notificationEventSchema, select: false },
     motherName: { type: String, required: true, maxlength: 120 },
     phone: { type: String, required: true },
     address: { type: String, required: true, maxlength: 300 },

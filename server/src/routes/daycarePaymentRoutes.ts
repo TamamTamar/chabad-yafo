@@ -1,3 +1,4 @@
+import { captureNotificationEvent } from '../services/adminNotifications/registry';
 import { getInfantCollection } from '../services/daycareInfantCollection';
 import { validCalendarDate, buildInfantBillingPlan } from '../services/daycareInfantTerms';
 import { DaycareInfantPayment } from '../models/DaycareInfantPayment';
@@ -266,6 +267,7 @@ publicRouter.post(
                 }
             }
 
+            payment.set('adminNotificationEvent', captureNotificationEvent('tuition', String(payment._id), String(payment.onboardingId)));
             payment.status = "confirmed";
             payment.paidAmount = callbackAmount;
             payment.paidAt = paidAt;

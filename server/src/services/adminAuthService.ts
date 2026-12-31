@@ -133,7 +133,7 @@ export type PersonalAdminSession = {
     session: { id: string; expiresAt: Date; rememberMe: boolean };
 };
 
-export const verifyPersonalAdminSession = async (token: string): Promise<PersonalAdminSession> => {
+export const verifyPersonalAdminSession = async (token: string, touchActivity = true): Promise<PersonalAdminSession> => {
     const key = adminJwtSecret();
     let payload: JwtPayload;
     try {
@@ -153,9 +153,14 @@ export const verifyPersonalAdminSession = async (token: string): Promise<Persona
     const user = await AdminUser.findOne({ _id: payload.sub, status: 'active', authVersion: payload.av }).lean();
     if (!user) throw noSession();
     // A conditional touch closes revoke/idle races and avoids resurrecting a revoked session.
-    const touched = await AdminSession.updateOne({ _id: session._id, revokedAt: null, authVersion: payload.av,
-        expiresAt: { $gt: now }, lastSeenAt: { $gt: new Date(now.getTime() - sessionIdleMs(session.rememberMe)) } }, { $max: { lastSeenAt: now } });
-    if (!touched.matchedCount) throw noSession();
+    const liveSession = { _id: session._id, revokedAt: null, authVersion: payload.av,
+        expiresAt: { $gt: now }, lastSeenAt: { $gt: new Date(now.getTime() - sessionIdleMs(session.rememberMe)) } };
+    // Background reads use the SAME checks, including a final revoke/idle recheck,
+    // but cannot prolong a session. All existing callers retain their normal touch.
+    if (touchActivity) {
+        const touched = await AdminSession.updateOne(liveSession, { $max: { lastSeenAt: now } });
+        if (!touched.matchedCount) throw noSession();
+    } else if (!await AdminSession.exists(liveSession)) throw noSession();
     return { actor: { id: user._id.toString(), label: user.displayName }, user: { id: user._id.toString(), label: user.displayName, email: user.emailNormalized },
         session: { id: session._id.toString(), expiresAt: session.expiresAt, rememberMe: session.rememberMe } };
 };

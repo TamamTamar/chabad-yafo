@@ -1,5 +1,6 @@
 import WeeklyLists from './WeeklyLists';
 import { useEffect, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { ClipboardList, RefreshCw, Search } from 'lucide-react';
 import { getShifraHistory, listShifraPua, shifraError, updateShifraPua } from '../../../services/shifraPuaService';
 import { defaultDeliveryDate, formatDate, shifraStatuses, validPhone, type BirthHistory, type RegistrationList, type ShifraRegistration, type ShifraStatus } from '../../../types/shifraPua';
@@ -58,6 +59,8 @@ function RegistrationCard({ item, onSaved }: { item: ShifraRegistration; onSaved
 }
 
 function RegistrationsAdmin() {
+    const [params] = useSearchParams();
+    const record = params.get('record') ?? '';
     const [view, setView] = useState<'registrations' | 'preparation'>('registrations');
     const [query, setQuery] = useState('');
     const [search, setSearch] = useState('');
@@ -69,17 +72,17 @@ function RegistrationsAdmin() {
     const [result, setResult] = useState<{ key: string; data: RegistrationList | null; error: string } | null>(null);
     const [refresh, setRefresh] = useState(0);
     const [notice, setNotice] = useState('');
-    const requestKey = JSON.stringify([view, search, status, from, to, deliveryDate, page, refresh]);
+    const requestKey = JSON.stringify([view, search, status, from, to, deliveryDate, page, refresh, record]);
     const busy = result?.key !== requestKey;
     const data = !busy ? result?.data : null;
     const error = !busy ? result?.error : '';
     useEffect(() => { const timer = setTimeout(() => { setSearch(query); setPage(1); }, 300); return () => clearTimeout(timer); }, [query]);
     useEffect(() => {
         const abort = new AbortController();
-        const params = { view, q: search, page, ...(view === 'preparation' ? { deliveryDate } : { status, from, to }) };
+        const params: Record<string, string | number> = record ? { record, page: 1 } : { view, q: search, page, ...(view === 'preparation' ? { deliveryDate } : { status, from, to }) };
         void listShifraPua(params, abort.signal).then(value => { if (!abort.signal.aborted) { if (value.items.length === 0 && page > 1) setPage(page - 1); else setResult({ key: requestKey, data: value, error: '' }); } }).catch(error => { if (!abort.signal.aborted) setResult({ key: requestKey, data: null, error: shifraError(error) }); });
         return () => abort.abort();
-    }, [view, search, status, from, to, deliveryDate, page, refresh, requestKey]);
+    }, [view, search, status, from, to, deliveryDate, page, refresh, requestKey, record]);
     const saved = () => { setNotice('העדכון נשמר'); setRefresh(value => value + 1); };
     return <section aria-label="הרשמות וחלוקה">
         <div className={styles.summary} aria-label="סיכום הרשמות" aria-busy={busy}>

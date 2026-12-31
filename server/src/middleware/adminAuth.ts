@@ -20,7 +20,7 @@ export const sendAdminAuthError = (res: Response, error: unknown) => {
     // Never serialize driver/JWT errors, request bodies or tokens.
     return res.status(safe.status).json({ success: false, code: safe.code, message: safe.message });
 };
-export const requireAdmin = async (req: Request, res: Response, next: NextFunction) => {
+const adminGuard = (touchActivity: boolean) => async (req: Request, res: Response, next: NextFunction) => {
     try {
         res.setHeader('Cache-Control', 'no-store');
         assertAdminTransport(req);
@@ -35,7 +35,7 @@ export const requireAdmin = async (req: Request, res: Response, next: NextFuncti
                 ['localhost', '127.0.0.1', '::1'].includes(req.hostname) ? personalBearer : undefined;
             const token = personalCookie ?? localBearer;
             if (!token) throw new AdminAuthError('AUTH_REQUIRED', 401, 'יש להתחבר למערכת.');
-            const identity = await verifyPersonalAdminSession(token);
+            const identity = await verifyPersonalAdminSession(token, touchActivity);
             res.locals.adminActor = identity.actor;
             res.locals.adminUser = identity.user;
             res.locals.adminSession = identity.session;
@@ -55,3 +55,5 @@ export const requireAdmin = async (req: Request, res: Response, next: NextFuncti
         requireSecureAdminMutation(req, res, next);
     } catch (error) { sendAdminAuthError(res, error); }
 };
+export const requireAdmin = adminGuard(true);
+export const requireAdminPassive = adminGuard(false);

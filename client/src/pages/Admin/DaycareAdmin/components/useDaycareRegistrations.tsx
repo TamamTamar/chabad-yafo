@@ -6,7 +6,7 @@ import type { DaycareRegistrationFormValues } from "../../../../types/daycareReg
 import { AdminButton } from "../../../../components/AdminUI";
 import axios from "axios";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { useForm, useWatch, type SubmitHandler } from "react-hook-form";
 import { daycareRegistrationStatuses } from "../daycareAdminConfig";
 import {
@@ -222,6 +222,8 @@ const createDraft = (registration: UnifiedRegistration): OnboardingDraft => ({
 
 export const useDaycareRegistrations = ({ onChanged }: DaycareRegistrationsProps) => {
     const navigate = useNavigate();
+    const [params] = useSearchParams();
+    const targetRecord = params.get('record');
     const [data, setData] = useState<DaycareRegistrationsResponse>({
         registrations: [],
     });
@@ -273,7 +275,7 @@ export const useDaycareRegistrations = ({ onChanged }: DaycareRegistrationsProps
     }, [entryDate, caseSettings, draft?.openingCycle, getFieldState, setValue]);
     const [cycleFilter, setCycleFilter] = useState<"current" | "previous">("current");
     const allRows = useMemo(() => toUnifiedRegistrations(data), [data]);
-    const rows = useMemo(() => allRows.filter(row => cycleFilter === "current" ? row.openingCycle === DAYCARE_OPENING.id : row.openingCycle !== DAYCARE_OPENING.id), [allRows, cycleFilter]);
+    const rows = useMemo(() => allRows.filter(row => targetRecord ? row.sourceId === targetRecord : cycleFilter === "current" ? row.openingCycle === DAYCARE_OPENING.id : row.openingCycle !== DAYCARE_OPENING.id), [allRows, cycleFilter, targetRecord]);
     const filteredRows = useMemo(() => {
         const query = searchQuery.trim().toLocaleLowerCase("he");
         return rows.filter((row) => {

@@ -1,5 +1,6 @@
+import { notificationFields } from '../services/adminNotifications/registry';
 import { Router, type Response } from "express";
-import type { Types } from "mongoose";
+import { Types } from "mongoose";
 import { createRequestRateLimit } from "../middleware/requestRateLimit";
 import { Survey } from "../models/Survey";
 import { SurveyResponse } from "../models/SurveyResponse";
@@ -248,7 +249,10 @@ surveyPublicRoutes.post("/:slug/responses", createRequestRateLimit(20, 60_000), 
         const completedAt = new Date();
         if (!checkOpenSurvey(res, survey, completedAt)) return;
 
+        const responseId = new Types.ObjectId();
+        const event = notificationFields('surveys', String(responseId), String(survey._id));
         await SurveyResponse.create({
+            ...(Object.keys(event).length ? { _id: responseId, ...event } : {}),
             surveyId: survey._id,
             versionId: version._id,
             attemptId: body.attemptId,

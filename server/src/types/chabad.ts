@@ -1,4 +1,5 @@
 export interface RebbeLetter {
+    adminNotificationEvent?: { key: string; module: string; occurredAt: Date; delivered: boolean };
     fullName: string;
     motherName: string;
     phone?: string;

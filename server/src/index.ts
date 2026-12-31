@@ -41,6 +41,8 @@ import { surveyPublicRoutes } from "./routes/surveyPublicRoutes";
 import { surveyAdminRoutes } from "./routes/admin/surveyAdminRoutes";
 import { assertAdminAuthStartup } from './services/adminAuthService';
 import { adminUserRoutes } from './routes/adminUserRoutes';
+import { adminNotificationRoutes } from './routes/admin/adminNotificationRoutes';
+import { invalidateNotificationCounters, startNotificationDispatcher } from './services/adminNotifications/service';
 
 loadRuntimeEnvironment();
 
@@ -86,6 +88,10 @@ app.use((error: unknown, req: express.Request, res: express.Response, next: expr
 });
 
 app.get("/", (_req, res) => res.send("OK"));
+app.use('/api/admin', (req, res, next) => {
+    if (!req.path.startsWith('/notifications') && ['POST', 'PATCH', 'PUT', 'DELETE'].includes(req.method)) res.once('finish', () => { if (res.statusCode < 400) invalidateNotificationCounters(); });
+    next();
+});
 
 app.use("/api/maftir-yona", maftirYonaPublicRoutes);
 app.use("/api/admin/maftir-yona", maftirYonaAdminRoutes);
@@ -123,6 +129,7 @@ app.use(
     daycareOnboardingAdminRoutes
 );
 app.use('/api/admin/users', adminUserRoutes);
+app.use('/api/admin/notifications', adminNotificationRoutes);
 app.use("/api/admin", adminRoutes);
 app.use("/api/admin/projects", projectRoutes);
 app.use("/api/auth", adminAuthRoutes);
@@ -140,6 +147,7 @@ const startServer = async () => {
         logger.log("Connecting to Mongo...");
         await connectDB();
         await assertAdminAuthStartup();
+        startNotificationDispatcher();
         if (!process.argv.includes('--production')) {
             const managed = mongoConnectionPolicy().managed!;
             app.get('/__safe-runtime', (_req, res) => res.json({ proof:createHash('sha256').update(managed.nonce).digest('hex') }));

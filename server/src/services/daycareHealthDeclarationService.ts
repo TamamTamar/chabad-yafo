@@ -1,3 +1,4 @@
+import { appendNotification } from './adminNotifications/registry';
 import { createHash, randomUUID } from "node:crypto";
 import { Types } from "mongoose";
 import { DAYCARE_ONBOARDING_AUDIT_ACTIONS } from "../config/daycareOnboardingAuditActions";
@@ -81,6 +82,7 @@ const markHealthStepPendingReview = async (onboarding: InstanceType<typeof Dayca
     onboarding.markModified("steps");
     onboarding.parentSubmittedAt = undefined;
     onboarding.overallStatus = "waitingForParent";
+    appendNotification(onboarding, 'health', String(recordId), String(onboarding._id), undefined, previousStatus === 'requiresCorrection' ? 'corrected' : 'received');
     await onboarding.save();
     await createAuditEntries([{ onboardingId: onboarding._id, actorType: "parent", actorLabel: "parent-link", action: DAYCARE_ONBOARDING_AUDIT_ACTIONS.stepStatusChanged, stepKey: "healthDeclarationSubmitted", previousValue: previousStatus, newValue: "pendingReview", createdAt: now }]);
 };

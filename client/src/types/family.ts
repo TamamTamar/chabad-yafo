@@ -10,6 +10,8 @@ export type FormValues = {
 
 export type FamilyAdmin = FormValues & {
     _id: string;
+    workStatus?: 'unclassified' | 'new' | 'in_progress' | 'handled';
+    workRevision?: number;
     createdAt?: string;
     updatedAt?: string;
 };

@@ -1,4 +1,5 @@
 import { Schema } from "mongoose";
+import { notificationEventSchema } from '../services/adminNotifications/registry';
 import { validBirthDate } from "../services/daycareRegistrationValidation";
 
 const mobilePhonePattern = /^05\d{8}$/;
@@ -6,6 +7,7 @@ const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export const daycareRegistrationSchema = new Schema(
     {
+        adminNotificationEvent: { type: notificationEventSchema, select: false },
         parentName: {
             type: String,
             required: true,

@@ -1,3 +1,4 @@
+import { notificationFields } from '../services/adminNotifications/registry';
 import { infantCollectionEnabled } from "../config/daycareInfantRelease";
 import { DaycareChild } from '../models/DaycareChild';
 import { DaycareFamily } from '../models/DaycareFamily';
@@ -43,7 +44,7 @@ router.post('/infant-callback/:intent/:signature',express.urlencoded({extended:f
   const transaction=resolveNedarimExternalTransactionId({body:req.body,paymentType:payment.paymentType,intentPublicId:payment.publicId});if(!transaction)return res.status(409).send('TRANSACTION_ID_MISSING');
   if(await DaycarePayment.exists({externalTransactionId:transaction}))return res.status(409).send('TRANSACTION_CONFLICT');
   const onboarding=await DaycareOnboarding.findById(payment.onboardingId);if(!onboarding?.infantTerms)return res.status(409).send('CASE_CHANGED');
-  if(payment.status!=='confirmed')await DaycareInfantPayment.updateOne({_id:payment._id,status:'created'},{$set:{status:'confirmed',externalTransactionId:transaction,confirmedAt:new Date()}});
+  if(payment.status!=='confirmed')await DaycareInfantPayment.updateOne({_id:payment._id,status:'created'},{$set:{status:'confirmed',externalTransactionId:transaction,confirmedAt:new Date(),...notificationFields('infant',String(payment._id),String(payment.onboardingId))}});
   const state=await getInfantCollection(onboarding);
   if(state.ready)await DaycareOnboarding.updateOne({_id:onboarding._id,infantTerms:{$exists:true}},{$set:{'steps.$[fee].status':'pendingReview','steps.$[fee].source':'online','steps.$[fee].updatedAt':new Date(),'steps.$[fee].updatedBy':'nedarim',...(payment.paymentType==='HK'?{standingOrderStatus:'active',standingOrderEstablishedAt:new Date(),standingOrderTransactionId:transaction}:{})}},{arrayFilters:[{'fee.key':'registrationFeeReceived'}]});
   return res.send('OK');

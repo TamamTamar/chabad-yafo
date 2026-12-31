@@ -1,10 +1,13 @@
 @use '../../styles/admin-tokens' as a;
-.navigation { display: flex; flex-direction: column; height: 100%; min-height: 0; padding: 20px 12px 12px; background: a.$surface; color: a.$text; }
-.brand { display: grid; gap: 2px; padding: 0 12px 20px; strong { font-size: 17px; font-weight: 700; } span { font-size: 13px; color: a.$muted; } }
+.navigation { display: flex; flex-direction: column; height: 100%; min-height: 0; padding: 0 12px 12px; background: a.$surface; color: a.$text; }
+.brand { display: flex; align-items: center; gap: 8px; min-height: 80px; padding: 12px 0; flex-shrink: 0; border-bottom: 1px solid var(--admin-divider); strong { font-size: 17px; font-weight: 700; line-height: 1.2; white-space: nowrap; } small { font-size: 12px; color: var(--admin-nav-muted); } }
+.brandName { display: grid; gap: 4px; flex: 1; min-width: 0; }
+.brandMark { flex-shrink: 0; color: var(--admin-nav-muted); }
+.indicatorSlot { display: grid; place-items: center; width: 12px; justify-self: end; }
 .groups { flex: 1; overflow-y: auto; section + section { margin-top: 16px; } }
 .group { width: 100%; display: flex; align-items: center; justify-content: space-between; border: 0; background: transparent; color: a.$muted; padding: 8px 12px; font-size: 13px; font-weight: 600; }
 .collapsed { transform: rotate(90deg); }
-.link, .active { display: flex; width: 100%; align-items: center; gap: 10px; min-height: 40px; padding: 8px 12px; border: 0; border-radius: 6px; color: a.$text; font-size: 15px; font-weight: 600; background: transparent; text-align: right; text-decoration: none; transition: background-color 140ms; svg { flex-shrink: 0; color: a.$muted; } &:hover { background: a.$hover; } }
+.link, .active { display: grid; grid-template-columns: 18px minmax(0, 1fr) 12px; width: 100%; align-items: center; gap: 10px; min-height: 40px; padding: 8px 12px; border: 0; border-radius: 6px; color: a.$text; font-size: 15px; font-weight: 600; background: transparent; text-align: right; text-decoration: none; transition: background-color 140ms; svg { flex-shrink: 0; color: a.$muted; } &:hover { background: a.$hover; } }
 .active { background: a.$active; color: a.$primary; font-weight: 700; svg { color: inherit; } &:hover { background: a.$active; } }
 .bottom { border-top: 1px solid a.$border; padding-top: 8px; margin-top: 16px; p { font-size: 13px; color: #b00020; } }
 .navigation :is(button, a):focus-visible { outline: 2px solid a.$primary; outline-offset: -2px; }
@@ -16,15 +19,13 @@
     background: var(--admin-nav-background);
     color: var(--admin-nav-text);
     .brand {
-        padding: 20px 12px;
+        padding: 12px 0;
         margin-bottom: 8px;
-        min-height: 112px;
+        min-height: 80px;
         color: var(--admin-nav-text);
-        align-content: center;
-        justify-items: center;
-        gap: 4px;
-        span { color: var(--admin-nav-muted); }
-        svg { margin-bottom: 4px; }
+        gap: 6px;
+        border-color: var(--admin-nav-hover);
+        strong { font-size: 16px; }
     }
     .groups section + section { margin-top: 12px; }
     .group { color: var(--admin-nav-muted); font-weight: 500; font-size: 12px; padding-block: 6px; }

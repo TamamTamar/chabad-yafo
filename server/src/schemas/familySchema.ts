@@ -1,7 +1,10 @@
+import { attachNotificationSchema } from '../services/adminNotifications/registry';
 import { Schema } from "mongoose";
 
 export const familySchema = new Schema(
     {
+        workStatus: { type: String, enum: ['unclassified', 'new', 'in_progress', 'handled'], default: 'unclassified' },
+        workRevision: { type: Number, default: 0 },
         parentName: {
             type: String,
             required: true,
@@ -39,3 +42,4 @@ export const familySchema = new Schema(
         timestamps: true,
     }
 );
+attachNotificationSchema(familySchema, false);

@@ -1,3 +1,4 @@
+import { attachNotificationSchema } from '../services/adminNotifications/registry';
 import { Schema } from "mongoose";
 
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -193,3 +194,5 @@ export const daycareEnrollmentSchema = new Schema(
         timestamps: true,
     }
 );
+
+attachNotificationSchema(daycareEnrollmentSchema, false);

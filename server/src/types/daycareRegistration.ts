@@ -11,6 +11,7 @@ export type DaycareInterestLevel = "גבוה" | "בינוני" | "נמוך";
 export type DaycarePriceFit = "כן" | "לא";
 
 export interface IDaycareRegistration {
+    adminNotificationEvent?: { key: string; module: string; occurredAt: Date; delivered: boolean };
     parentName: string;
     phone: string;
     childAge?: string;

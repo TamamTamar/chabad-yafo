@@ -1,3 +1,4 @@
+import { captureNotificationEvent } from '../services/adminNotifications/registry';
 import { randomUUID } from "crypto";
 import express, { Router } from "express";
 import { DAYCARE_DONATION_CAMPAIGN_SLUG } from "../config/daycareDonationDefaults";
@@ -467,6 +468,7 @@ router.post(
                 return res.status(409).send("TRANSACTION_CONFLICT");
             }
 
+            intent.set('adminNotificationEvent', captureNotificationEvent('donations', String(record._id)));
             intent.status = "confirmed";
             intent.externalTransactionId = externalTransactionId;
             intent.confirmedAt = new Date();

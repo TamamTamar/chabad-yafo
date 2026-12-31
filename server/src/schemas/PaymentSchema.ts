@@ -1,3 +1,4 @@
+import { attachNotificationSchema } from '../services/adminNotifications/registry';
 import mongoose from "mongoose";
 
 import type { PaymentDataToSave } from "../types/payment";
@@ -61,3 +62,4 @@ export const PaymentSchema = new mongoose.Schema<PaymentDataToSave>(
 );
 
 export default mongoose.model<PaymentDataToSave>("Payment", PaymentSchema);
+attachNotificationSchema(PaymentSchema, false);

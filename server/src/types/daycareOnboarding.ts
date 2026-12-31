@@ -128,6 +128,7 @@ export interface IOnboardingStep {
 }
 
 export interface IDaycareOnboarding {
+    adminNotificationProfile?: { fingerprint?: string; key?: string };
     familyId?: Types.ObjectId;
     childId?: Types.ObjectId;
     schoolYear: string;

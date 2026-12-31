@@ -14,9 +14,9 @@ import type { ProjectAdmin, ProjectPayload } from "../types/project";
 
 
 
-export const getAllFamilies = async () => {
+export const getAllFamilies = async (record?: string) => {
     const response = await http.get<ApiResponse<FamilyAdmin[]>>(
-        "/admin/families"
+        "/admin/families", { params: { record } }
     );
 
     return response.data.data;
@@ -30,9 +30,9 @@ export const getAllDaycareRegistrations = async () => {
     return response.data.data;
 };
 
-export const getAllRebbeLetters = async () => {
+export const getAllRebbeLetters = async (record?: string) => {
     const response = await http.get<ApiResponse<RebbeLetterAdmin[]>>(
-        "/admin/rebbe-letters"
+        "/admin/rebbe-letters", { params: { record } }
     );
 
     return response.data.data;

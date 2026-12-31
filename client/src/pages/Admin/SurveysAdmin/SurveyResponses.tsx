@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from "react";
-import { useParams } from "react-router-dom";
+import { useParams, useSearchParams } from "react-router-dom";
 import AdminPageHeader from "../../../components/AdminShell/AdminPageHeader";
 import { AdminBadge, AdminButton, AdminDesignScope, AdminDialog, AdminInput, AdminLink, AdminSelect, AdminTable } from "../../../components/AdminUI";
 import {
@@ -72,12 +72,14 @@ function SubmissionDialog({ surveyId, responseId, close }: { surveyId: string; r
 
 export default function SurveyResponses() {
     const { id = "" } = useParams();
+    const [params, setParams] = useSearchParams();
     const [fields, setFields] = useState(emptyFilters);
     const [query, setQuery] = useState({ filters: emptyFilters, page: 1 });
     const [data, setData] = useState<SurveySubmissionList>();
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
-    const [selected, setSelected] = useState<string>();
+    const selected = params.get('response') ?? undefined;
+    const setSelected = (value: string | undefined) => setParams(current => { const next = new URLSearchParams(current); if (value) next.set('response', value); else next.delete('response'); return next; }, { replace: value === undefined });
 
     useEffect(() => {
         const controller = new AbortController();

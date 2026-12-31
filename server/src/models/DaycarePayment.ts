@@ -1,3 +1,4 @@
+import { attachNotificationSchema } from '../services/adminNotifications/registry';
 import mongoose from "mongoose";
 import type { DaycarePaymentDocument } from "../types/daycarePayments";
 
@@ -58,6 +59,7 @@ daycarePaymentSchema.index(
 );
 daycarePaymentSchema.index({ onboardingId: 1, createdAt: -1 });
 
+attachNotificationSchema(daycarePaymentSchema, false);
 export const DaycarePayment =
     (mongoose.models.DaycarePayment as mongoose.Model<DaycarePaymentDocument> | undefined) ??
     mongoose.model<DaycarePaymentDocument>("DaycarePayment", daycarePaymentSchema);

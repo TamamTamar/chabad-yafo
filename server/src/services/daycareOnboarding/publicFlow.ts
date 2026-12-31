@@ -1,3 +1,5 @@
+import { createHash, randomUUID } from 'node:crypto';
+import { appendNotification } from '../adminNotifications/registry';
 import { startSession, type ClientSession } from "mongoose";
 import { DAYCARE_ONBOARDING_AUDIT_ACTIONS } from "../../config/daycareOnboardingAuditActions";
 import { DaycareChild } from "../../models/DaycareChild";
@@ -68,7 +70,7 @@ export const getPublicOnboardingDocumentByToken = async (
 
     const tokenHash = hashParentAccessToken(rawToken);
     const query = DaycareOnboarding.findOne({ parentAccessTokenHash: tokenHash })
-        .select("+parentAccessTokenHash");
+        .select("+parentAccessTokenHash +adminNotificationEvents +adminNotificationProfile");
     if (session) query.session(session);
     const onboarding = await query.exec();
 
@@ -109,6 +111,7 @@ export const submitPublicDaycareProfile = async (
     profile: SubmitPublicDaycareProfileDto,
     now = new Date()
 ) => {
+    const submissionId = randomUUID();
     const session = await startSession();
     let result: PublicDaycareOnboardingDto | undefined;
 
@@ -212,6 +215,12 @@ export const submitPublicDaycareProfile = async (
             onboarding.parentSubmittedAt = undefined;
             onboarding.overallStatus = "waitingForParent";
             onboarding.lastParentAccessAt = new Date(now);
+            const fingerprint = createHash('sha256').update(JSON.stringify(profile)).digest('hex');
+            const previous = onboarding.get('adminNotificationProfile') as { fingerprint?: string } | undefined;
+            if (previousStatus !== 'pendingReview' || previous?.fingerprint !== fingerprint) {
+                appendNotification(onboarding, 'onboarding', String(onboarding._id), String(onboarding._id), submissionId, previousStatus === 'requiresCorrection' ? 'corrected' : 'received');
+                onboarding.set('adminNotificationProfile', { fingerprint, key: submissionId });
+            }
             await onboarding.save({ session });
 
             if (
@@ -324,7 +333,7 @@ export const submitPublicParentBundle = async (
                 onboarding.parentSubmittedAt = now;
                 onboarding.overallStatus = calculateOverallStatus(onboarding.steps);
                 onboarding.lastParentAccessAt = now;
-                await onboarding.save({ session });
+            await onboarding.save({ session });
                 await createAuditEntries(
                     [{
                         onboardingId: onboarding._id,
