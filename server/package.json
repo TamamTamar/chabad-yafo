@@ -8,6 +8,7 @@
     "dev:hanukkah": "npm run dev -- --hanukkah",
     "build": "tsc",
     "test": "npm run build && node scripts/run-unit-tests.cjs",
+    "test:notifications:shared": "npm run build && node scripts/test-notification-shared-reads.cjs",
     "test:auth": "npm run build && node scripts/test-admin-auth.cjs",
     "test:db": "npm run build && node scripts/test-local-database.mjs",
     "start": "node dist/index.js --production",

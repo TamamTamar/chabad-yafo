@@ -1,7 +1,7 @@
 import http from '../../services/http';
 
-export type NotificationItem = { id: string; sequence: number; module: string; parentId?: string; title: string; description: string; occurredAt: string; target: string; read: boolean };
-export type NotificationSnapshot = { enabled: boolean; items: NotificationItem[]; recentItems?: NotificationItem[]; unread: number; counters: Record<string, number>; through: number; next: number; hasMore: boolean };
+export type NotificationItem = { id: string; sequence: number; module: string; parentId?: string; title: string; description: string; occurredAt: string; target: string; read: boolean; readAt?: string; readBy?: string; legacyRead?: boolean };
+export type NotificationSnapshot = { enabled: boolean; readMode?: 'personal' | 'shared'; readRevision?: number; items: NotificationItem[]; recentItems?: NotificationItem[]; unread: number; counters: Record<string, number>; through: number; next: number; hasMore: boolean };
 type State = NotificationSnapshot & { loading: boolean; error: string; toast: NotificationItem[] };
 const empty = (): State => ({ enabled: false, items: [], unread: 0, counters: {}, through: 0, next: 0, hasMore: false, loading: true, error: '', toast: [] });
 const serverSnapshot = empty();
@@ -60,14 +60,14 @@ export async function syncNotifications() {
 }
 export async function markNotificationRead(id: string) {
     await http.post(`/admin/notifications/${encodeURIComponent(id)}/read`, {});
-    channel?.postMessage({ user, invalidated: true }); if (flight) await flight; await syncNotifications();
+    channel?.postMessage(state.readMode === 'shared' ? { type: 'notification-read-state-changed', invalidated: true } : { user, invalidated: true }); if (flight) await flight; await syncNotifications();
 }
 export async function markAllNotificationsRead() {
-    await http.post('/admin/notifications/read-all', { through: state.through });
-    channel?.postMessage({ user, invalidated: true }); if (flight) await flight; await syncNotifications();
+    await http.post('/admin/notifications/read-all', { through: state.through, actionId: crypto.randomUUID() });
+    channel?.postMessage(state.readMode === 'shared' ? { type: 'notification-read-state-changed', invalidated: true } : { user, invalidated: true }); if (flight) await flight; await syncNotifications();
 }
 export const dismissNotificationToast = () => publish({ toast: [] });
-export function invalidateNotifications() { channel?.postMessage({ user, invalidated: true }); void syncNotifications(); }
+export function invalidateNotifications() { channel?.postMessage(state.readMode === 'shared' ? { type: 'notification-read-state-changed', invalidated: true } : { user, invalidated: true }); void syncNotifications(); }
 
 export function connectNotifications(userId: string) {
     if (user !== userId) {
@@ -85,7 +85,7 @@ export function connectNotifications(userId: string) {
     };
     const wake = () => { if (active()) void syncNotifications(); };
     const tick = async () => { if (active()) await syncNotifications(); if (refs > 0 && connection === lease) timer = setTimeout(tick, state.error ? 60000 : 15000); };
-    try { channel = new BroadcastChannel('admin-notifications'); channel.onmessage = event => { if (event.data?.user === user && active()) void syncNotifications(); }; } catch { /* Independent polling still synchronizes via the server. */ }
+    try { channel = new BroadcastChannel('admin-notifications'); channel.onmessage = event => { if ((event.data?.type === 'notification-read-state-changed' || event.data?.user === user) && active()) void syncNotifications(); }; } catch { /* Independent polling still synchronizes via the server. */ }
     window.addEventListener('pointerdown', human); window.addEventListener('keydown', human); window.addEventListener('scroll', human, { passive: true });
     window.addEventListener('online', wake); window.addEventListener('focus', wake); document.addEventListener('visibilitychange', wake);
     window.addEventListener('admin-data-changed', wake);

@@ -154,4 +154,4 @@ async function run(argv = process.argv.slice(2)) {
     } finally { await client.close(); }
 }
 if (require.main === module) run().then(result => console.log(JSON.stringify(result, null, 2))).catch(error => { console.error(JSON.stringify({ error: /^[A-Z0-9_]+$/.test(error.message) ? error.message : 'NOTIFICATION_MAINTENANCE_REFUSED_OR_FAILED', driverDetailsRedacted: true })); process.exitCode = 1; });
-module.exports = { parseArgs, verifyBackup, sameIndex, inspect, run };
+module.exports = { parseArgs, verifyBackup, verifyRelease, targetFor, sameIndex, inspect, run };

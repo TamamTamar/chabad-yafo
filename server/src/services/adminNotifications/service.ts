@@ -1,11 +1,12 @@
 import mongoose from 'mongoose';
 import { performance } from 'node:perf_hooks';
-import { AdminNotification, AdminNotificationControl, AdminNotificationOutbox, AdminNotificationRead, AdminNotificationReadThrough } from '../../models/AdminNotification';
+import { AdminNotification, AdminNotificationControl, AdminNotificationOutbox, AdminNotificationRead, AdminNotificationReadThrough, AdminNotificationReadAction } from '../../models/AdminNotification';
 import { requireMaintenanceAuthorization } from '../../config/maintenanceAuthorization';
 import { enabledNotificationModules, notificationModules, notificationRegistry, notificationTarget, notificationDescription, type NotificationModule } from './registry';
 
 import { calculateNotificationCounters } from './counters';
 import { notificationSourceIndexPlan } from './preparationPlan';
+import { readModeFor, readOwner, readAttributions, markSharedNotificationRead, markSharedAllRead } from './readState';
 const models = [AdminNotification, AdminNotificationControl, AdminNotificationOutbox, AdminNotificationRead, AdminNotificationReadThrough];
 const source = (module: NotificationModule) => mongoose.connection.db!.collection(notificationRegistry[module].collection);
 let countsCache: { key: string; at: number; counters: Record<string, number> } | undefined;
@@ -15,6 +16,7 @@ export const notificationMetrics = { counterQueries: 0, counterMs: 0, syncs: 0, 
 
 export async function prepareAdminNotifications() {
     requireMaintenanceAuthorization();
+    if (await AdminNotificationControl.exists({ _id: 'feed', schemaVersion: 3 })) throw Error('SHARED_READ_STATE_REQUIRES_DEDICATED_MAINTENANCE');
     for (const model of models) { await model.createCollection(); await model.createIndexes(); }
     for (const index of notificationSourceIndexPlan()) await mongoose.connection.db!.collection(index.collection).createIndex(index.key, index.options);
     // Upgrade pre-existing pilot read receipts, never create historical notifications.
@@ -30,12 +32,19 @@ export async function prepareAdminNotifications() {
 export async function notificationReady() {
     if (!enabledNotificationModules().length) return false;
     if (Date.now() < readyUntil) return true;
-    if (!await AdminNotificationControl.exists({ _id: 'feed', preparedAt: { $exists: true }, schemaVersion: 2 }).maxTimeMS(1500)) return false;
+    const control = await AdminNotificationControl.findOne({ _id: 'feed', preparedAt: { $exists: true } }).lean().maxTimeMS(1500);
+    let mode: 'shared' | 'personal';
+    try { mode = readModeFor(control); } catch { return false; }
     // Never implicitly recreate a missing notification collection without its indexes.
     try {
         const [notifications, outbox, receipts, watermarks] = await Promise.all([AdminNotification.collection.indexes(), AdminNotificationOutbox.collection.indexes(), AdminNotificationRead.collection.indexes(), AdminNotificationReadThrough.collection.indexes()]);
         const unique = (indexes: typeof notifications, key: Record<string, number>) => indexes.some(index => index.unique && JSON.stringify(index.key) === JSON.stringify(key));
         if (!unique(notifications, { eventKey: 1 }) || !unique(notifications, { sequence: -1 }) || !unique(outbox, { eventKey: 1 }) || !unique(receipts, { userId: 1, notificationId: 1 }) || !unique(watermarks, { userId: 1, module: 1 })) return false;
+        if (mode === 'shared') {
+            const actions = await AdminNotificationReadAction.collection.indexes();
+            const scopedUnique = (indexes: typeof receipts, key: Record<string, number>) => indexes.some(i => i.unique && JSON.stringify(i.key) === JSON.stringify(key) && JSON.stringify(i.partialFilterExpression) === JSON.stringify({ scope: 'shared' }));
+            if (!scopedUnique(receipts, { scope: 1, notificationId: 1 }) || !scopedUnique(watermarks, { scope: 1, module: 1 }) || !unique(actions, { actorId: 1, actionId: 1 })) return false;
+        }
         readyUntil = Date.now() + 15000; return true;
     } catch { return false; }
 }
@@ -105,8 +114,8 @@ export async function notificationCounters() {
 }
 export const invalidateNotificationCounters = () => { countsCache = undefined; };
 
-const unreadStages = (userId: string) => [
-    { $lookup: { from: AdminNotificationRead.collection.name, let: { nid: '$_id' }, pipeline: [{ $match: { $expr: { $and: [{ $eq: ['$notificationId', '$$nid'] }, { $eq: ['$userId', userId] }] } } }], as: 'receipt' } },
+const unreadStages = (owner: Record<string, string>) => [
+    { $lookup: { from: AdminNotificationRead.collection.name, let: { nid: '$_id' }, pipeline: [{ $match: { $expr: { $and: [{ $eq: ['$notificationId', '$$nid'] }, ...Object.entries(owner).map(([field, value]) => ({ $eq: ['$' + field, value] }))] } } }], as: 'receipt' } },
     { $match: { 'receipt.0': { $exists: false } } },
 ];
 export async function notificationFeed(userId: string, after: number | undefined, before?: number, unreadOnly = false) {
@@ -114,34 +123,38 @@ export async function notificationFeed(userId: string, after: number | undefined
     const modules = enabledNotificationModules();
     const feed = await AdminNotificationControl.findById('feed').lean();
     const through = feed?.sequence ?? 0;
-    const watermarks = await AdminNotificationReadThrough.find({ userId, module: { $in: modules } }).lean();
+    const readMode = readModeFor(feed), owner = readOwner(readMode, userId);
+    const watermarks = await AdminNotificationReadThrough.find({ ...owner, module: { $in: modules } }).lean();
     const throughByModule = new Map(watermarks.map(row => [row.module, row.through ?? 0]));
     const match = { ...(unreadOnly ? { $or: modules.map(module => ({ module, sequence: { $gt: throughByModule.get(module) ?? 0 } })) } : {}), module: { $in: modules }, sequence: { $lte: through, ...(before !== undefined ? { $lt: before } : {}), ...(after !== undefined ? { $gt: after } : {}) } };
     const rows = await AdminNotification.aggregate([
         { $match: match }, { $sort: { sequence: after === undefined ? -1 : 1 } },
-        ...(unreadOnly ? unreadStages(userId) : []), { $limit: 31 },
+        ...(unreadOnly ? unreadStages(owner) : []), { $limit: 31 },
     ]).option({ maxTimeMS: 3000 });
     const hasMore = rows.length > 30, page = rows.slice(0, 30);
     const recent = after === undefined ? [] : await AdminNotification.find({ module: { $in: modules }, sequence: { $lte: through } }).sort({ sequence: -1 }).limit(30).lean();
-    const receipts = await AdminNotificationRead.find({ userId, notificationId: { $in: [...page, ...recent].map(row => row._id) } }).lean();
+    const receipts = await AdminNotificationRead.find({ ...owner, notificationId: { $in: [...page, ...recent].map(row => row._id) } }).lean();
     const read = new Set(receipts.map(row => String(row.notificationId)));
     const [unread, counters] = await Promise.all([
-        Promise.all(modules.map(async module => { const sequence = { $gt: throughByModule.get(module) ?? 0 }; const [total, marked] = await Promise.all([AdminNotification.countDocuments({ module, sequence }).maxTimeMS(3000), AdminNotificationRead.countDocuments({ userId, module, sequence }).maxTimeMS(3000)]); return Math.max(0, total - marked); })),
+        Promise.all(modules.map(async module => { const sequence = { $gt: throughByModule.get(module) ?? 0 }; const [total, marked] = await Promise.all([AdminNotification.countDocuments({ module, sequence }).maxTimeMS(3000), AdminNotificationRead.countDocuments({ ...owner, module, sequence }).maxTimeMS(3000)]); return Math.max(0, total - marked); })),
         notificationCounters(),
     ]);
+    const attributions = await readAttributions([...page, ...recent], receipts, watermarks, readMode);
     notificationMetrics.syncs++; notificationMetrics.syncMs += performance.now() - started;
-    const dto = (row: typeof page[number]) => ({ id: String(row._id), sequence: row.sequence, module: row.module, title: notificationRegistry[row.module as NotificationModule].title, description: notificationDescription(row.module, row.variant), occurredAt: row.occurredAt, parentId: row.parentId, target: notificationTarget(row.module, row.entityId, row.parentId), read: row.sequence <= (throughByModule.get(row.module) ?? 0) || read.has(String(row._id)) });
-    return { enabled: true, items: page.map(dto), recentItems: recent.map(dto), unread: unread.reduce((sum, value) => sum + value, 0), counters, through, hasMore, next: page.length ? page[page.length - 1].sequence : through };
+    const dto = (row: typeof page[number]) => ({ id: String(row._id), sequence: row.sequence, module: row.module, title: notificationRegistry[row.module as NotificationModule].title, description: notificationDescription(row.module, row.variant), occurredAt: row.occurredAt, parentId: row.parentId, target: notificationTarget(row.module, row.entityId, row.parentId), read: row.sequence <= (throughByModule.get(row.module) ?? 0) || read.has(String(row._id)), ...attributions.get(String(row._id)) });
+    return { enabled: true, readMode, readRevision: feed?.readRevision ?? 0, items: page.map(dto), recentItems: recent.map(dto), unread: unread.reduce((sum, value) => sum + value, 0), counters, through, hasMore, next: page.length ? page[page.length - 1].sequence : through };
 }
 
 export async function markNotificationRead(userId: string, id: string) {
     if (!mongoose.isObjectIdOrHexString(id)) return false;
+    if (readModeFor(await AdminNotificationControl.findById('feed').lean()) === 'shared') return markSharedNotificationRead(userId, id);
     const notification = await AdminNotification.findOne({ _id: id, module: { $in: enabledNotificationModules() } }).lean();
     if (!notification) return false;
     await AdminNotificationRead.updateOne({ userId, notificationId: notification._id }, { $setOnInsert: { readAt: new Date(), module: notification.module, sequence: notification.sequence } }, { upsert: true }); return true;
 }
-export async function markAllNotificationsRead(userId: string, through: number) {
+export async function markAllNotificationsRead(userId: string, through: number, actionId?: string) {
     const modules = enabledNotificationModules();
     if (!modules.length) return;
+    if (readModeFor(await AdminNotificationControl.findById('feed').lean()) === 'shared') return markSharedAllRead(userId, through, actionId);
     await AdminNotificationReadThrough.bulkWrite(modules.map(module => ({ updateOne: { filter: { userId, module }, update: { $max: { through } }, upsert: true } })));
 }

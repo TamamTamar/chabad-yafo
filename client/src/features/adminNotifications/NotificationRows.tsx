@@ -34,7 +34,7 @@ export function NotificationRow({ item, onOpen, onRead, busy }: RowActions & { i
             <span className={styles.description}>{item.description}</span>
             <time className={styles.time} dateTime={item.occurredAt} title={notificationTime(item.occurredAt)}>{relativeNotificationTime(item.occurredAt)}</time>
         </button>
-        {item.read ? <span className={styles.readStatus}>נקראה</span> : <AdminTooltip content="סימון כנקראה">{descriptionId => <button type="button" className={styles.read} disabled={busy} onClick={() => onRead(item)} aria-label={`סימון כנקראה: ${item.title}`} aria-describedby={descriptionId}><MailOpen size={15} strokeWidth={1.65} aria-hidden="true" /><span className={styles.readLabel}>סימון כנקראה</span></button>}</AdminTooltip>}
+        {item.read ? <span className={styles.readStatus} title={item.legacyRead ? 'נקראה לפני המעבר; פרטי הפעולה לא תועדו' : item.readAt ? `סומנה כנקראה${item.readBy ? ` על ידי ${item.readBy}` : ''} · ${notificationTime(item.readAt)}` : undefined}>נקראה</span> : <AdminTooltip content="סימון כנקראה">{descriptionId => <button type="button" className={styles.read} disabled={busy} onClick={() => onRead(item)} aria-label={`סימון כנקראה: ${item.title}`} aria-describedby={descriptionId}><MailOpen size={15} strokeWidth={1.65} aria-hidden="true" /><span className={styles.readLabel}>סימון כנקראה</span></button>}</AdminTooltip>}
     </li>;
 }
 export default function NotificationRows({ items, ...actions }: RowActions & { items: NotificationItem[] }) {
