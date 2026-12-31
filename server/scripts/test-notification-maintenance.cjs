@@ -13,6 +13,116 @@ const { inspect, verifyBackup } = require('./admin-notifications-maintenance.cjs
 const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
 const checks = [];
 const pass = message => { checks.push(message); console.log('PASS', message); };
+async function checkRegistrationCounters(uri, database) {
+    const mongoose = require('mongoose');
+    const { DAYCARE_OPENING } = require('../dist/config/daycareOpening');
+    const { notificationModules } = require('../dist/services/adminNotifications/registry');
+    const { calculateNotificationCounters, pendingWorkItems } = require('../dist/services/adminNotifications/counters');
+    const flagNames = ['ADMIN_NOTIFICATIONS_ENABLED', ...notificationModules.map(module => 'ADMIN_NOTIFICATIONS_' + module.toUpperCase())];
+    const previousFlags = flagNames.map(name => [name, process.env[name]]);
+    const originalCycle = DAYCARE_OPENING.id;
+    const adjacentCycle = offset => {
+        const [year, month] = originalCycle.split('-').map(Number);
+        return new Date(Date.UTC(year, month - 1 + offset, 1)).toISOString().slice(0, 7);
+    };
+    const flags = (...modules) => {
+        for (const name of flagNames) process.env[name] = 'false';
+        process.env.ADMIN_NOTIFICATIONS_ENABLED = 'true';
+        for (const module of modules) process.env['ADMIN_NOTIFICATIONS_' + module.toUpperCase()] = 'true';
+    };
+    try {
+        assert.match(database, /^chabad_test_[a-f0-9]{32}$/);
+        assert.equal(new URL(uri).hostname, '127.0.0.1');
+        mongoose.set('autoCreate', false); mongoose.set('autoIndex', false);
+        await mongoose.connect(uri, { dbName: database, autoCreate: false, autoIndex: false });
+        const db = mongoose.connection.db;
+        const registrations = db.collection('daycareregistrations');
+        const ids = Array.from({ length: 8 }, () => new mongoose.Types.ObjectId());
+        await registrations.insertMany([
+            { _id: ids[0], openingCycle: originalCycle, status: 'מתעניין' },
+            { _id: ids[1], openingCycle: originalCycle, status: 'מתעניין' },
+            { _id: ids[2], status: 'מתעניין' },
+            { _id: ids[3], status: 'מתעניין' },
+            { _id: ids[4], openingCycle: null, status: 'מתעניין' },
+        ]);
+        flags('registration');
+        const expectQueue = async expected => {
+            const counters = await calculateNotificationCounters();
+            const queue = await pendingWorkItems('registration');
+            assert.equal(counters.registration, expected.length);
+            assert.equal(queue.hasMore, false);
+            assert.deepEqual(queue.items.map(row => row.key).sort(), expected.map(String).sort());
+            return queue;
+        };
+        const beforeRead = await registrations.find().sort({ _id: 1 }).toArray();
+        await expectQueue([ids[0], ids[1]]);
+        assert.deepEqual(await registrations.find().sort({ _id: 1 }).toArray(), beforeRead);
+        assert.equal(await registrations.countDocuments({ status: 'מתעניין' }), 5);
+        pass('registration sidebar and pending list show 2 of 5 inquiries; unassigned history remains unchanged');
+
+        await registrations.insertMany([
+            { _id: ids[5], openingCycle: adjacentCycle(-1), status: 'מתעניין' },
+            { _id: ids[6], openingCycle: adjacentCycle(1), status: 'מתעניין' },
+            { _id: ids[7], openingCycle: '', status: 'מתעניין' },
+        ]);
+        await expectQueue([ids[0], ids[1]]);
+        DAYCARE_OPENING.id = adjacentCycle(1);
+        await expectQueue([ids[6]]);
+        DAYCARE_OPENING.id = originalCycle;
+        await expectQueue([ids[0], ids[1]]);
+        pass('cycle changes follow the existing shared configuration; previous, future, null, missing and empty cycles are excluded');
+
+        for (const status of ['שיחה בוצעה', 'הגיע לראות', 'רוצה להירשם', 'נרשם', 'לא רלוונטי']) {
+            await registrations.updateOne({ _id: ids[0] }, { $set: { status } });
+            await expectQueue([ids[1]]);
+        }
+        await registrations.updateOne({ _id: ids[0] }, { $set: { status: 'מתעניין' } });
+        await expectQueue([ids[0], ids[1]]);
+        pass('business status changes affect both views together; only interested inquiries count');
+
+        const caseId = new mongoose.Types.ObjectId();
+        await db.collection('daycareonboardings').insertOne({
+            _id: caseId, origin: { type: 'daycareRegistration', recordId: ids[1] },
+            parentAccessTokenHash: crypto.randomBytes(32).toString('hex'),
+            steps: [{ key: 'childAndGuardianDetails', status: 'pendingReview' }],
+        });
+        await expectQueue([ids[0], caseId]);
+        flags('registration', 'onboarding');
+        await expectQueue([ids[0], caseId]);
+        const enrollmentId = new mongoose.Types.ObjectId(), enrollmentCaseId = new mongoose.Types.ObjectId();
+        // Keep unrelated modules' existing rules, including a prior-year submitted enrollment.
+        await db.collection('daycareenrollments').insertOne({ _id: enrollmentId, status: 'submitted', schoolYear: '2000-2001' });
+        await db.collection('daycareonboardings').insertOne({
+            _id: enrollmentCaseId, origin: { type: 'daycareEnrollment', recordId: enrollmentId },
+            parentAccessTokenHash: crypto.randomBytes(32).toString('hex'),
+            steps: [{ key: 'childAndGuardianDetails', status: 'pendingReview' }],
+        });
+        flags('registration', 'enrollment', 'onboarding');
+        await expectQueue([ids[0], caseId, enrollmentCaseId]);
+        flags('enrollment', 'onboarding');
+        await expectQueue([caseId, enrollmentCaseId]);
+        pass('linked inquiry/case and enrollment/case remain deduplicated; other modules retain their existing scope');
+
+        flags('registration');
+        const extra = Array.from({ length: 52 }, () => ({ _id: new mongoose.Types.ObjectId(), openingCycle: originalCycle, status: 'מתעניין' }));
+        await registrations.insertMany(extra);
+        const first = await pendingWorkItems('registration');
+        assert.equal(first.items.length, 50); assert.equal(first.hasMore, true);
+        const second = await pendingWorkItems('registration', first.next);
+        const all = [...first.items, ...second.items].map(row => row.key);
+        const counters = await calculateNotificationCounters();
+        assert.equal(counters.registration, 54); assert.equal(all.length, 54);
+        assert.equal(new Set(all).size, 54); assert.equal(second.hasMore, false);
+        assert.deepEqual(all.sort(), [ids[0], caseId, ...extra.map(row => row._id)].map(String).sort());
+        pass('pagination keeps the same cycle/status scope and matches the deduplicated sidebar total');
+    } finally {
+        DAYCARE_OPENING.id = originalCycle;
+        for (const [name, value] of previousFlags) {
+            if (value === undefined) delete process.env[name]; else process.env[name] = value;
+        }
+        await mongoose.disconnect();
+    }
+}
 (async () => {
     const root = await fs.mkdtemp(path.join(os.tmpdir(), 'chabad-safe-'));
     let mongo, client;
@@ -101,6 +211,7 @@ const pass = message => { checks.push(message); console.log('PASS', message); };
         await fs.writeFile(proofPath, JSON.stringify({ ...proof, createdAt: new Date(Date.now() - 90000000).toISOString() })); assert.throws(() => verifyBackup(proofArgs, target), /BACKUP_PROOF_NOT_CURRENT/);
         await fs.writeFile(proofPath, JSON.stringify(proof)); await fs.writeFile(archive, crypto.randomBytes(64)); assert.throws(() => verifyBackup(proofArgs, target), /BACKUP_ARCHIVE_INTEGRITY/);
         pass('fresh pinned backup proof is mandatory; pre-auth, expired and corrupt backups are rejected');
+        await checkRegistrationCounters(uri, database);
         if (process.env.NOTIFICATION_MAINTENANCE_REPORT) await fs.writeFile(process.env.NOTIFICATION_MAINTENANCE_REPORT, JSON.stringify({ checkedAt: new Date().toISOString(), checks, pass: true, productionWrites: false }, null, 2));
     } finally {
         if (client) await client.close();

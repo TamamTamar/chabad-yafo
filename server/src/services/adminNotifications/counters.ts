@@ -1,4 +1,5 @@
 import mongoose from 'mongoose';
+import { DAYCARE_OPENING } from '../../config/daycareOpening';
 import { enabledNotificationModules, notificationRegistry, notificationTarget, type NotificationModule } from './registry';
 const collection = (name: string) => mongoose.connection.db!.collection(name);
 const count = (name: string, filter: Record<string, unknown>) => collection(name).countDocuments(filter, { maxTimeMS: 3000 });
@@ -27,7 +28,8 @@ export async function calculateNotificationCounters() {
 
 async function registrationWork(enabled: Set<NotificationModule>, countOnly: boolean, after?: string): Promise<any> {
     const sources: Array<{ name: string; match: Record<string, unknown>; origin?: string }> = [];
-    if (enabled.has('registration')) sources.push({ name: 'daycareregistrations', match: { status: 'מתעניין' }, origin: 'daycareRegistration' });
+    // Both the sidebar count and pending list use the registration screen's current cycle.
+    if (enabled.has('registration')) sources.push({ name: 'daycareregistrations', match: { status: 'מתעניין', openingCycle: DAYCARE_OPENING.id }, origin: 'daycareRegistration' });
     if (enabled.has('enrollment')) sources.push({ name: 'daycareenrollments', match: { status: 'submitted' }, origin: 'daycareEnrollment' });
     if (enabled.has('onboarding')) sources.push({ name: 'daycareonboardings', match: { steps: { $elemMatch: { key: 'childAndGuardianDetails', status: 'pendingReview' } } } });
     if (sources.length) {
