@@ -1,16 +1,66 @@
-# Central admin notifications: release and maintenance
+# פריסה ותחזוקת התראות
 
-Deployment, production writes and remote variable changes require explicit site-owner approval. A local release commit and a read-only target inspection do not authorize those actions.
+[תיעוד המערכת](README.md) · [בדיקות](testing.md) · [היסטוריית שינויים](CHANGELOG.md)
 
-## Release scope
+נוהל זה אינו אישור לכתיבה לייצור, שינוי משתנים, Push, Deploy או הרחבת פיילוט. כל אלה דורשים אישור מפורש. פרטי יעד, credentials, גיבויים וראיות גולמיות נשמרים באחסון פרטי מוחרג, לא בתיעוד Git.
 
-The notification runtime, shared UI, source event adapters, normal regression tests and maintenance tools are the release scope. Local demo seeds, browser fixture runners, generated screenshots, database dumps, runtime manifests, credentials and private readiness evidence are not release material. The existing lint exception is documented in [lint-baseline-waiver.md](lint-baseline-waiver.md).
+## מצב בסיס ודגלים
 
-All notification flags default off and require the exact string `true`. `ADMIN_NOTIFICATIONS_PAYMENTS`, `ADMIN_NOTIFICATIONS_INFANT` and `ADMIN_NOTIFICATIONS_HANUKKAH` must remain absent or false. The maintenance tool rejects those modules and refuses apply when any of these three flags is enabled. It never changes flags, payment logic, business statuses or authentication configuration.
+בפריסה שנבדקה ב־31.12.2026 השרת והלקוח היו על `73f3ce0`, המסד ב־schema 3/shared, והפיילוט כלל שלושה תחומים. יש לבדוק מצב בפועל בכל חלון חדש.
 
-## Cumulative preparation waves
+רק ארבעת הדגלים הבאים פעילים בפיילוט:
 
-| Wave | Notification modules added | Cumulative source indexes |
+```text
+ADMIN_NOTIFICATIONS_ENABLED=true
+ADMIN_NOTIFICATIONS_LETTERS=true
+ADMIN_NOTIFICATIONS_SHIFRA=true
+ADMIN_NOTIFICATIONS_REGISTRATION=true
+```
+
+יתר 13 דגלי המודולים כבויים/חסרים: `FAMILIES`, `SURVEYS`, `ENROLLMENT`, `ONBOARDING`, `AGREEMENT`, `HEALTH`, `PICKUP`, `TUITION`, `INFANT`, `PAYMENTS`, `DONATIONS`, `HANUKKAH`, `MAFTIR`, עם הקידומת `ADMIN_NOTIFICATIONS_`.
+
+ברירת המחדל בקוד כבויה; רק המחרוזת המדויקת `true` מפעילה. אלו משתני שרת הדורשים החלה ופריסה מחדש. **PAYMENTS, INFANT ו־HANUKKAH מוחרגים מהפעלת ההתראות**, ללא פגיעה בפעילות התשלומים העסקית הקיימת.
+
+## לפני פריסה
+
+1. לאמת קומיט מדויק, רשימת קבצים ועותק פריסה נקי; להריץ את [בדיקות הגרסה](testing.md). אין לצרף כלי הדגמה, ראיות גולמיות או שינויים לא קשורים.
+2. לבדוק גרסאות פעילות, כל מופעי השרת, דגלים ושינויים ממתינים. לתעד דגלים בלבד, ללא סודות.
+3. לבדוק Auto-deploy: Push לענף המחובר עשוי לפרוס את Railway מיד; שליטת הפרסום ב־Netlify נבדקת בנפרד. אין להסתמך על הגדרות עבר או על שער CI שלא אומת.
+4. לוודא גיבוי תקף, דרך כיבוי וזמינות אתר, API, התחברות ועמודי טפסים. פעולות בדיקה היוצרות נתוני ייצור, לרבות סשן חדש, דורשות אישור מתאים.
+5. לבדוק התראות, סימונים, Outbox ומעטפות ממתינות בקריאה בלבד. blocker לא מוסבר עוצר ביצוע; אין להחליש שער בטיחות.
+
+## גיבוי ושער בטיחות
+
+משתמשים בכלים הקיימים ובאחסון פרטי קבוע ומוחרג. אין לרכוש שירות או לשנות משתמשי מסד ללא אישור. החיבור ל־mongodump נמסר מהסביבה או מקובץ פרטי, לעולם לא ב־argv או בלוגים.
+
+הגיבוי כולל את כל אוספי האפליקציה, נתוניהם ואינדקסיהם, כולל חשבונות המנהלים והיסטוריית האימות; אינו גיבוי הרשאות ומשתמשי ספק המסד. משווים אפשרויות אוספים, אינדקסים וגיבובי BSON לפני ואחרי. אי־יציבות עוצרת יצירת proof תקף; זו בדיקה תצפיתית ולא הבטחת snapshot אטומי.
+
+השחזור לתהליך MongoDB מקומי חדש בלבד: loopback, dbpath ומסד חדשים, PID ובעלות מאומתים. משווים את השחזור לשני מצבי המקור ומאמתים התחברות אישית בעותק בלבד. סיסמה זמנית לצורך בדיקה שייכת רק לעותק. מסירים את סביבת השחזור בסיום ושומרים את הארכיון.
+
+ה־proof שצורך הכלי הוא גרסה 1 וכולל `createdAt`, `database`, `uriFingerprint`, `releaseSha`, `authMode=accounts`, רשימת `collections`, נתיב יחסי `archiveFile`, `archiveSha256`, ו־`restore` עם `pass`, `contentAndIndexesMatch`, `sourceStableDuringDump`, `verifiedAt`. אין להמציא שדות הצלחה. ששת אוספי האימות הנדרשים: `adminusers`, `adminsessions`, `admincredentialtokens`, `authratelimits`, `adminsecurityevents`, `adminauthcontrols`.
+
+השער דורש התאמת יעד וקומיט, גיל עד 24 שעות, שחזור מאומת ו־checksum תקף. ה־proof והארכיון קבצים פרטיים רגילים והארכיון בתוך תיקיית ה־proof. הרשאות מומלצות: 0700 לתיקיות ו־0600 לקבצים; זו אינה הצפנה נפרדת. אין שחזור לייצור במסגרת פריסת התראות.
+
+## כלי הכנה וגלים
+
+בונים קודם את השרת מהקומיט הנבדק. מצב plan אינו פותח חיבור למסד:
+
+```sh
+node server/scripts/admin-notifications-maintenance.cjs plan --wave pilot
+node server/scripts/notification-shared-read-maintenance.cjs plan
+```
+
+הכלים אינם טוענים env במשתמע. Dry Run מאושר דורש מסד מפורש ו־fingerprint שאומת בפרטי. `--env-file` אופציונלי כאשר המשתנים כבר בסביבה; הקובץ, אם נבחר, חייב להיות רגיל ופרטי.
+
+```text
+node server/scripts/notification-shared-read-maintenance.cjs dry-run --production --expected-database <approved-database> --uri-fingerprint <verified-hash> [--env-file <private-file>]
+```
+
+Dry Run מבצע קריאות ובדיקת טרנזקציית snapshot שמבוטלת; אינו Apply. בודקים blockers ואת hash התוכנית מחדש בכל חלון.
+
+ההכנה הראשונית השתמשה ב־`admin-notifications-maintenance.cjs` ובאישור `PREPARE_ADMIN_NOTIFICATIONS_V2`. תוכנית הגלים הבאה היא תיעוד, **לא אישור הפעלה או הוראה להרצת הכנת schema 2 על schema 3**:
+
+| גל | מודולים נוספים | אינדקסי מקור מצטברים |
 |---|---|---:|
 | pilot | letters, shifra, registration | 10 |
 | community | families, surveys | 15 |
@@ -19,60 +69,35 @@ All notification flags default off and require the exact string `true`. `ADMIN_N
 | bids | maftir | 26 |
 | daycare-finance | tuition, donations | 30 |
 
-The first wave includes the onboarding-origin lookup index needed by the registration counter. Five notification collections and eight explicit indexes are shared across waves. Seven source indexes belonging to the excluded modules are not prepared. Required business collections and unique indexes must already exist: this tool reports their absence and never creates or migrates them.
+בהכנה המקורית נוצרו חמישה אוספים ושמונה אינדקסי תשתית מפורשים; הפיילוט הוסיף עשרה אינדקסים עסקיים. שבעה אינדקסי מקור של המודולים המוחרגים אינם בתוכנית. הרחבה עתידית מתחילה בהתאמת הכלי לסכימה הנוכחית וב־Dry Run; היעדר אוסף עסקי או אינדקס ייחודי אינו היתר ליצור אותו אוטומטית.
 
-## Safe maintenance entry point
+`prepare-admin-notifications.cjs` ו־`check-admin-notifications.cjs` הם כלי הכנה/בדיקה מקומיים היסטוריים של schema 2. תשתית shared אינה מאופסת בכלי הישן; את המעבר בודקים בכלי הייעודי.
 
-Build the reviewed server first. The default command is offline and opens no database connection:
+## מעבר מקריאה אישית למשותפת
 
-```sh
-node server/scripts/admin-notifications-maintenance.cjs plan --wave pilot
-```
+המיגרציה כבר בוצעה בייצור. הנוהל נשמר לצורך שחזור בדיקה או מערכת שטרם הומרה; אין לבצע Apply נוסף ללא צורך ואישור.
 
-For an approved target inspection, supply credentials through the existing environment or a private regular file with mode 0600. Never pass the URI or passwords in argv. The expected database and previously verified URI fingerprint must be explicit; do not infer a target from a default database name.
-
-```text
-node server/scripts/admin-notifications-maintenance.cjs dry-run --production --wave pilot --expected-database <approved-database> --uri-fingerprint <verified-sha256> [--env-file <private-file>]
-```
-
-`dry-run` performs only metadata reads, counts, index inspection and a snapshot transaction read followed by abort. It prints proposed DDL, blockers and a deterministic plan digest, without credentials or business payloads. Re-run it before each wave. Any blocker stops preparation.
-
-After separate write approval, `apply` additionally requires all of:
-
-- Production environment `NODE_ENV=production` and `PRODUCTION_DATABASE_APPROVAL=ALLOW_PRODUCTION_CONNECTION`; no SAFE local manifest.
-- The approved release SHA matching the checked-out commit or Railway's release metadata. Local maintenance/server source must match that commit. The production-mode CLI rejects loopback targets and managed local database names.
-- `--confirm PREPARE_ADMIN_NOTIFICATIONS_V2` and `--plan-sha256` matching the reviewed plan for that exact cumulative wave.
-- `--backup-manifest` pointing to a private, fresh, restore-verified backup proof bound to the target and release. The archive checksum is verified before any database write.
-- The central notification flag paused while there is new DDL to apply. Business forms remain operational; requests during a disabled notification period do not receive retroactive notifications later.
+1. גיבוי מאומת, בדיקת נתונים, Dry Run ואישור חלון. אושרה אפשרות להתראות חסרות בכיבוי, בתנאי שהפניות נשמרות ונבדקות אחריו. גבולות חלון ומזהי מקור מתועדים בפרטי.
+2. מכבים את הראשי ומחילים פריסה. ממתינים לסיום כל המופעים הקודמים והבקשות שבתהליך ובודקים יציבות קריאה ופרסום. מצב המשתנים לבדו אינו הוכחת ניקוז.
+3. פורסים שרת חדש עם הראשי כבוי ומאמתים שכל המופעים על הקומיט החדש. הוא תומך ב־schema 2 לפני החיתוך. אין להמיר כששרת ישן עוד יכול לכתוב.
+4. מפרסמים לקוח תואם כשהראשי כבוי ומבקשים רענון. לקוחות ישנים נתמכים גם ללא actionId.
+5. מריצים Dry Run חדש ו־Apply רק לאחר כל השערים. `--old-servers-drained` הוא הצהרת מפעיל המחייבת בדיקה בפועל, לא זיהוי אוטומטי של Railway.
 
 ```text
-node server/scripts/admin-notifications-maintenance.cjs apply --production --wave <approved-wave> --expected-database <approved-database> --uri-fingerprint <verified-sha256> --release-sha <approved-40-character-sha> --plan-sha256 <reviewed-plan-sha256> --backup-manifest <private-proof-file> --confirm PREPARE_ADMIN_NOTIFICATIONS_V2 [--env-file <private-file>]
+node server/scripts/notification-shared-read-maintenance.cjs apply --production --expected-database <approved-database> --uri-fingerprint <verified-hash> --release-sha <approved-full-sha> --backup-manifest <private-proof> --plan-sha256 <reviewed-plan-hash> --confirm MIGRATE_SHARED_NOTIFICATION_READS_V1 --old-servers-drained [--env-file <private-file>]
 ```
 
-Apply creates only missing notification collections and approved indexes. It writes the feed readiness marker last, preserves sequence, and checks the result. It refuses incompatible indexes, legacy/orphan read state, non-accounts authentication and unsupported topology. A failed partial DDL run is stopped and inspected; there is no automatic drop, data rollback or fallback target. Repeating an approved successful wave adds no indexes or alerts.
+הכלי בודק חשבונות אישיים, טרנזקציות, סימונים ומקורותיהם וגבולות ספים. הוא יוצר אוסף פעולות וחמישה אינדקסים מפורשים ועוד `_id` אוטומטי, בלי למחוק אינדקסים. ההמרה והמעבר ל־schema 3 באותה טרנזקציה, עם שמירת sequence והיסטוריה וללא המצאת תיעוד חסר. הרצה חוזרת מזהה alreadyMigrated ובודקת אינדקסים ללא המרה חוזרת.
 
-## Backup gate
+Apply מאמת גם התאמת קוד כלי התחזוקה לקומיט הנקוב. סביבת production והרשאת החיבור חייבות להיות מפורשות; manifest של סביבה מקומית אינו מתקבל במסלול ייצור. אין מיגרציה אוטומטית בעליית השרת. בכשל טרנזקציה ההמרה אינה נשמרת; DDL מצטבר עשוי להישאר, ולכן עוצרים ובודקים לפני ניסיון מאושר נוסף, בלי למחוק אוספים או אינדקסים.
 
-Take a new backup immediately before the approved deployment window, then verify it by restoring to a fresh owned local database without starting the application. Include the current personal-auth collections. A pre-auth backup is not an accounts-compatible rollback backup. No production restore is part of notification deployment.
+6. מאמתים shared, אינדקסים, sequence, היסטוריה ונתונים עסקיים; בודקים את פניות חלון המעבר. אין השלמה רטרואקטיבית אוטומטית. אי־התאמה עוצרת הפעלה.
+7. מחזירים רק את הראשי ושלושת מודולי הפיילוט המאושרים, מחילים פריסה ומאמתים קומיט בכל המופעים.
 
-The private proof format consumed by apply has version 1 and these fields: `createdAt`, `database`, `uriFingerprint`, `releaseSha`, `authMode: "accounts"`, `collections` (all backed-up names), `archiveFile` (relative to the proof), `archiveSha256`, and `restore: { pass: true, contentAndIndexesMatch: true, sourceStableDuringDump: true, verifiedAt }`. The six personal-auth collections are mandatory. Proof/archive files must be private regular files, and the archive must stay within the proof directory. Maximum backup age is 24 hours; pin the fresh proof to the approved release SHA. Do not fabricate proof flags: record them only from successful backup/restore verification.
+## קבלה וכיבוי
 
-Use existing local database tools and private storage; no new paid service is required. Existing provider egress/storage charges depend on the account and must be checked before choosing additional cloud backup products. Do not enable subscriptions or cloud backup schedules as part of this runbook.
+בודקים קומיט בשרת/לקוח/מאגר, דגלים, זמינות טפסים, התחברות, מונים מול רשימות וקישורים מדויקים. בודקים לוגים ללא payload או סודות. סנכרון מנהלים אפשר לבדוק בהתראה אמיתית הבאה; יצירת נתוני בדיקה דורשת אישור נפרד.
 
-## Approved deployment sequence
+במקרה תקלה: `ADMIN_NOTIFICATIONS_ENABLED=false`, החלת פריסה ואימות שכל המופעים כבויים. שומרים את כל הנתונים. **לאחר המעבר המדיניות המאושרת היא תיקון קדימה, לא חזרה לאישי.** אין להוריד schema ידנית, למחוק סימונים, לאפס רצף, לשחזר גיבוי גורף או להפעיל שרת אישי ישן מול schema 3. לפני החיתוך אפשר לחזור לגרסה תואמת עם הראשי כבוי; אחריו נשארים בגרסה שמכירה shared ומתקנים.
 
-1. Verify target, fresh backup/restore proof and the reviewed pilot dry-run; apply only the pilot preparation after write approval.
-2. Deploy the pinned backend and matching client with every notification flag off. A push to the connected production branch can itself trigger Railway deployment; Netlify publishing controls must be handled explicitly.
-3. Verify public forms, personal login/logout, CSRF, private files and existing business flows.
-4. Enable only the central flag plus letters/shifra/registration after activation approval.
-5. Check exact links, account-specific reads, shared work counts, idle session behavior, privacy, duplicates and backlog. Proposed monitoring target: sync p95 below 500ms at concurrency 10; collect a meaningful sample for at least 15 minutes.
-6. For each later allowed wave: pause the central flag, inspect/apply its cumulative plan, verify indexes, then resume the already approved flags plus the new wave. Keep the three exclusions off.
-7. Verify all enabled modules together and record the known-good server/client deployment IDs and actual flags. Stop expansion on any unresolved business, privacy, authentication or availability regression.
-
-## Rollback
-
-Prefer disabling the affected module or the central flag in the same release and restarting. Preserve inquiries, source envelopes, Outbox, receipts, watermarks and sequence. If code rollback is necessary, restore a matched, known-good accounts-capable server/client pair and retain the same signing/encryption secrets and database mode `accounts`. Never return to the pre-personal-auth release, restore the old pre-auth archive, reset counters or delete notification collections as a code rollback. Verify artifact availability immediately before deployment and include rollback authorization in the approved release window.
-
-## Local maintenance verification
-
-`node server/scripts/test-notification-maintenance.cjs` owns a new loopback replica set and removes it afterward. It exercises read-only inspection, fail-closed guards, all six idempotent waves, exclusions and backup-integrity checks without production credentials or application/demo records.
+בפריסה האחרונה היה עותק שרת יחיד וללא healthcheckPath מוגדר, ולכן אין הבטחה לאפס הפרעה. מנטרים ומדווחים. שינוי הגדרות זמינות דורש אישור; אינו חלק מעדכון תיעוד.

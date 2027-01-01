@@ -6,6 +6,10 @@
 - `server/` - צד שרת: Node.js, Express, TypeScript, MongoDB
 - `netlify.toml` - הגדרות build וניתובי Netlify
 
+## תיעוד מערכת ההתראות
+
+[תיעוד המערכת](docs/admin-notifications/README.md) · [פריסה ותחזוקה](docs/admin-notifications/release-runbook.md) · [בדיקות](docs/admin-notifications/testing.md) · [היסטוריית שינויים](docs/admin-notifications/CHANGELOG.md)
+
 ## דרישות
 
 - Node.js

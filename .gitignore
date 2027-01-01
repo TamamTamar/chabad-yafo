@@ -57,3 +57,6 @@ output/
 
 # Generated browser checks and local visual previews
 /artifacts/
+
+# Local notification readiness evidence; summaries live in the four Markdown docs
+/docs/admin-notifications/readiness/
