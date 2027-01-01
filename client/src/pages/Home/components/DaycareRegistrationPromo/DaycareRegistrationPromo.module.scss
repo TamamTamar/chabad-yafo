@@ -1,166 +1,182 @@
 @use "../../../../styles/variables" as *;
 @use "../../../../styles/public-controls" as controls;
 
+@font-face {
+    font-family: "Heebo Daycare";
+    src: url("../../../../assets/fonts/Heebo-Variable.ttf") format("truetype");
+    font-weight: 100 900;
+    font-display: swap;
+}
+
 .section {
-    display: grid;
-    grid-template-columns: repeat(12, minmax(0, 1fr));
-    align-items: center;
     width: calc(100% - 32px);
     max-width: $max-width;
-    margin: clamp(24px, 3vw, 40px) auto;
+    margin: 32px auto;
+    background: #eadbce;
+    color: $brand-primary-deep;
+    text-align: start;
+    min-width: 0;
+    isolation: isolate;
+}
+
+.scene {
+    position: relative;
+    display: flex;
+    align-items: center;
+    min-height: 420px;
 }
 
 .visual {
-    position: relative;
-    grid-area: 1 / 5 / 2 / -1;
-    align-self: stretch;
-    min-height: 438px;
+    position: absolute;
+    inset: 0;
     margin: 0;
     overflow: hidden;
-    border-radius: $radius-card-xl;
-    background: $ui-surface-cool-muted;
 }
 
 .photo {
     position: absolute;
-    inset: 0;
-    width: 100%;
+    top: 0;
+    left: 0;
+    display: block;
+    width: auto;
+    max-width: none;
     height: 100%;
-    object-fit: cover;
-    object-position: 26% center;
-}
-
-.caption {
-    position: absolute;
-    inset-inline-end: 12px;
-    inset-block-end: 12px;
-    padding: 3px 9px;
-    border-radius: $radius-sm;
-    background: $ui-surface-glass;
-    color: $brand-text;
-    font-size: $type-caption;
+    object-fit: contain;
+    // Blend only the empty background edge; the subject stays fully opaque.
+    mask-image: linear-gradient(to right, $color-black 80%, transparent);
 }
 
 .content {
     position: relative;
-    grid-area: 1 / 1 / 2 / 7;
-    min-width: 0;
-    margin-block: 22px;
-    padding: clamp(24px, 3vw, 42px);
-    border-radius: $radius-card;
-    border-inline-start: 4px solid $brand-secondary;
-    background: $brand-primary-deep;
-    color: $color-white;
-    box-shadow: 0 10px 24px $ui-shadow-blue;
+    width: 43%;
+    padding: 20px 32px;
 }
 
 .identity {
     display: flex;
     align-items: center;
-    gap: 10px;
-    font-weight: 800;
+    gap: 12px;
+    font-size: 18px;
+    font-weight: 700;
     line-height: 1.25;
 }
 
-.logo {
-    flex: none;
-    display: block;
-    padding: 4px;
-    border: 1px solid $brand-secondary;
-    border-radius: $radius-sm;
-    background: $ui-surface-warm;
-    object-fit: contain;
-}
+.logo { display: block; flex: none; object-fit: contain; }
 
 .eyebrow {
     display: block;
-    color: $brand-secondary;
-    font-size: $type-eyebrow;
-    font-weight: 700;
+    margin-top: 4px;
+    color: $brand-primary;
+    font-size: $type-body;
+    font-weight: 500;
 }
 
 .title {
-    margin: 12px 0 6px;
-    font-size: $type-section-title;
-    font-weight: 800;
-    line-height: $line-title;
+    margin: 16px 0 12px;
+    color: $brand-primary;
+    font-family: "Heebo Daycare", "Assistant", sans-serif;
+    font-size: 64px;
+    font-weight: 400;
+    line-height: 1.04;
+    letter-spacing: -.045em;
+    span { display: block; }
 }
 
 .description {
-    max-width: 42ch;
-    margin: 0;
-    color: $footer-text;
-    font-size: $type-body-lg;
-    line-height: 1.45;
+    margin: 0 0 16px;
+    font-size: 21px;
+    line-height: 1.4;
 }
+
+.button { @include controls.button(secondary); gap: 15px; }
+
+.details { padding: 14px 30px 16px; background: $brand-primary-deep; }
 
 .facts {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 7px 12px;
-    margin: 14px 0 0;
-    padding: 12px 0 0;
-    border-top: 1px solid $footer-border;
-    list-style: none;
-    font-size: $type-body-sm;
-    font-weight: 700;
-    line-height: 1.3;
-
-    li {
-        display: flex;
-        align-items: baseline;
-        gap: 6px;
-        overflow-wrap: anywhere;
-    }
-
-    svg {
-        flex: 0 0 15px;
-        width: 15px;
-        height: 15px;
-        align-self: start;
-        margin-top: 2px;
-        color: $brand-secondary;
-    }
+    grid-template-columns: 1fr 1fr 1.5fr 1fr;
+    gap: 18px;
+    margin: 0;
+    div { min-width: 0; }
+    dt { margin: 0 0 4px; color: $brand-secondary; font-size: $type-body; font-weight: 500; line-height: 1.25; }
+    dd { margin: 0; color: $color-white; font-size: 18px; font-weight: 500; line-height: 1.4; overflow-wrap: anywhere; }
 }
 
-.month { white-space: nowrap; }
-
-.button {
-    @include controls.button(secondary, $on-dark: true);
-    gap: 12px;
-    margin-top: 16px;
+@media (min-width: 1051px) {
+    .content { inset-inline-start: 40px; }
 }
 
-@media (min-width: 701px) and (max-width: 1000px) {
-    .content { grid-column-end: 8; }
-    .visual { min-height: 340px; }
+@media (min-width: 701px) and (max-width: 1050px) {
+    .scene { min-height: 440px; }
+    .photo { left: -28px; }
+    .content { width: 43%; padding: 20px 24px; }
+    .title { font-size: 56px; }
+    .identity { font-size: 17px; gap: 10px; }
+    .logo { width: 60px; height: 60px; }
+    .description { font-size: 20px; }
+    .details { padding-inline: 24px; }
+    .facts { grid-template-columns: 1fr 1fr; gap: 12px 24px; }
 }
 
 @media (max-width: 700px) {
-    .section { grid-template-columns: minmax(0, 1fr); }
-
-    .visual {
-        grid-area: 1 / 1;
-        min-height: 0;
-        height: clamp(152px, 48vw, 234px);
-        border-radius: $radius-card;
+    .section {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        margin-block: 8px 24px;
+        &::after {
+            content: "";
+            grid-area: 5 / 1 / 7 / 2;
+            background: $brand-primary-deep;
+            z-index: -1;
+        }
     }
-
-    .caption { inset-block: 10px auto; }
-
-    .content {
-        grid-area: 2 / 1;
-        margin: -24px 7px 0;
-        padding: 15px 13px;
+    .scene, .content { display: contents; }
+    .visual, .identity, .title, .description, .details, .button { grid-column: 1; }
+    .visual { position: relative; grid-row: 1; inset: auto; height: 236px; }
+    .photo { left: 0; }
+    .identity {
+        grid-row: 2;
+        padding: 4px 20px 6px;
+        font-size: $type-body;
+        gap: 10px;
     }
-
-    .logo { width: 40px; height: 40px; }
-    .title { margin-top: 9px; }
+    .logo { width: 52px; height: 52px; }
+    .eyebrow { font-size: $type-body-sm; }
+    .title {
+        grid-row: 3;
+        margin: 2px 20px 8px;
+        font-size: 42px;
+        line-height: 1.12;
+        span { display: inline; }
+    }
+    .description {
+        grid-row: 4;
+        margin: 0 20px 16px;
+        font-size: 18px;
+        line-height: 1.4;
+        br { display: none; }
+    }
+    .details { grid-row: 5; padding: 14px 20px 12px; background: transparent; }
     .facts {
-        grid-template-columns: minmax(0, 1.14fr) minmax(0, 0.86fr);
-        gap: 7px 14px;
-        margin-top: 10px;
-        padding-top: 9px;
+        grid-template-columns: minmax(0, 1.2fr) minmax(0, .8fr);
+        gap: 12px 18px;
+        dt { margin-bottom: 3px; }
+        dd { font-size: 17px; }
     }
-    .button { width: 100%; margin-top: 12px; }
+    .button {
+        @include controls.focus($on-dark: true);
+        grid-row: 6;
+        width: calc(100% - 40px);
+        margin: 0 20px 18px;
+    }
+}
+
+@media (max-width: 360px) {
+    .title { font-size: 36px; margin-inline: 17px; }
+    .visual { height: 226px; }
+    .identity { padding-inline: 17px; }
+    .description { margin-inline: 17px; }
+    .details { padding-inline: 17px; }
+    .facts { gap: 12px 16px; dd { font-size: $type-body; } }
+    .button { width: calc(100% - 34px); margin-inline: 17px; }
 }
